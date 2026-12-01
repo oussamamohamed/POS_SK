@@ -212,6 +212,13 @@ public partial class Program
                         }
 
                         return Task.CompletedTask;
+                    },
+                    // Un opérateur désactivé perd l'accès tout de suite, pas à l'expiration du jeton (comme le mode autonome de l'iPad).
+                    OnTokenValidated = async context =>
+                    {
+                        var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                        if (!await OperatorSession.IsActiveAsync(db, context.Principal, context.HttpContext.RequestAborted).ConfigureAwait(false))
+                            context.Fail("operator_inactive");
                     }
                 };
             });
