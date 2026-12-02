@@ -256,7 +256,7 @@ body.pos-dark {
     color: var(--paper);
 }
 
-@media (max-width: 1100px) {
+@media (orientation: portrait), (max-width: 899px) {
     .app-shell { flex-direction: column; }
     .side {
         width: auto;
@@ -356,16 +356,16 @@ body.pos-dark {
 /* Cart Panel */
 /* Main dominante (data-hand, réglage de l'écran du PIN), en côtés physiques : droitier = bandeau de navigation à droite
    et ticket à gauche, gaucher = l'inverse. Le DOM met le bandeau et le ticket en premier (à gauche en LTR). */
-@media (min-width: 1101px) {
+@media (orientation: landscape) and (min-width: 900px) {
     html[data-hand="right"] .app-shell { flex-direction: row-reverse; }
     html[data-hand="right"][dir="rtl"] .app-shell { flex-direction: row; }
     html[data-hand="left"][dir="rtl"] .app-shell { flex-direction: row-reverse; }
+    html[data-hand="right"] .side { border-inline-end: 0; border-left: 1px solid var(--border-color); }
+    html[data-hand="left"] .side { border-inline-end: 0; border-right: 1px solid var(--border-color); }
 }
 html[data-hand="left"] .pos-layout { flex-direction: row-reverse; }
 html[data-hand="left"][dir="rtl"] .pos-layout { flex-direction: row; }
 html[data-hand="right"][dir="rtl"] .pos-layout { flex-direction: row-reverse; }
-html[data-hand="right"] .side { border-inline-end: 0; border-left: 1px solid var(--border-color); }
-html[data-hand="left"] .side { border-inline-end: 0; border-right: 1px solid var(--border-color); }
 html[data-hand="right"] .pos-cart-panel { border-inline-end: 0; border-right: 1px solid var(--border-color); }
 html[data-hand="left"] .pos-cart-panel { border-inline-end: 0; border-left: 1px solid var(--border-color); }
 
@@ -2594,6 +2594,16 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
 
 .insight-card.down strong { color: var(--danger); }
 .insight-card.up strong { color: var(--success, #2e8b57); }
+/* Caisse en portrait : catalogue pleine largeur ; en fin de fichier pour passer après les règles de base. */
+@media (orientation: portrait), (max-width: 899px) {
+    html[data-hand] .app-shell { flex-direction: column; }
+    .main-col { min-height: 0; }
+    .pos-cart-panel { display: none; } /* provisoire : le ticket revient en panneau portrait */
+    .pos-catalog-panel { width: 100%; }
+    .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(110px, 1fr); overflow-y: auto; }
+    .product-card-empty { display: none; }
+}
+
 @media print {
     body > *:not(#dailySummaryModal) { display: none !important; }
     #dailySummaryModal { position: static; background: none; }
