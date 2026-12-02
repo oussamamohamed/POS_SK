@@ -736,6 +736,8 @@
   "order.add_to_cart": "✓ Ajouter au Panier",
   "order.all_menu_tab": "Tout le Menu",
   "order.amount_zero_error": "Le montant est nul.",
+  "order.cart_bar_count": "Articles : {count}",
+  "order.cart_drawer_close": "Fermer le ticket",
   "order.cart_cleared_toast": "Panier vidé",
   "order.cart_empty_error": "Panier vide !",
   "order.cart_empty_hint": "Touchez un article ou une touche rapide pour démarrer la commande",

@@ -736,6 +736,8 @@
   "order.add_to_cart": "✓ Add to Cart",
   "order.all_menu_tab": "Full Menu",
   "order.amount_zero_error": "The amount is zero.",
+  "order.cart_bar_count": "Items: {count}",
+  "order.cart_drawer_close": "Close ticket",
   "order.cart_cleared_toast": "Cart cleared",
   "order.cart_empty_error": "Cart is empty!",
   "order.cart_empty_hint": "Tap an item or a quick key to start the order",

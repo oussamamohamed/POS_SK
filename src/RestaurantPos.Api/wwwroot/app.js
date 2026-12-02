@@ -152,6 +152,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnTransferModal: document.getElementById('btnTransferModal'),
         btnSplitBill: document.getElementById('btnSplitBill'),
         btnPayModal: document.getElementById('btnPayModal'),
+        posView: document.getElementById('posView'),
+        cartPanel: document.getElementById('cartPanel'),
+        btnCartClose: document.getElementById('btnCartClose'),
+        btnCartToggle: document.getElementById('btnCartToggle'),
+        btnCartBarPay: document.getElementById('btnCartBarPay'),
+        cartBarCount: document.getElementById('cartBarCount'),
+        cartBarTotal: document.getElementById('cartBarTotal'),
         activeTableBadge: document.getElementById('activeTableBadge'),
         activeCoversBadge: document.getElementById('activeCoversBadge'),
 
@@ -2224,6 +2231,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 : t('order.vat_label_eatin');
         }
         elements.summaryTtc.textContent = `${calculateTotalTtc().toFixed(2)} €`; // même total que l'encaissement
+        elements.cartBarTotal.textContent = elements.summaryTtc.textContent;
+        elements.cartBarCount.textContent = t('order.cart_bar_count', { count: state.cart.reduce((n, item) => n + item.quantity, 0) });
 
         // Attach quantity buttons
         elements.cartItemsList.querySelectorAll('.btn-qty').forEach(btn => {
@@ -2288,6 +2297,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
         });
+    }
+
+    /** Portrait : le panier s'ouvre en tiroir au-dessus du catalogue. */
+    function setCartDrawer(open) {
+        if (elements.posView.classList.contains('cart-open') === open) return;
+        elements.posView.classList.toggle('cart-open', open);
+        elements.btnCartToggle.setAttribute('aria-expanded', String(open));
+        const dialogAttrs = { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'activeTableBadge' };
+        for (const [name, value] of Object.entries(dialogAttrs)) {
+            if (open) elements.cartPanel.setAttribute(name, value);
+            else elements.cartPanel.removeAttribute(name);
+        }
+        (open ? elements.btnCartClose : elements.btnCartToggle).focus();
     }
 
     function canVoidItems() {
@@ -2656,6 +2678,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showToast(t('order.discount_apply_error'), 'error');
             }
         });
+
+        elements.btnCartToggle.addEventListener('click', () => setCartDrawer(true));
+        elements.btnCartBarPay.addEventListener('click', () => elements.btnPayModal.click());
 
         // Payment Modal & Tips (US4)
         elements.btnPayModal.addEventListener('click', async () => {

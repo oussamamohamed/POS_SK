@@ -1,5 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
-import { loginWithPin, pairTill } from './helpers/pairing';
+import { loginWithPin, managerToken, pairTill } from './helpers/pairing';
 
 /** La disposition de la caisse suit l'orientation de l'écran. */
 const PORTRAIT: [number, number][] = [[744, 1133], [820, 1180], [834, 1194], [1032, 1376]];
@@ -9,6 +9,23 @@ async function open(page: Page, w: number, h: number, pin = '1234') {
   await page.setViewportSize({ width: w, height: h });
   await pairTill(page);
   await loginWithPin(page, pin);
+}
+
+/** Le brouillon du comptoir est enregistré à la fermeture de la page : on encaisse le reste pour partir d'un ticket vide. */
+async function openEmptyCounter(page: Page, w: number, h: number) {
+  await open(page, w, h);
+  const device = await page.evaluate(() => JSON.parse(localStorage.getItem('pos_device')!));
+  const headers = { Authorization: `Bearer ${await managerToken(page.request)}`, 'X-Device-Token': device.token };
+  const res = await page.request.get('/api/tables/Comptoir/order', { headers });
+  const order = res.ok() ? await res.json() : null;
+  if (!order?.lines?.length) return;
+  const due = order.amountDueTtc;
+  const paid = await page.request.post('/api/checkout/pay', {
+    headers,
+    data: { orderId: order.orderId, tableNumber: 'Comptoir', tenders: [{ method: 0, amount: due, tendered: due, changeGiven: 0 }] },
+  });
+  expect(paid.ok()).toBeTruthy();
+  await loginWithPin(page);
 }
 
 async function expectInViewport(page: Page, locator: Locator) {
@@ -46,4 +63,46 @@ test('catégories enchaînées : aucun produit en double', async ({ page }) => {
   const names = await page.locator('#productsGrid .product-name').allTextContents();
   expect(names.length).toBeGreaterThan(0);
   expect(new Set(names).size).toBe(names.length);
+});
+
+for (const [w, h] of PORTRAIT) test(`portrait ${w}x${h} : barre puis tiroir`, async ({ page }) => {
+  await openEmptyCounter(page, w, h);
+  await expectInViewport(page, page.locator('#btnCartBarPay'));
+  await expect(page.locator('#cartPanel')).toBeHidden();
+  await page.locator('#productsGrid .product-card:not(:has-text("Options"))').first().click();
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 1');
+  await expect(page.locator('#cartBarTotal')).toHaveText((await page.locator('#summaryTtc').textContent())!);
+  await page.click('#btnCartToggle');
+  for (const id of ['btnSendKitchen', 'btnHoldCart', 'btnDiscountModal', 'btnTransferModal', 'btnSplitBill', 'btnPayModal'])
+    await expectInViewport(page, page.locator('#' + id));
+  await expect(page.locator('#btnCartToggle')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#cartPanel')).toHaveAttribute('role', 'dialog');
+  await expect(page.locator('#cartPanel')).toHaveAttribute('aria-modal', 'true');
+  await expect(page.locator('#btnCartClose')).toBeFocused();
+});
+test('panier vide : la barre refuse le paiement', async ({ page }) => {
+  await openEmptyCounter(page, 834, 1194);
+  await page.click('#btnCartBarPay');
+  await expect(page.locator('#toastContainer')).not.toBeEmpty();
+  await expect(page.locator('#paymentModal')).not.toHaveClass(/active/);
+});
+test('paysage : pas de barre', async ({ page }) => {
+  await open(page, 1194, 834);
+  await expect(page.locator('#cartBar')).toBeHidden();
+  await expect(page.locator('#cartScrim')).toBeHidden();
+  await expect(page.locator('#cartPanel')).toBeVisible();
+});
+test('portrait gaucher : la main dominante est sans effet', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pos_hand', 'left'));
+  await open(page, 834, 1194);
+  await expect(page.locator('html')).toHaveAttribute('data-hand', 'left');
+  await expect(page.locator('.pos-layout')).toHaveCSS('flex-direction', 'row');
+  await expectInViewport(page, page.locator('#cartBar'));
+  await page.click('#btnCartToggle');
+  await expectInViewport(page, page.locator('#cartPanel'));
+  await expect(page.locator('#cartPanel')).toHaveCSS('border-left-width', '0px');
+  const box = (await page.locator('#cartPanel').boundingBox())!;
+  expect(box.width).toBeGreaterThan(834 - 2);
+  expect(box.y + box.height).toBeGreaterThan(1194 - 2);
+  expect(Math.abs(box.height - 1194 * 0.68)).toBeLessThan(2);
 });

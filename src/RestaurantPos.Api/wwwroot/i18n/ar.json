@@ -736,6 +736,8 @@
   "order.add_to_cart": "✓ إضافة إلى السلة",
   "order.all_menu_tab": "القائمة كاملة",
   "order.amount_zero_error": "المبلغ صفر.",
+  "order.cart_bar_count": "الأصناف: {count}",
+  "order.cart_drawer_close": "إغلاق الفاتورة",
   "order.cart_cleared_toast": "تم إفراغ السلة",
   "order.cart_empty_error": "السلة فارغة!",
   "order.cart_empty_hint": "المس صنفًا أو مفتاحًا سريعًا لبدء الطلب",

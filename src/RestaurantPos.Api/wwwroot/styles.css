@@ -362,12 +362,12 @@ body.pos-dark {
     html[data-hand="left"][dir="rtl"] .app-shell { flex-direction: row-reverse; }
     html[data-hand="right"] .side { border-inline-end: 0; border-left: 1px solid var(--border-color); }
     html[data-hand="left"] .side { border-inline-end: 0; border-right: 1px solid var(--border-color); }
+    html[data-hand="left"] .pos-layout { flex-direction: row-reverse; }
+    html[data-hand="left"][dir="rtl"] .pos-layout { flex-direction: row; }
+    html[data-hand="right"][dir="rtl"] .pos-layout { flex-direction: row-reverse; }
+    html[data-hand="right"] .pos-cart-panel { border-inline-end: 0; border-right: 1px solid var(--border-color); }
+    html[data-hand="left"] .pos-cart-panel { border-inline-end: 0; border-left: 1px solid var(--border-color); }
 }
-html[data-hand="left"] .pos-layout { flex-direction: row-reverse; }
-html[data-hand="left"][dir="rtl"] .pos-layout { flex-direction: row; }
-html[data-hand="right"][dir="rtl"] .pos-layout { flex-direction: row-reverse; }
-html[data-hand="right"] .pos-cart-panel { border-inline-end: 0; border-right: 1px solid var(--border-color); }
-html[data-hand="left"] .pos-cart-panel { border-inline-end: 0; border-left: 1px solid var(--border-color); }
 
 .pos-cart-panel {
     width: 380px;
@@ -2594,11 +2594,23 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
 
 .insight-card.down strong { color: var(--danger); }
 .insight-card.up strong { color: var(--success, #2e8b57); }
+#cartBar, #cartScrim, #btnCartClose { display: none; }
 /* Caisse en portrait : catalogue pleine largeur ; en fin de fichier pour passer après les règles de base. */
 @media (orientation: portrait), (max-width: 899px) {
     html[data-hand] .app-shell { flex-direction: column; }
     .main-col { min-height: 0; }
-    .pos-cart-panel { display: none; } /* provisoire : le ticket revient en panneau portrait */
+    #posView.active { flex-direction: column; }
+    .pos-layout { flex: 1; min-height: 0; height: auto; }
+    #cartBar { display: flex; flex: none; align-items: center; gap: 12px; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); background: var(--bg-panel); border-top: 1px solid var(--border-color); }
+    #cartBar .btn-action { min-height: 48px; padding-inline: 18px; font-size: 0.95rem; }
+    #btnCartToggle { background: rgb(var(--veil) / 0.08); color: var(--text-main); }
+    #cartBarTotal { margin-inline-start: auto; }
+    .pos-cart-panel { display: flex; position: fixed; inset-inline: 0; bottom: 0; width: auto; min-width: 0; height: 68%; height: 68dvh; z-index: 900; visibility: hidden; transform: translateY(100%); border-inline-end: 0; border-top: 1px solid var(--border-highlight); }
+    #posView.cart-open .pos-cart-panel { visibility: visible; transform: none; }
+    #posView.cart-open #cartScrim { display: block; position: fixed; inset: 0; z-index: 890; background: color-mix(in srgb, var(--sheet) 60%, transparent); }
+    #btnCartClose { display: block; flex: none; align-self: flex-end; width: 44px; height: 44px; margin-inline-end: 8px; background: transparent; border: 0; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+    .cart-summary { flex: none; }
+    .cart-items-list { min-height: 0; }
     .pos-catalog-panel { width: 100%; }
     .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(110px, 1fr); overflow-y: auto; }
     .product-card-empty { display: none; }

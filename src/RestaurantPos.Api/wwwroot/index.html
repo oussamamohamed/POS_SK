@@ -126,7 +126,8 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
         <section class="view-panel active" id="posView">
             <div class="pos-layout">
                 <!-- Left: Ticket / Cart Section -->
-                <div class="pos-cart-panel">
+                <div class="pos-cart-panel" id="cartPanel">
+                    <button type="button" id="btnCartClose" data-i18n-aria-label="order.cart_drawer_close" data-i18n-title="order.cart_drawer_close">✕</button>
                     <div class="cart-header">
                         <div class="table-info" style="display:flex; align-items:center; gap:8px;">
                             <span class="table-badge" id="activeTableBadge">Comptoir</span>
@@ -221,6 +222,13 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
                     </div>
                 </div>
             </div>
+            <!-- Portrait : barre du ticket, le panier s'ouvre en tiroir -->
+            <div id="cartBar">
+                <button type="button" class="btn-action" id="btnCartToggle" aria-controls="cartPanel" aria-expanded="false"><span id="cartBarCount"></span> <span aria-hidden="true">▲</span></button>
+                <span class="total-amount" id="cartBarTotal"></span>
+                <button type="button" class="btn-action btn-pay" id="btnCartBarPay" data-i18n-title="order.pay_title"><span>💳</span> <span data-i18n="order.pay_label">Encaisser</span></button>
+            </div>
+            <div id="cartScrim"></div>
         </section>
 
         <!-- ==================== VIEW 2: FLOOR PLAN ==================== -->
