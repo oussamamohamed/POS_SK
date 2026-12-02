@@ -89,7 +89,9 @@ html[data-design="classic"] {
 
 html, body {
     height: 100vh;
+    height: 100dvh;
     max-height: 100vh;
+    max-height: 100dvh;
     overflow: hidden;
     margin: 0;
     padding: 0;
@@ -102,13 +104,16 @@ body.pos-dark {
     font-family: var(--font-main);
     overflow: hidden;
     height: 100vh;
+    height: 100dvh;
     max-height: 100vh;
+    max-height: 100dvh;
     width: 100vw;
 }
 
 .app-shell {
     display: flex;
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
 }
 
@@ -1800,6 +1805,7 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     inset-inline-start: 0;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     background: color-mix(in srgb, var(--sheet) 80%, transparent);
     backdrop-filter: blur(10px);
     display: none;

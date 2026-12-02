@@ -1374,11 +1374,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         return null;
     }
 
+    let productsGridRun = 0;
     async function renderProductsGrid() {
-        elements.productsGrid.innerHTML = '';
-        
+        const run = ++productsGridRun;
         const currentCategory = state.activeCategory || 'ALL';
         const layout = await loadGridLayout(currentCategory, state.activeGridPage);
+        // Appels concurrents (catégorie, SignalR, page) : seul le dernier dessine, sinon la grille est dessinée deux fois.
+        if (run !== productsGridRun) return;
+        elements.productsGrid.innerHTML = '';
 
         if (!layout || !layout.slots || layout.slots.length === 0) {
             const filtered = (currentCategory === 'ALL' ? state.products : state.products.filter(p => p.categoryId === currentCategory)).filter(passesAllergenFilter);
