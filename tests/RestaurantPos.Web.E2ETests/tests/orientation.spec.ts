@@ -237,3 +237,27 @@ test('arabe', async ({ page }) => {
   await expectInViewport(page, page.locator('#cartPanel'));
   await expectInViewport(page, page.locator('#btnPayModal'));
 });
+
+for (const [w, h] of [[834, 1194], [1080, 810]]) test(`${w}x${h} : aucune vue ne déborde`, async ({ page }) => {
+  await open(page, w, h, '9999');
+  const buttons = page.locator('.nav-btn');
+  await expect(buttons).toHaveCount(9);
+  for (let i = 0; i < 9; i++) {
+    const view = (await buttons.nth(i).getAttribute('data-view'))!;
+    await buttons.nth(i).dispatchEvent('click');
+    await expect(page.locator('.view-panel.active')).toHaveAttribute('id', view);
+    await page.waitForTimeout(1000); // le contenu de la vue arrive du serveur
+    const m = await page.evaluate(() => {
+      const panel = document.querySelector('.view-panel.active')!;
+      return {
+        overflowX: document.documentElement.scrollWidth - innerWidth,
+        // body masque le débordement : on mesure aussi la vue et la zone d'administration.
+        innerX: Math.max(...[panel, ...panel.querySelectorAll('.admin-content')].map(e => e.scrollWidth - e.clientWidth)),
+        overflowY: panel.getBoundingClientRect().bottom - innerHeight,
+      };
+    });
+    expect.soft(m.overflowX, `${view} : largeur`).toBeLessThanOrEqual(0);
+    expect.soft(m.innerX, `${view} : largeur de la vue`).toBeLessThanOrEqual(1);
+    expect.soft(m.overflowY, `${view} : bas`).toBeLessThanOrEqual(1);
+  }
+});

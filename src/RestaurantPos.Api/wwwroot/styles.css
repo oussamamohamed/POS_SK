@@ -2618,6 +2618,12 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     .product-card-empty { display: none; }
 }
 
+/* Paramétrage : sous 1340 px les deux colonnes ne tiennent pas à côté des deux barres latérales. */
+@media (orientation: portrait), (max-width: 1339px) {
+    .admin-container { min-width: 0; }
+    .admin-split { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media print {
     body > *:not(#dailySummaryModal) { display: none !important; }
     #dailySummaryModal { position: static; background: none; }
