@@ -106,3 +106,31 @@ test('portrait gaucher : la main dominante est sans effet', async ({ page }) => 
   expect(box.y + box.height).toBeGreaterThan(1194 - 2);
   expect(Math.abs(box.height - 1194 * 0.68)).toBeLessThan(2);
 });
+
+for (const [w, h] of PORTRAIT) test(`portrait ${w}x${h} : un toast ne gêne pas l'encaissement`, async ({ page }) => {
+  await open(page, w, h);
+  await page.locator('#productsGrid .product-card:not(:has-text("Options"))').first().click();
+  const toast = page.locator('.toast').last();
+  await expect(toast).toBeVisible();
+  await toast.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+
+  async function expectClear(id: string) {
+    const button = page.locator(id);
+    await button.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished))); // fondu d'ouverture du tiroir
+    expect.soft(await button.evaluate(e => {
+      const r = e.getBoundingClientRect();
+      return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    }), `${id} touchable`).toBe(true);
+    const t = (await toast.boundingBox())!, b = (await button.boundingBox())!;
+    expect.soft(t.y + t.height <= b.y || b.y + b.height <= t.y, `${id} non recouvert`).toBe(true);
+  }
+  await expectClear('#btnCartBarPay');
+  await page.click('#btnCartToggle');
+  await expect(toast).toBeVisible();
+  await expectClear('#btnPayModal');
+  // Le toast laisse passer le toucher : il ne bloque pas non plus la navigation du haut.
+  expect.soft(await toast.evaluate(e => {
+    const r = e.getBoundingClientRect();
+    return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+  }), 'toast traversable').toBe(false);
+});
