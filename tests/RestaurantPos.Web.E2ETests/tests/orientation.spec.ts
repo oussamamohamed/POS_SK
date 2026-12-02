@@ -134,3 +134,88 @@ for (const [w, h] of PORTRAIT) test(`portrait ${w}x${h} : un toast ne gêne pas 
     return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
   }), 'toast traversable').toBe(false);
 });
+
+async function closed(page: Page) {
+  await expect(page.locator('#cartPanel')).toBeHidden();
+  await expect(page.locator('#btnCartToggle')).toHaveAttribute('aria-expanded', 'false');
+}
+const openDrawer = async (page: Page) => {
+  await page.click('#btnCartToggle');
+  await expect(page.locator('#cartPanel')).toBeVisible();
+  await page.locator('#cartPanel').evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+};
+const addProduct = (page: Page) => page.locator('#productsGrid .product-card:not(:has-text("Options"))').first().click();
+
+test('fermeture : bouton, voile, Échap, glissement vers le bas', async ({ page }) => {
+  await open(page, 834, 1194);
+  await openDrawer(page);
+  await page.click('#btnCartClose');
+  await closed(page);
+  await openDrawer(page);
+  await page.mouse.click(400, 100);
+  await closed(page);
+  await openDrawer(page);
+  await page.keyboard.press('Escape');
+  await closed(page);
+  await openDrawer(page);
+  await expect(page.locator('#btnCartClose')).toHaveCSS('touch-action', 'none');
+  const box = (await page.locator('#btnCartClose').boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 150, { steps: 5 });
+  await page.mouse.up();
+  await closed(page);
+});
+
+test('Échap avec une fenêtre par-dessus : le tiroir reste', async ({ page }) => {
+  await open(page, 834, 1194);
+  await addProduct(page);
+  await openDrawer(page);
+  await page.click('#btnDiscountModal');
+  await expect(page.locator('#discountModal')).toHaveClass(/active/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cartPanel')).toBeVisible();
+  await expect(page.locator('#btnCartToggle')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('rotation tiroir ouvert', async ({ page }) => {
+  await open(page, 834, 1194);
+  await openDrawer(page);
+  await page.setViewportSize({ width: 1194, height: 834 });
+  await expect(page.locator('#cartScrim')).toBeHidden();
+  await expect(page.locator('#cartPanel')).toBeVisible();
+  await expect(page.locator('#cartPanel')).not.toHaveAttribute('role');
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await closed(page);
+});
+
+test('changement de vue', async ({ page }) => {
+  await open(page, 834, 1194);
+  await openDrawer(page);
+  await page.locator('#btnNavFloor').dispatchEvent('click');
+  await page.locator('#btnNavPos').dispatchEvent('click');
+  await closed(page);
+});
+
+test('ticket de 20 lignes', async ({ page }) => {
+  await openEmptyCounter(page, 744, 1133);
+  const cards = page.locator('#productsGrid .product-card:not(:has-text("Options"))');
+  await cards.first().waitFor();
+  const distinct = Math.min(await cards.count(), 20);
+  for (let i = 0; i < distinct; i++) await cards.nth(i).click();
+  await openDrawer(page);
+  for (let i = distinct; i < 20; i++) await page.locator('#cartPanel .btn-qty[data-action="plus"]').first().click();
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 20');
+  await expectInViewport(page, page.locator('#btnPayModal'));
+});
+
+test('arabe', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pos_lang', 'ar'));
+  await open(page, 834, 1194);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expectInViewport(page, page.locator('#cartBar'));
+  await openDrawer(page);
+  await expectInViewport(page, page.locator('#cartPanel'));
+  await expectInViewport(page, page.locator('#btnPayModal'));
+});

@@ -154,6 +154,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnPayModal: document.getElementById('btnPayModal'),
         posView: document.getElementById('posView'),
         cartPanel: document.getElementById('cartPanel'),
+        cartScrim: document.getElementById('cartScrim'),
         btnCartClose: document.getElementById('btnCartClose'),
         btnCartToggle: document.getElementById('btnCartToggle'),
         btnCartBarPay: document.getElementById('btnCartBarPay'),
@@ -468,6 +469,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function switchView(viewId) {
+        setCartDrawer(false);
         elements.navBtns.forEach(btn => {
             btn.classList.toggle('active', btn.getAttribute('data-view') === viewId);
         });
@@ -2681,6 +2683,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         elements.btnCartToggle.addEventListener('click', () => setCartDrawer(true));
         elements.btnCartBarPay.addEventListener('click', () => elements.btnPayModal.click());
+        elements.btnCartClose.addEventListener('click', () => setCartDrawer(false));
+        elements.cartScrim.addEventListener('click', () => setCartDrawer(false));
+        let swipeStartY = 0;
+        elements.btnCartClose.addEventListener('pointerdown', (e) => {
+            swipeStartY = e.clientY;
+            elements.btnCartClose.setPointerCapture(e.pointerId); // la souris, contrairement au doigt, perd le bouton en glissant
+        });
+        elements.btnCartClose.addEventListener('pointerup', (e) => {
+            if (e.clientY - swipeStartY > 80) setCartDrawer(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            // Une fenêtre ouverte par-dessus garde la priorité.
+            if (e.key === 'Escape' && !document.querySelector('.modal-overlay.active')) setCartDrawer(false);
+        });
+        window.matchMedia('(orientation: landscape) and (min-width: 900px)').addEventListener('change', () => setCartDrawer(false));
 
         // Payment Modal & Tips (US4)
         elements.btnPayModal.addEventListener('click', async () => {
