@@ -159,14 +159,32 @@ test('fermeture : bouton, voile, Échap, glissement vers le bas', async ({ page 
   await closed(page);
   await openDrawer(page);
   await expect(page.locator('#btnCartClose')).toHaveCSS('touch-action', 'none');
+  await dragHandle(page, 0, 150);
+  await closed(page);
+  await openDrawer(page);
+  await page.locator('#btnCartClose').press('Enter');
+  await closed(page);
+});
+
+async function dragHandle(page: Page, dx: number, dy: number) {
   const box = (await page.locator('#btnCartClose').boundingBox())!;
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y + 150, { steps: 5 });
+  await page.mouse.move(x + dx, y + dy, { steps: 5 });
   await page.mouse.up();
-  await closed(page);
-});
+}
+
+for (const [name, dx, dy] of [['bas trop court', 0, 40], ['vers le haut', 0, -150], ['de côté', -150, 0]] as const)
+  test(`glissement ${name} : le tiroir reste, un appui ferme encore`, async ({ page }) => {
+    await open(page, 834, 1194);
+    await openDrawer(page);
+    await dragHandle(page, dx, dy);
+    await expect(page.locator('#btnCartToggle')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#cartPanel')).toBeVisible();
+    await page.click('#btnCartClose');
+    await closed(page);
+  });
 
 test('Échap avec une fenêtre par-dessus : le tiroir reste', async ({ page }) => {
   await open(page, 834, 1194);

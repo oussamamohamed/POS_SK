@@ -2683,15 +2683,22 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         elements.btnCartToggle.addEventListener('click', () => setCartDrawer(true));
         elements.btnCartBarPay.addEventListener('click', () => elements.btnPayModal.click());
-        elements.btnCartClose.addEventListener('click', () => setCartDrawer(false));
         elements.cartScrim.addEventListener('click', () => setCartDrawer(false));
-        let swipeStartY = 0;
+        let swipeStart = { x: 0, y: 0 };
+        let dragged = false;
         elements.btnCartClose.addEventListener('pointerdown', (e) => {
-            swipeStartY = e.clientY;
+            swipeStart = { x: e.clientX, y: e.clientY };
+            dragged = false;
             elements.btnCartClose.setPointerCapture(e.pointerId); // la souris, contrairement au doigt, perd le bouton en glissant
         });
         elements.btnCartClose.addEventListener('pointerup', (e) => {
-            if (e.clientY - swipeStartY > 80) setCartDrawer(false);
+            const dy = e.clientY - swipeStart.y;
+            dragged = Math.hypot(e.clientX - swipeStart.x, dy) > 10;
+            if (dy > 80) setCartDrawer(false);
+        });
+        elements.btnCartClose.addEventListener('click', (e) => {
+            // La capture fait suivre tout glissement d'un clic : on l'ignore. Au clavier (detail 0), on ferme toujours.
+            if (!dragged || e.detail === 0) setCartDrawer(false);
         });
         document.addEventListener('keydown', (e) => {
             // Une fenêtre ouverte par-dessus garde la priorité.
