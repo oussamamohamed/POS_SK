@@ -22,6 +22,7 @@ Plan : `docs/superpowers/plans/2026-12-02-ipad-orientations.md`. Branche : `feat
 
 - Fenêtre étroite et basse (899×600, 800×500) : « Encaisser » hors écran dans le tiroir.
 - Tiroir `aria-modal` sans confinement du focus.
+- Paiement depuis le tiroir : le focus revient sur le bouton du ticket sous l'écran de rendu monnaie (au clavier, Entrée pourrait rouvrir le tiroir).
 - Poignée du tiroir : `pointerup` accepté sans `pointerdown` sur elle (souris).
 - En portrait, les toasts (en haut) masquent visuellement la navigation et le haut des fenêtres pendant 3,2 s.
 - Paramétrage : `tabPrinters` déborde de 27 px à 1366 (préexistant), `tabLayout` de 25 px à 744 ; défilement possible.
