@@ -39,7 +39,7 @@ Portrait (`orientation: portrait` ou largeur < 900 px) :
 - `.pos-cart-panel` devient un tiroir `position: fixed` en bas (hauteur ≈ 68 % de l'écran), avec un voile. Fermeture : voile, glissement vers le bas, touche Échap. Les 6 boutons et « Encaisser » y restent.
 - `data-hand` (gaucher / droitier) sans effet en portrait.
 
-Paysage : aucune règle ne change, hors correctif `dvh` déjà fait.
+Paysage : aucune règle ne change, hors correctif `dvh` déjà fait. Exception décidée à la tâche 4 : sous 1340 px de large, la vue Paramétrage s'empile sur une colonne (elle débordait de 146 à 260 px, masqués par `body`).
 
 ## Reste au constructeur
 
