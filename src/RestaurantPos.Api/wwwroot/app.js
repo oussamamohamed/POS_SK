@@ -2368,6 +2368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return false;
             }
             await loadActiveTableOrder(state.activeTable);
+            if (!state.cart.length) setCartDrawer(false);
             return true;
         } catch {
             showToast(t('line_void.error'), 'error');
@@ -2828,6 +2829,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     state.cart = [];
                     state.activeOrderId = null;
                     renderCart();
+                    setCartDrawer(false);
                     await loadFloorPlanData();
                 } else {
                     showToast(data.message || t('payment.room_charge_failed_toast'), 'error');
@@ -3333,6 +3335,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showToast(t('order.hold_success_toast', { label: label }), 'success');
                 state.cart = [];
                 state.activeOrderId = null;
+                setCartDrawer(false);
                 await updateHeldQueueCount();
                 await openDirectCounterOrder(state.destination);
             } else {
@@ -3546,6 +3549,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 state.cart = [];
                 state.activeOrderId = null;
                 renderCart();
+                setCartDrawer(false);
 
                 showToast(t('payment.sale_confirmed_toast', { pickup: data.pickupNumber, change: Number(data.changeGiven || 0).toFixed(2) }), 'success');
             } else {

@@ -225,7 +225,66 @@ test('ticket de 20 lignes', async ({ page }) => {
   await openDrawer(page);
   for (let i = distinct; i < 20; i++) await page.locator('#cartPanel .btn-qty[data-action="plus"]').first().click();
   await expect(page.locator('#cartBarCount')).toHaveText('Articles : 20');
+  await expect(page.locator('#cartItemsList .cart-item-row')).toHaveCount(distinct);
+  expect(await page.locator('.cart-items-list').evaluate(e => e.scrollHeight > e.clientHeight), 'les lignes défilent').toBe(true);
   await expectInViewport(page, page.locator('#btnPayModal'));
+});
+
+/** Portrait, comptoir vide, un produit, tiroir ouvert. */
+async function openDrawerWithOneProduct(page: Page) {
+  await openEmptyCounter(page, 834, 1194);
+  await addProduct(page);
+  await openDrawer(page);
+}
+
+test('encaissement comptoir depuis le tiroir : il se ferme', async ({ page }) => {
+  await openDrawerWithOneProduct(page);
+  await page.click('#btnPayModal');
+  await page.click('.tender-types-grid button[data-tender="Card"]');
+  await page.click('#btnChangeDone');
+  await expect(page.locator('#changeOverlayModal')).toBeHidden();
+  await closed(page);
+});
+
+test('mise en attente depuis le tiroir : il se ferme', async ({ page }) => {
+  await openDrawerWithOneProduct(page);
+  const label = `Tiroir ${Date.now()}`;
+  page.once('dialog', d => d.accept(label));
+  await page.click('#btnHoldCart');
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 0');
+  await closed(page);
+  // La commande revient au comptoir : le prochain openEmptyCounter la solde, la Z n'est pas bloquée.
+  const headers = { Authorization: `Bearer ${await managerToken(page.request)}` };
+  const terminal = await page.evaluate(() => JSON.parse(localStorage.getItem('pos_device')!).terminalId);
+  const held = await (await page.request.get(`/api/orders/counter/held?terminalId=${terminal}`, { headers })).json();
+  const mine = held.find((h: { customerLabel: string }) => h.customerLabel === label);
+  expect((await page.request.post(`/api/orders/counter/held/${mine.holdId}/recall`, { headers })).ok()).toBeTruthy();
+});
+
+test('facturation chambre depuis le tiroir : il se ferme', async ({ page }) => {
+  await openDrawerWithOneProduct(page);
+  await page.click('#btnPayModal');
+  await page.click('#btnOpenRoomChargeModal');
+  await expect(page.locator('#roomGuestName')).not.toHaveText('-');
+  const box = (await page.locator('#signatureCanvas').boundingBox())!;
+  await page.mouse.move(box.x + 30, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 60, { steps: 5 });
+  await page.mouse.up();
+  await page.click('#formRoomCharge button[type="submit"]');
+  await expect(page.locator('#roomChargeModal')).not.toHaveClass(/active/);
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 0');
+  await closed(page);
+});
+
+test('annulation de la dernière ligne depuis le tiroir : il se ferme', async ({ page }) => {
+  await openDrawerWithOneProduct(page);
+  await page.click('#btnSendKitchen');
+  await page.locator('#cartItemsList [data-action="void"]').click();
+  await page.fill('#inputLineVoidReason', 'Erreur de saisie');
+  await page.click('#lineVoidModal button[type="submit"]');
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 0');
+  await closed(page);
 });
 
 test('arabe', async ({ page }) => {
