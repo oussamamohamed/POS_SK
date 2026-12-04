@@ -11,6 +11,8 @@ Plan : `docs/superpowers/plans/2026-12-02-ipad-orientations.md`. Branche : `feat
 | 4 Non-régression | faite, relue | `f9aa0c8` | web 314/314 ; .NET 85 + 530 + 555, 0 échec ; PosKit non lancé (aucun code Swift touché) |
 | Relecture finale | faite, 2 constats corrigés | `fix(web): le tiroir se ferme quand le ticket est soldé` | web 322/322 ; .NET 85 + 530 + 555, 0 échec ; PosKit non lancé (aucun code Swift touché) |
 
+Vérification du 04/12 sur `8b7fb99` (binaires déjà compilés, cache NuGet externe non monté) : web 321/322 ; .NET 85 + 530 + 555, 0 échec. L'échec (`insights.spec.ts`, Chromium, seuil de tendance 20 attendu, 15 reçu) se reproduit 3/3 avec le `wwwroot` de la base `5340d2a` : antérieur à la branche.
+
 ## Constats de la relecture finale (corrigés)
 
 - Tiroir resté ouvert et vide après une vente au comptoir ou une mise en attente ; même cas après une facturation chambre et l'annulation de la dernière ligne enregistrée. Il se ferme désormais (4 tests, rouges avant correction).
