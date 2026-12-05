@@ -18,9 +18,10 @@ extension LocalPosAPI {
 
             if let targetOrderId = target.activeOrderId, try orders.order(id: targetOrderId) != nil {
                 guard merge, let targetOrder = try orders.order(id: targetOrderId), let sourceOrder = try orders.order(id: sourceOrderId),
-                      sourceOrder.globalDiscountType == nil, targetOrder.globalDiscountType == nil,
-                      try payments.paidCents(orderId: sourceOrderId) == 0
+                      sourceOrder.globalDiscountType == nil, targetOrder.globalDiscountType == nil
                 else { return failure }
+                guard try !payments.hasActiveReceipt(orderId: sourceOrderId), try !payments.hasActiveReceipt(orderId: targetOrderId)
+                else { throw APIError.localOrderLockedByReceipt }
                 try orders.moveLines(from: sourceOrderId, to: targetOrderId)
                 try orders.setStatus(orderId: sourceOrderId, .cancelled)
                 try floor.update(

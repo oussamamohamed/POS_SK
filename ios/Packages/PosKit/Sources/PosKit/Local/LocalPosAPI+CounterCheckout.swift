@@ -42,6 +42,7 @@ extension LocalPosAPI {
     public func counterCheckout(_ request: CounterCheckoutRequest, idempotencyKey: UUID?) async throws -> CounterCheckoutResult {
         try requireAuth()
         guard request.tipAmount >= .zero else { throw APIError.server(status: 400, message: "Montant de pourboire invalide.") }
+        try requireDestinationUnlocked(orderId: request.orderId, request.destination)
         // TPE : le montant part au terminal avant la moindre écriture ; refus ou délai = commande intacte, l'opérateur relance.
         let card = try await chargeCard(request.tenders.map { ($0.method, $0.amount) }, orderId: request.orderId) { request.tipAmount > .zero ? request.tipAmount : $0 }
         do {
@@ -61,6 +62,7 @@ extension LocalPosAPI {
                   try orders.status(of: request.orderId)?.isModifiable == true
             else { throw APIError.server(status: 400, message: "Commande introuvable ou panier vide.") }
             guard try !holds.hasActiveHold(orderId: order.orderId) else { throw APIError.localOrderHeld }
+            try requireDestinationUnlocked(orderId: order.orderId, request.destination)
             let terminal = normalizedTerminal(request.terminalId)
 
             var surplus = Money.zero

@@ -216,4 +216,60 @@ struct LocalFiscalPaymentTests {
         #expect(try repo.coveredByItem(orderId: order.orderId).values.reduce(0, +) == 3400)
         #expect(try repo.verifyChains().isEmpty)
     }
+
+    // MARK: Verrou après encaissement
+
+    @Test func theLockCarriesTheServerText() {
+        #expect(APIError.localOrderLockedByReceipt == APIError.server(
+            status: 409, message: "Un reçu existe déjà sur cette commande : fusion, remise, gratuité et changement sur place / à emporter sont impossibles."
+        ))
+    }
+
+    @Test(arguments: ["T1", "T2"])
+    func mergingAPaidOrderIsRefused(paid: String) async throws {
+        let api = try await makeLocalAPI()
+        let source = try await seat(api, "T1"), target = try await seat(api, "T2")
+        _ = try await api.pay(localPayment(paid == "T1" ? source : target, table: paid, tenders: [localTender(.creditCard, 500)]))
+        await #expect(throws: APIError.localOrderLockedByReceipt) { _ = try await api.transfer(from: "T1", to: "T2", merge: true) }
+        #expect(try await api.activeOrder(table: "T1")?.lines.count == 1)
+        #expect(try await api.activeOrder(table: "T2")?.orderId == target.orderId)
+    }
+
+    @Test func changingTheDestinationIsRefusedAfterAReceipt() async throws {
+        let api = try await makeLocalAPI()
+        let order = try await seat(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 500)]))
+        await #expect(throws: APIError.localOrderLockedByReceipt) { try await api.setDestination(orderId: order.orderId, destination: .takeaway) }
+        try await api.setDestination(orderId: order.orderId, destination: order.destination)
+        #expect(try await api.activeOrder(table: "T1")?.destination == order.destination)
+    }
+
+    @Test func aCounterCheckoutThatChangesTheDestinationIsRefused() async throws {
+        let api = try await makeLocalAPI()
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        _ = try await api.openCounterOrder(terminalId: "T01", destination: .takeaway)
+        let order = try await api.addItems(table: "Comptoir", items: [localInput(burger)])
+        func request(_ destination: OrderDestination, _ cents: Int) -> CounterCheckoutRequest {
+            CounterCheckoutRequest(
+                orderId: order.orderId, terminalId: "T01", destination: destination, pickupBuzzer: nil, tipAmount: .zero,
+                requestFiscalReceiptPrint: false, mealVoucherPolicy: .capAtBalance,
+                tenders: [CounterTender(method: .creditCard, amount: Money(cents: cents), tendered: Money(cents: cents))]
+            )
+        }
+        _ = try await api.counterCheckout(request(.takeaway, 500), idempotencyKey: nil)
+        await #expect(throws: APIError.localOrderLockedByReceipt) { _ = try await api.counterCheckout(request(.eatIn, 1450), idempotencyKey: nil) }
+        #expect(try await api.counterCheckout(request(.takeaway, 1450), idempotencyKey: nil).remainingBalance == .zero)
+    }
+
+    @Test func linesCanStillBeAddedAfterAReceiptAndADiscountAfterItsVoid() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seat(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 500)]))
+        let cafe = try await localProduct(api, "Café Gourmand")
+        #expect(try await api.addItems(table: "T1", items: [localInput(cafe)]).lines.count == 2)
+        let receipt = try #require(try db.query("SELECT Id FROM FiscalReceipts").first?.uuid("Id"))
+        _ = try await api.voidReceipt(receiptId: receipt)
+        try await api.applyDiscount(orderId: order.orderId, type: .percentage, value: 10, reason: "Geste", operatorId: nil)
+        #expect(try await api.activeOrder(table: "T1")?.globalDiscountType == .percentage)
+    }
 }

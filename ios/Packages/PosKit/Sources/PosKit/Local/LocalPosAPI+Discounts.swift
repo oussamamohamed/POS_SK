@@ -19,7 +19,7 @@ extension LocalPosAPI {
         try db.transaction {
             guard let order = try orders.order(id: orderId) else { throw Self.discountFailed }
             guard try orders.status(of: orderId)?.isModifiable == true else { throw APIError.localOrderClosed }
-            guard try payments.paidCents(orderId: orderId) == 0 else { throw APIError.localOrderPartiallyPaid }
+            guard try !payments.hasActiveReceipt(orderId: orderId) else { throw APIError.localOrderLockedByReceipt }
             let totals = OrderMath.totals(
                 lines: order.lines.map(CartLine.init(serverLine:)), destination: order.destination,
                 discount: GlobalDiscount(type: type, value: value, reason: trimmed)
@@ -39,7 +39,7 @@ extension LocalPosAPI {
         try db.transaction {
             guard let status = try orders.status(of: orderId) else { throw APIError.notFound("Commande introuvable.") }
             guard status.isModifiable else { throw APIError.localOrderClosed }
-            guard try payments.paidCents(orderId: orderId) == 0 else { throw APIError.localOrderPartiallyPaid }
+            guard try !payments.hasActiveReceipt(orderId: orderId) else { throw APIError.localOrderLockedByReceipt }
             _ = try orders.setDiscount(orderId: orderId, type: nil, value: 0, reason: nil)
         }
     }
@@ -53,7 +53,7 @@ extension LocalPosAPI {
         try db.transaction {
             guard let order = try orders.order(id: orderId) else { throw Self.compFailed }
             guard try orders.status(of: orderId)?.isModifiable == true else { throw APIError.localOrderClosed }
-            guard try payments.paidCents(orderId: orderId) == 0 else { throw APIError.localOrderPartiallyPaid }
+            guard try !payments.hasActiveReceipt(orderId: orderId) else { throw APIError.localOrderLockedByReceipt }
             guard let line = order.lines.first(where: { $0.lineId == lineId }) else { throw Self.compFailed }
             guard try orders.comp(lineId: lineId, orderId: orderId, reason: trimmed) else { throw Self.compFailed }
             try orders.insertDiscountAudit(

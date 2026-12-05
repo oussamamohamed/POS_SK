@@ -399,6 +399,13 @@ struct HTTPPosAPITests {
         try await api.updateProduct(id: own.id, ProductDraft(product: own))
         #expect(try body(last)["stationId"] as? String == "BAR")
     }
+
+    @Test func aReceiptLockSurfacesTheServerMessageForDiscountAndMerge() async throws {
+        let api = makeAPI { _ in .init(status: 409, body: #"{"success":false,"code":"order_locked_by_receipt","message":"Un reçu existe déjà sur cette commande."}"#) }
+        let expected = APIError.server(status: 409, message: "Un reçu existe déjà sur cette commande.")
+        await #expect(throws: expected) { try await api.applyDiscount(orderId: UUID(), type: .percentage, value: 10, reason: "Geste", operatorId: nil) }
+        await #expect(throws: expected) { _ = try await api.transfer(from: "T1", to: "T2", merge: true) }
+    }
 }
 
 @Suite("Lien d'appairage (QR)")

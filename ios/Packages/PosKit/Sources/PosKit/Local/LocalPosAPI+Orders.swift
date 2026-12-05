@@ -113,8 +113,18 @@ extension LocalPosAPI {
 
     public func setDestination(orderId: UUID, destination: OrderDestination) async throws {
         try requireAuth()
-        guard let status = try orderRepository.status(of: orderId) else { throw APIError.notFound("Commande introuvable.") }
-        guard status.isModifiable else { throw APIError.localOrderClosed }
-        _ = try orderRepository.setDestination(orderId: orderId, destination)
+        let orders = orderRepository
+        try db.transaction {
+            guard let status = try orders.status(of: orderId) else { throw APIError.notFound("Commande introuvable.") }
+            guard status.isModifiable else { throw APIError.localOrderClosed }
+            try requireDestinationUnlocked(orderId: orderId, destination)
+            _ = try orders.setDestination(orderId: orderId, destination)
+        }
+    }
+
+    /// Les taux de TVA d'un reçu dépendent de la destination : elle ne change plus tant qu'un reçu actif existe.
+    func requireDestinationUnlocked(orderId: UUID, _ destination: OrderDestination) throws {
+        guard let order = try orderRepository.order(id: orderId), order.destination != destination else { return }
+        guard try !fiscalRepository.hasActiveReceipt(orderId: orderId) else { throw APIError.localOrderLockedByReceipt }
     }
 }

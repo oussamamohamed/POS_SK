@@ -9,6 +9,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 3. Serveur reçus v2 | faite | 1208 | rouge attendu (parité, jusqu'à T4) | non rejoué | |
 | 4. iPad reçus v2 (V18) | faite | 1208 | 882 | non rejoué | |
 | 5. Verrou après encaissement (serveur, web) | faite | 1219 | 882 | 164, dont `insights` instable en suite complète (passe seul) | |
+| 6. Verrou après encaissement (iPad) | faite | 1219 | 889 | non rejoué | |
 
 ## Écarts au plan
 
@@ -22,3 +23,5 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T4 : les archives iPad lisent `HashVersion` et `ContextJson` en base ; `Lines` reste vide jusqu'à la tâche 10, comme côté .NET jusqu'à la tâche 9.
 - T4 : `InMemoryPosAPI` (double des tests d'interface) ne suit pas la couverture par ligne : écart possible d'un centime entre taux sur les paiements partiels, sans effet sur une base réelle.
 - T5 : la fusion vers une table libre reste permise (c'est un transfert). Un changement de destination refusé sur le web revient à l'ancienne valeur.
+- T6 : refus vérifié au simulateur (mode autonome, remise après paiement d'une part). Un changement de destination refusé sur l'iPad revient à l'ancienne valeur et affiche le message (le plan ne le détaillait pas).
+- T6 : la clé `bookings.empty` s'affiche brute dans la salle (déjà présent avant ce plan, non corrigé).

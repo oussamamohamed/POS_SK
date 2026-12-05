@@ -268,8 +268,13 @@ public final class TicketStore {
         lines.removeAll(where: \.isDraft)
         hydrate(order)
         if order.destination != wanted {
-            try? await api.setDestination(orderId: order.orderId, destination: wanted)
-            destination = wanted
+            do {
+                try await api.setDestination(orderId: order.orderId, destination: wanted)
+                destination = wanted
+            } catch {
+                destination = order.destination
+                notifier.error(error)
+            }
         }
         return orderId
     }
@@ -327,9 +332,16 @@ public final class TicketStore {
 
     public func switchDestination(_ newValue: OrderDestination) async {
         guard newValue != destination else { return }
+        let previous = destination
         destination = newValue
         if let orderId {
-            try? await api.setDestination(orderId: orderId, destination: newValue)
+            do {
+                try await api.setDestination(orderId: orderId, destination: newValue)
+            } catch {
+                destination = previous
+                notifier.error(error)
+                return
+            }
         }
         notifier.info(newValue == .takeaway ? L10n.string("order.mode_takeaway") : L10n.string("order.mode_eat_in"))
     }

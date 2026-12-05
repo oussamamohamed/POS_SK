@@ -7,7 +7,7 @@ import Testing
 struct LocalReviewFixTests {
     private static let held = APIError.server(status: 409, message: "Commande en attente : rappelez-la avant de l'encaisser.")
     private static let partiallyPaidHold = APIError.server(status: 409, message: "Impossible de mettre en attente une commande déjà partiellement réglée.")
-    private static let partiallyPaidEdit = APIError.server(status: 409, message: "Remise ou gratuité impossible : la commande est déjà partiellement réglée.")
+    private static let partiallyPaidEdit = APIError.localOrderLockedByReceipt
 
     private func seat(_ api: LocalPosAPI, _ table: String, _ name: String = "Burger Gourmet Rossini", quantity: Int = 1) async throws -> ActiveOrder {
         let product = try await localProduct(api, name)
@@ -42,8 +42,7 @@ struct LocalReviewFixTests {
         let target = try await seat(api, "T2", "Café Gourmand")
         _ = try await api.pay(localPayment(source, table: "T1", tenders: [localTender(.creditCard, 1000)]))
 
-        let result = try await api.transfer(from: "T1", to: "T2", merge: true)
-        #expect(result.success == false && result.message == "Échec de la fusion de tables.")
+        await #expect(throws: APIError.localOrderLockedByReceipt) { _ = try await api.transfer(from: "T1", to: "T2", merge: true) }
         #expect(try await api.activeOrder(table: "T1")?.orderId == source.orderId)
         #expect(try await api.activeOrder(table: "T2")?.lines.map(\.productName) == ["Café Gourmand"])
         #expect(try await api.activeOrder(table: "T2")?.orderId == target.orderId)

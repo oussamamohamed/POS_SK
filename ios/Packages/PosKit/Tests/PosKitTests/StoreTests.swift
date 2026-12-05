@@ -535,6 +535,18 @@ struct CounterTests {
         #expect(model.ticket.suggestedHoldLabel == "Client #2")
     }
 
+    @Test func aRefusedDestinationChangeKeepsThePreviousOne() async {
+        let (model, api) = await makeModel()
+        await model.ticket.openCounter()
+        model.ticket.add(product(model, "Pizza Margherita AOP"))
+        _ = try? await model.ticket.commitDrafts()
+        let before = model.ticket.destination
+        await api.setFailure(.server(status: 409, message: "Un reçu existe déjà sur cette commande."))
+        await model.ticket.switchDestination(before == .eatIn ? .takeaway : .eatIn)
+        #expect(model.ticket.destination == before)
+        #expect(model.notifier.lastMessage == "Un reçu existe déjà sur cette commande.")
+    }
+
     @Test func switchingDestinationChangesVat() async {
         let (model, _) = await makeModel()
         await model.ticket.openCounter()
