@@ -179,4 +179,60 @@ struct LocalChainVerificationTests {
         #expect(result.isValid == false)
         #expect(result.chains.first { $0.chain == "period_closures" }?.break?.kind == "signature_mismatch")
     }
+
+    // MARK: Signature version 2
+
+    private func paidContext(zClosure: Bool = false) async throws -> Context {
+        let c = try await makeContext()
+        let order = try await seatTwoBurgers(c.api)
+        _ = try await c.api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 3900)]))
+        if zClosure { _ = try await c.api.zClosure(terminalId: "T01", managerId: UUID(), managerName: "Chef") }
+        return c
+    }
+
+    private func unlockedCopy(_ c: Context, tampering sql: String) async throws -> SQLiteDatabase {
+        let url = URL(fileURLWithPath: temporaryDatabasePath())
+        try await c.api.backup(to: url)
+        let copy = try SQLiteDatabase(path: url.path)
+        for trigger in ["TR_FiscalReceipts_NoUpdate", "TR_PaymentTenders_NoUpdate", "TR_FiscalReceiptLines_NoUpdate", "TR_DailyFiscalClosures_NoUpdate"] {
+            try copy.exec("DROP TRIGGER IF EXISTS \(trigger)")
+        }
+        try copy.exec(sql)
+        return copy
+    }
+
+    @Test func aVersion1ReceiptAfterAVersion2OneBreaksTheChain() async throws {
+        let c = try await paidContext()
+        let copy = try await unlockedCopy(c, tampering: "SELECT 1")
+        let first = try #require(try copy.query("SELECT OrderId, SignatureHash FROM FiscalReceipts").first)
+        try insertVersion1Receipt(copy, orderId: try #require(first.uuid("OrderId")), sequence: 2, previous: try #require(first.string("SignatureHash")))
+        #expect(try status(copy, "receipts")?.break?.kind == "version_downgrade")
+        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#2: version_downgrade"])
+    }
+
+    @Test(arguments: [
+        "UPDATE FiscalReceiptLines SET Label = 'Autre' WHERE LineNumber = 1",
+        "UPDATE PaymentTenders SET Method = 0",
+        "UPDATE FiscalReceipts SET TotalHtAmount = 1",
+        "UPDATE FiscalReceipts SET ReceiptNumber = ReceiptNumber || '-X'",
+        "UPDATE FiscalReceipts SET ContextJson = '{}'",
+    ])
+    func aTamperedVersion2ReceiptBreaksTheSignature(sql: String) async throws {
+        let copy = try await unlockedCopy(try await paidContext(), tampering: sql)
+        #expect(try status(copy, "receipts")?.break?.kind == "signature_mismatch")
+        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#1: signature_mismatch"])
+    }
+
+    @Test(arguments: [
+        "UPDATE DailyFiscalClosures SET PerpetualGrandTotalCents = 1",
+        "UPDATE DailyFiscalClosures SET TenderTotalsJson = '{}'",
+    ])
+    func aTamperedVersion2ClosureBreaksTheSignature(sql: String) async throws {
+        let c = try await paidContext(zClosure: true)
+        #expect(try await c.api.verifyChains().isValid)
+        let copy = try await unlockedCopy(c, tampering: sql)
+        #expect(try copy.query("SELECT HashVersion FROM DailyFiscalClosures").first?.int("HashVersion") == 2)
+        #expect(try status(copy, "z_closures")?.break?.kind == "signature_mismatch")
+        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["closure T01#1: signature_mismatch"])
+    }
 }

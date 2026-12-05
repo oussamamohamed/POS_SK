@@ -7,6 +7,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 1. Calcul des lignes | faite | 1181 | 870 | non rejoué | |
 | 2. Signature v2 | faite | 1193 | 872 | non rejoué | |
 | 3. Serveur reçus v2 | faite | 1208 | rouge attendu (parité, jusqu'à T4) | non rejoué | |
+| 4. iPad reçus v2 (V18) | faite | 1208 | 882 | non rejoué | |
 
 ## Écarts au plan
 
@@ -17,3 +18,5 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T2 : les nouvelles propriétés apparaissent dans les archives dès cette tâche : `archive_reference.json` régénérée, l'iPad écrit les mêmes clés avec les valeurs par défaut.
 - T3 : `day_scenario.json` régénérée (grand livre avec couverture antérieure).
 - T3 : mise à niveau vérifiée sur une base SQLite créée par l'ancien code : chaînes valides, anciens reçus en version 1, nouveaux en 2 ; les seuls échecs `ApplySchema` journalisés sont des colonnes déjà présentes (comportement existant).
+- T4 : les archives iPad lisent `HashVersion` et `ContextJson` en base ; `Lines` reste vide jusqu'à la tâche 10, comme côté .NET jusqu'à la tâche 9.
+- T4 : `InMemoryPosAPI` (double des tests d'interface) ne suit pas la couverture par ligne : écart possible d'un centime entre taux sur les paiements partiels, sans effet sur une base réelle.

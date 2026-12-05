@@ -65,11 +65,56 @@ struct LocalFiscalRepository {
         ).first?.int("total") ?? 0
     }
 
+    private static let activeReceipt =
+        "r.OrderId = ? AND r.VoidedReceiptId IS NULL AND r.Id NOT IN (SELECT VoidedReceiptId FROM FiscalReceipts WHERE VoidedReceiptId IS NOT NULL)"
+
+    /// TTC déjà couvert par ligne de commande, sur les reçus actifs.
+    func coveredByItem(orderId: UUID) throws -> [UUID: Int] {
+        let rows = try db.query(
+            "SELECT l.OrderItemId, SUM(l.CoveredTtcCents) AS total FROM FiscalReceiptLines l JOIN FiscalReceipts r ON r.Id = l.ReceiptId WHERE \(Self.activeReceipt) GROUP BY l.OrderItemId",
+            [.uuid(orderId)]
+        )
+        return Dictionary(uniqueKeysWithValues: rows.compactMap { row in row.uuid("OrderItemId").map { ($0, row.int("total") ?? 0) } })
+    }
+
+    /// La commande a-t-elle un reçu de vente ni annulé ni d'annulation ?
+    func hasActiveReceipt(orderId: UUID) throws -> Bool {
+        try !db.query("SELECT 1 AS x FROM FiscalReceipts r WHERE \(Self.activeReceipt) LIMIT 1", [.uuid(orderId)]).isEmpty
+    }
+
+    func lines(receiptId: UUID) throws -> [ReceiptLineAmounts] {
+        let posix = Locale(identifier: "en_US_POSIX")
+        return try db.query("SELECT * FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [.uuid(receiptId)]).map { row in
+            ReceiptLineAmounts(
+                lineNumber: row.int("LineNumber") ?? 0, orderItemId: row.uuid("OrderItemId") ?? UUID(), label: row.string("Label") ?? "",
+                details: row.string("Details") ?? "", quantity: row.int("Quantity") ?? 0, unitPriceCents: row.int("UnitPriceCents") ?? 0,
+                discountPercent: Decimal(string: row.string("DiscountPercent") ?? "", locale: posix) ?? 0, isComp: row.bool("IsComp"),
+                taxRatePercent: Decimal(string: row.string("TaxRatePercent") ?? "", locale: posix) ?? 0,
+                lineTtcCents: row.int("LineTtcCents") ?? 0, lineHtCents: row.int("LineHtCents") ?? 0,
+                coveredTtcCents: row.int("CoveredTtcCents") ?? 0, coveredHtCents: row.int("CoveredHtCents") ?? 0
+            )
+        }
+    }
+
+    /// En-tête à figer (`ReceiptContextBuilder`) : réglages tels que stockés et opérateur de la commande ; `nil` si la commande est inconnue.
+    func receiptContext(orderId: UUID) throws -> ReceiptContext? {
+        guard let order = try db.query(
+            "SELECT o.TableNumber, o.Destination, u.Name FROM Orders o LEFT JOIN Users u ON u.Id = o.OperatorId WHERE o.Id = ?", [.uuid(orderId)]
+        ).first else { return nil }
+        let settings = try db.query("SELECT CompanyName, AddressLines, Siret, VatNumber, CertificateNumber FROM RestaurantSettings WHERE Id = 1").first
+        return ReceiptContext(
+            tableNumber: order.string("TableNumber") ?? "", destination: order.int("Destination") ?? 0, operatorName: order.string("Name") ?? "",
+            companyName: settings?.string("CompanyName") ?? "", addressLines: settings?.string("AddressLines") ?? "",
+            siret: settings?.string("Siret") ?? "", vatNumber: settings?.string("VatNumber") ?? "",
+            softwareVersion: LocalPosAPI.softwareVersion, certificateNumber: settings?.string("CertificateNumber") ?? ""
+        )
+    }
+
     // MARK: Reçus
 
     @discardableResult
-    func appendReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], now: Date) throws -> FiscalReceiptRecord {
-        try insertReceipt(orderId: orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, voidedReceiptId: nil, now: now)
+    func appendReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], context: ReceiptContext, now: Date) throws -> FiscalReceiptRecord {
+        try insertReceipt(orderId: orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, contextJson: context.json, voidedReceiptId: nil, now: now)
     }
 
     /// Contre-passation. Renvoie `nil` sans rien écrire si le reçu est inconnu, d'un autre terminal, lui-même une annulation ou déjà annulé.
@@ -86,9 +131,15 @@ struct LocalFiscalRepository {
         }
         let amounts = FiscalReceiptAmounts(
             ttcCents: -original.ttcCents, htCents: -original.htCents, taxBreakdownJson: FiscalReceiptMath.negatedTaxJson(original.taxBreakdownJson),
-            htBreakdownJson: original.htBreakdownJson.map(FiscalReceiptMath.negatedTaxJson)
+            htBreakdownJson: original.htBreakdownJson.map(FiscalReceiptMath.negatedTaxJson),
+            lines: try lines(receiptId: originalId).map(\.negated)
         )
-        let voided = try insertReceipt(orderId: original.orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, voidedReceiptId: originalId, now: now)
+        // En-tête de l'original ; un reçu version 1 n'en a pas, il est alors tiré de la commande.
+        let contextJson = try db.query("SELECT ContextJson FROM FiscalReceipts WHERE Id = ?", [.uuid(originalId)]).first?.string("ContextJson")
+            ?? receiptContext(orderId: original.orderId)?.json
+        let voided = try insertReceipt(
+            orderId: original.orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, contextJson: contextJson, voidedReceiptId: originalId, now: now
+        )
         try appendJournal(
             eventType: LocalJournalEvents.receiptVoided,
             payloadJson: FiscalJSON.object([
@@ -123,29 +174,46 @@ struct LocalFiscalRepository {
         return try db.query("SELECT * FROM FiscalReceipts WHERE ReceiptNumber = ?", [.text(identifier)]).first.flatMap(record)
     }
 
-    private func insertReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], voidedReceiptId: UUID?, now: Date) throws -> FiscalReceiptRecord {
+    private func insertReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], contextJson: String?, voidedReceiptId: UUID?, now: Date) throws -> FiscalReceiptRecord {
         let tail = try db.query(
             "SELECT SequenceNumber, SignatureHash FROM FiscalReceipts WHERE TerminalId = ? ORDER BY SequenceNumber DESC LIMIT 1", [.text(terminalId)]
         ).first
         let sequence = (tail?.int("SequenceNumber") ?? 0) + 1
         let previousHash = tail?.string("SignatureHash") ?? FiscalHashing.genesisHash
         let timestamp = FiscalHashing.roundedToMilliseconds(now)
-        let signature = FiscalHashing.receiptHash(
-            previousHash: previousHash, terminalId: terminalId, sequence: sequence, amountCents: amounts.ttcCents,
-            timestamp: FiscalHashing.timestampText(timestamp), taxBreakdownJson: amounts.taxBreakdownJson
-        )
         let number = (voidedReceiptId == nil ? "\(terminalId)-" : "\(terminalId)-VOID-") + String(format: "%06d", sequence)
+        let signature = FiscalHashing.receiptHashV2(ReceiptSignatureV2(
+            previousHash: previousHash, terminalId: terminalId, sequence: sequence, receiptNumber: number, orderId: orderId,
+            voidedReceiptId: voidedReceiptId, ttcCents: amounts.ttcCents, htCents: amounts.htCents,
+            timestamp: FiscalHashing.timestampText(timestamp), taxBreakdownJson: amounts.taxBreakdownJson,
+            htBreakdownJson: amounts.htBreakdownJson, contextJson: contextJson,
+            tenders: tenders.map { .init(method: $0.method.rawValue, amountCents: $0.amount, tenderedCents: $0.tendered, changeCents: $0.change) },
+            lines: amounts.lines
+        ))
         let id = UUID()
         try db.run(
             """
             INSERT INTO FiscalReceipts (Id, TerminalId, ReceiptNumber, OrderId, SequenceNumber, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson,
-                PreviousSignatureHash, SignatureHash, CreatedAtUtc, IsVoid, VoidedReceiptId, HtBreakdownJson)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+                PreviousSignatureHash, SignatureHash, CreatedAtUtc, IsVoid, VoidedReceiptId, HtBreakdownJson, HashVersion, ContextJson)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 2, ?)
             """,
             [.uuid(id), .text(terminalId), .text(number), .uuid(orderId), .integer(sequence), .integer(amounts.ttcCents), .integer(amounts.htCents),
              .text(amounts.taxBreakdownJson), .text(previousHash), .text(signature), .text(FiscalHashing.storedText(timestamp)), .uuid(voidedReceiptId),
-             amounts.htBreakdownJson.map { .text($0) } ?? .null]
+             amounts.htBreakdownJson.map { .text($0) } ?? .null, .string(contextJson)]
         )
+        for line in amounts.lines {
+            try db.run(
+                """
+                INSERT INTO FiscalReceiptLines (Id, ReceiptId, LineNumber, OrderItemId, Label, Details, Quantity, UnitPriceCents, DiscountPercent,
+                    IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [.uuid(UUID()), .uuid(id), .integer(line.lineNumber), .uuid(line.orderItemId), .text(line.label), .text(line.details),
+                 .integer(line.quantity), .integer(line.unitPriceCents), .text("\(line.discountPercent)"), .integer(line.isComp ? 1 : 0),
+                 .text("\(line.taxRatePercent)"), .integer(line.lineTtcCents), .integer(line.lineHtCents), .integer(line.coveredTtcCents),
+                 .integer(line.coveredHtCents)]
+            )
+        }
         for tender in tenders {
             try db.run(
                 "INSERT INTO PaymentTenders (Id, FiscalReceiptId, Method, Amount, Tendered, ChangeGiven) VALUES (?, ?, ?, ?, ?, ?)",
@@ -396,26 +464,25 @@ struct LocalFiscalRepository {
         let sequence = (lastClosure?.sequence ?? 0) + 1
         let previousHash = lastClosure?.signatureHash ?? FiscalHashing.genesisHash
         let timestamp = FiscalHashing.roundedToMilliseconds(now)
-        let signature = FiscalHashing.receiptHash(
-            previousHash: previousHash,
-            terminalId: terminalId,
-            sequence: sequence,
-            amountCents: sum.totalSalesTtcCents,
-            timestamp: FiscalHashing.timestampText(timestamp),
-            taxBreakdownJson: sum.taxesSummaryJson
-        )
+        let periodStart = FiscalHashing.roundedToMilliseconds(sum.periodStartUtc)
+        let signature = FiscalHashing.closureHashV2(ClosureSignatureV2(
+            previousHash: previousHash, terminalId: terminalId, sequence: sequence,
+            periodStart: FiscalHashing.timestampText(periodStart), periodEnd: FiscalHashing.timestampText(timestamp),
+            ttcCents: sum.totalSalesTtcCents, htCents: sum.totalSalesHtCents, perpetualGrandTotalCents: sum.perpetualGrandTotalCents,
+            taxesJson: sum.taxesSummaryJson, tendersJson: sum.tenderTotalsJson, sealedByUserId: managerId, sealedByUserName: managerName
+        ))
         let id = UUID()
         try db.run(
             """
             INSERT INTO DailyFiscalClosures (
                 Id, TerminalId, ClosureSequence, PeriodStartUtc, PeriodEndUtc, TotalSalesTtc, TotalSalesHt,
                 TaxesSummaryJson, TenderTotalsJson, PerpetualGrandTotalCents, PreviousSignatureHash, SignatureHash,
-                SealedByUserName, SealedByUserId, CreatedAtUtc
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                SealedByUserName, SealedByUserId, CreatedAtUtc, HashVersion
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2)
             """,
             [
                 .uuid(id), .text(terminalId), .integer(sequence),
-                .text(FiscalHashing.storedText(sum.periodStartUtc)), .text(FiscalHashing.storedText(timestamp)),
+                .text(FiscalHashing.storedText(periodStart)), .text(FiscalHashing.storedText(timestamp)),
                 .integer(sum.totalSalesTtcCents), .integer(sum.totalSalesHtCents),
                 .text(sum.taxesSummaryJson), .text(sum.tenderTotalsJson),
                 .integer(sum.perpetualGrandTotalCents), .text(previousHash), .text(signature),
@@ -440,7 +507,7 @@ struct LocalFiscalRepository {
             id: id,
             terminalId: terminalId,
             sequence: sequence,
-            periodStartUtc: sum.periodStartUtc,
+            periodStartUtc: periodStart,
             periodEndUtc: timestamp,
             totalSalesTtcCents: sum.totalSalesTtcCents,
             totalSalesHtCents: sum.totalSalesHtCents,
@@ -478,6 +545,52 @@ struct LocalFiscalRepository {
 
     // MARK: Vérification
 
+    /// Signature attendue d'une ligne de `FiscalReceipts`, selon sa version (`FiscalHashing.ReceiptHash`).
+    private func expectedReceiptSignature(_ row: SQLRow) throws -> String {
+        let terminal = row.string("TerminalId") ?? "", sequence = row.int("SequenceNumber") ?? 0
+        let previous = row.string("PreviousSignatureHash") ?? "", tax = row.string("TaxBreakdownJson") ?? ""
+        let timestamp = row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? ""
+        guard (row.int("HashVersion") ?? 1) >= 2, let id = row.uuid("Id"), let orderId = row.uuid("OrderId") else {
+            return FiscalHashing.receiptHash(
+                previousHash: previous, terminalId: terminal, sequence: sequence, amountCents: row.int("TotalTtcAmount") ?? 0,
+                timestamp: timestamp, taxBreakdownJson: tax
+            )
+        }
+        let tenders = try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ?", [.uuid(id)]).map {
+            ReceiptSignatureV2.Tender(
+                method: $0.int("Method") ?? 0, amountCents: $0.int("Amount") ?? 0, tenderedCents: $0.int("Tendered") ?? 0,
+                changeCents: $0.int("ChangeGiven") ?? 0
+            )
+        }
+        return FiscalHashing.receiptHashV2(ReceiptSignatureV2(
+            previousHash: previous, terminalId: terminal, sequence: sequence, receiptNumber: row.string("ReceiptNumber") ?? "", orderId: orderId,
+            voidedReceiptId: row.uuid("VoidedReceiptId"), ttcCents: row.int("TotalTtcAmount") ?? 0, htCents: row.int("TotalHtAmount") ?? 0,
+            timestamp: timestamp, taxBreakdownJson: tax, htBreakdownJson: row.string("HtBreakdownJson"), contextJson: row.string("ContextJson"),
+            tenders: tenders, lines: try lines(receiptId: id)
+        ))
+    }
+
+    /// Signature attendue d'une ligne de `DailyFiscalClosures`, selon sa version (`FiscalHashing.ClosureHash`).
+    private func expectedClosureSignature(_ row: SQLRow) -> String {
+        let terminal = row.string("TerminalId") ?? "", sequence = row.int("ClosureSequence") ?? 0
+        let previous = row.string("PreviousSignatureHash") ?? "", taxes = row.string("TaxesSummaryJson") ?? "{}"
+        guard (row.int("HashVersion") ?? 1) >= 2 else {
+            return FiscalHashing.receiptHash(
+                previousHash: previous, terminalId: terminal, sequence: sequence, amountCents: row.int("TotalSalesTtc") ?? 0,
+                timestamp: row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? "", taxBreakdownJson: taxes
+            )
+        }
+        return FiscalHashing.closureHashV2(ClosureSignatureV2(
+            previousHash: previous, terminalId: terminal, sequence: sequence,
+            periodStart: row.date("PeriodStartUtc").map(FiscalHashing.timestampText) ?? "",
+            periodEnd: row.date("PeriodEndUtc").map(FiscalHashing.timestampText) ?? "",
+            ttcCents: row.int("TotalSalesTtc") ?? 0, htCents: row.int("TotalSalesHt") ?? 0,
+            perpetualGrandTotalCents: row.int("PerpetualGrandTotalCents") ?? 0, taxesJson: taxes,
+            tendersJson: row.string("TenderTotalsJson") ?? "{}", sealedByUserId: row.uuid("SealedByUserId") ?? UUID(),
+            sealedByUserName: row.string("SealedByUserName") ?? ""
+        ))
+    }
+
     /// Recalcule les chaînes (reçus par terminal, clôtures Z, JET, clôtures de période, archives). Renvoie les anomalies
     /// (`sequence_gap`, `previous_hash_mismatch`, `signature_mismatch`).
     func verifyChains() throws -> [String] {
@@ -486,17 +599,16 @@ struct LocalFiscalRepository {
         for terminal in receiptTerminals {
             var previous = FiscalHashing.genesisHash
             var expected = 1
+            var version = 1
             for row in try db.query("SELECT * FROM FiscalReceipts WHERE TerminalId = ? ORDER BY SequenceNumber", [.text(terminal)]) {
                 let sequence = row.int("SequenceNumber") ?? 0
                 let label = "receipt \(terminal)#\(sequence)"
                 if sequence != expected { issues.append("\(label): sequence_gap (attendu \(expected))"); expected = sequence }
                 if row.string("PreviousSignatureHash") != previous { issues.append("\(label): previous_hash_mismatch") }
-                let timestamp = row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? ""
-                let signature = FiscalHashing.receiptHash(
-                    previousHash: row.string("PreviousSignatureHash") ?? "", terminalId: terminal, sequence: sequence,
-                    amountCents: row.int("TotalTtcAmount") ?? 0, timestamp: timestamp, taxBreakdownJson: row.string("TaxBreakdownJson") ?? ""
-                )
-                if signature != row.string("SignatureHash") { issues.append("\(label): signature_mismatch") }
+                let rowVersion = row.int("HashVersion") ?? 1
+                if rowVersion < version { issues.append("\(label): version_downgrade") }
+                version = rowVersion
+                if try expectedReceiptSignature(row) != row.string("SignatureHash") { issues.append("\(label): signature_mismatch") }
                 previous = row.string("SignatureHash") ?? ""
                 expected += 1
             }
@@ -505,17 +617,16 @@ struct LocalFiscalRepository {
         for terminal in closureTerminals {
             var previous = FiscalHashing.genesisHash
             var expected = 1
+            var version = 1
             for row in try db.query("SELECT * FROM DailyFiscalClosures WHERE TerminalId = ? ORDER BY ClosureSequence", [.text(terminal)]) {
                 let sequence = row.int("ClosureSequence") ?? 0
                 let label = "closure \(terminal)#\(sequence)"
                 if sequence != expected { issues.append("\(label): sequence_gap (attendu \(expected))"); expected = sequence }
                 if row.string("PreviousSignatureHash") != previous { issues.append("\(label): previous_hash_mismatch") }
-                let timestamp = row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? ""
-                let signature = FiscalHashing.receiptHash(
-                    previousHash: row.string("PreviousSignatureHash") ?? "", terminalId: terminal, sequence: sequence,
-                    amountCents: row.int("TotalSalesTtc") ?? 0, timestamp: timestamp, taxBreakdownJson: row.string("TaxesSummaryJson") ?? "{}"
-                )
-                if signature != row.string("SignatureHash") { issues.append("\(label): signature_mismatch") }
+                let rowVersion = row.int("HashVersion") ?? 1
+                if rowVersion < version { issues.append("\(label): version_downgrade") }
+                version = rowVersion
+                if expectedClosureSignature(row) != row.string("SignatureHash") { issues.append("\(label): signature_mismatch") }
                 previous = row.string("SignatureHash") ?? ""
                 expected += 1
             }
@@ -558,6 +669,7 @@ struct LocalFiscalRepository {
                 var expected = 1
                 var isValid = true
                 var chainBreak: FiscalChainBreak?
+                var version = 1
                 let rows = try db.query("SELECT * FROM FiscalReceipts WHERE TerminalId = ? ORDER BY SequenceNumber", [.text(terminal)])
                 for row in rows {
                     let sequence = row.int("SequenceNumber") ?? 0
@@ -572,12 +684,14 @@ struct LocalFiscalRepository {
                         chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "previous_hash_mismatch")
                         break
                     }
-                    let timestamp = row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? ""
-                    let signature = FiscalHashing.receiptHash(
-                        previousHash: row.string("PreviousSignatureHash") ?? "", terminalId: terminal, sequence: sequence,
-                        amountCents: row.int("TotalTtcAmount") ?? 0, timestamp: timestamp, taxBreakdownJson: row.string("TaxBreakdownJson") ?? ""
-                    )
-                    if signature != row.string("SignatureHash") {
+                    let rowVersion = row.int("HashVersion") ?? 1
+                    if rowVersion < version {
+                        isValid = false
+                        chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "version_downgrade")
+                        break
+                    }
+                    version = rowVersion
+                    if try expectedReceiptSignature(row) != row.string("SignatureHash") {
                         isValid = false
                         chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "signature_mismatch")
                         break
@@ -599,6 +713,7 @@ struct LocalFiscalRepository {
                 var expected = 1
                 var isValid = true
                 var chainBreak: FiscalChainBreak?
+                var version = 1
                 let rows = try db.query("SELECT * FROM DailyFiscalClosures WHERE TerminalId = ? ORDER BY ClosureSequence", [.text(terminal)])
                 for row in rows {
                     let sequence = row.int("ClosureSequence") ?? 0
@@ -613,12 +728,14 @@ struct LocalFiscalRepository {
                         chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "previous_hash_mismatch")
                         break
                     }
-                    let timestamp = row.date("CreatedAtUtc").map(FiscalHashing.timestampText) ?? ""
-                    let signature = FiscalHashing.receiptHash(
-                        previousHash: row.string("PreviousSignatureHash") ?? "", terminalId: terminal, sequence: sequence,
-                        amountCents: row.int("TotalSalesTtc") ?? 0, timestamp: timestamp, taxBreakdownJson: row.string("TaxesSummaryJson") ?? "{}"
-                    )
-                    if signature != row.string("SignatureHash") {
+                    let rowVersion = row.int("HashVersion") ?? 1
+                    if rowVersion < version {
+                        isValid = false
+                        chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "version_downgrade")
+                        break
+                    }
+                    version = rowVersion
+                    if expectedClosureSignature(row) != row.string("SignatureHash") {
                         isValid = false
                         chainBreak = FiscalChainBreak(sequenceNumber: sequence, reference: ref, kind: "signature_mismatch")
                         break

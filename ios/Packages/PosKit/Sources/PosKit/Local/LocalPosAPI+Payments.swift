@@ -54,7 +54,8 @@ extension LocalPosAPI {
         let terminal = normalizedTerminal(terminalId)
         let fiscal = fiscalRepository
         let amounts = FiscalReceiptMath.amounts(
-            order: order, totalPaidCents: totalPaid.cents, tipCents: tip.cents, priorFiscalTtcCents: try fiscal.priorFiscalTtcCents(orderId: order.orderId)
+            order: order, totalPaidCents: totalPaid.cents, tipCents: tip.cents, priorFiscalTtcCents: try fiscal.priorFiscalTtcCents(orderId: order.orderId),
+            coveredByItem: try fiscal.coveredByItem(orderId: order.orderId)
         )
         // Seules les espèces rendent la monnaie : jamais la valeur faciale d'un titre-restaurant ni une carte sur-saisie.
         var change = Money.zero
@@ -64,7 +65,8 @@ extension LocalPosAPI {
             change += tenderChange
             inputs.append(FiscalTenderInput(method: tender.method, amount: tender.amount.cents, tendered: tender.tendered.cents, change: tenderChange.cents))
         }
-        let receipt = try fiscal.appendReceipt(orderId: order.orderId, terminalId: terminal, amounts: amounts, tenders: inputs, now: clock())
+        guard let context = try fiscal.receiptContext(orderId: order.orderId) else { throw Self.paymentFailed }
+        let receipt = try fiscal.appendReceipt(orderId: order.orderId, terminalId: terminal, amounts: amounts, tenders: inputs, context: context, now: clock())
         let remaining = remainingBefore - totalPaid
         if remaining == .zero { try closeOrder(order, as: .paid) }
         return LocalSettlement(receiptNumber: receipt.receiptNumber, fiscalSignature: receipt.signature, totalPaid: totalPaid, changeGiven: change, remaining: remaining)

@@ -165,4 +165,58 @@ struct LocalFiscalSchemaTests {
         #expect(try older.userVersion() == LocalMigrator.steps.count)
         #expect(try older.query("SELECT 1 AS x FROM sqlite_master WHERE name = 'FiscalArchives'").count == 1)
     }
+
+    @Test func upgradingAV17DatabaseKeepsItsReceiptAsVersion1() throws {
+        let older = try SQLiteDatabase(path: ":memory:")
+        for script in LocalMigrator.steps.prefix(17) { try older.exec(script) }
+        try older.exec("PRAGMA user_version = 17")
+        let first = try insertVersion1Receipt(older, orderId: UUID(), sequence: 1, previous: FiscalHashing.genesisHash)
+        try LocalMigrator.migrate(older)
+        #expect(try older.userVersion() == LocalMigrator.steps.count && LocalMigrator.steps.count >= 18)
+        let row = try #require(try older.query("SELECT HashVersion, ContextJson, SignatureHash FROM FiscalReceipts").first)
+        #expect(row.int("HashVersion") == 1 && row.string("ContextJson") == nil && row.string("SignatureHash") == first)
+        #expect(try LocalFiscalRepository(db: older).verifyChains().isEmpty)
+    }
+
+    @Test(arguments: ["UPDATE FiscalReceiptLines SET Label = 'x'", "DELETE FROM FiscalReceiptLines"])
+    func receiptLinesCannotBeUpdatedOrDeleted(sql: String) async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 3900)]))
+        do {
+            try db.run(sql)
+            Issue.record("« \(sql) » aurait dû être refusé")
+        } catch let error as SQLiteError {
+            #expect(error.message.contains("NF525 INV-3: Fiscal receipt lines are immutable"), "\(error.message)")
+        }
+        #expect(try db.query("SELECT COUNT(*) AS n FROM FiscalReceiptLines").first?.int("n") == 2)
+    }
+}
+
+/// Table T1 avec deux lignes à 19,50 € (39,00 €).
+func seatTwoBurgers(_ api: LocalPosAPI) async throws -> ActiveOrder {
+    let burger = try await localProduct(api, "Burger Gourmet Rossini")
+    try await seatTable(api, "T1", items: [localInput(burger), localInput(burger, modifiers: ["Bleu"])])
+    return try #require(try await api.activeOrder(table: "T1"))
+}
+
+/// Reçu version 1 signé comme avant V18, inséré tel quel ; renvoie sa signature.
+@discardableResult
+func insertVersion1Receipt(_ db: SQLiteDatabase, orderId: UUID, sequence: Int, previous: String) throws -> String {
+    let at = Date(timeIntervalSince1970: 1_760_087_880.123)
+    let signature = FiscalHashing.receiptHash(
+        previousHash: previous, terminalId: "T01", sequence: sequence, amountCents: 500,
+        timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)), taxBreakdownJson: "{\"10\":45}"
+    )
+    let id = UUID()
+    try db.run(
+        """
+        INSERT INTO FiscalReceipts (Id, TerminalId, ReceiptNumber, OrderId, SequenceNumber, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson,
+            PreviousSignatureHash, SignatureHash, CreatedAtUtc, IsVoid) VALUES (?, 'T01', ?, ?, ?, 500, 455, '{"10":45}', ?, ?, ?, 0)
+        """,
+        [.uuid(id), .text("T01-" + String(format: "%06d", sequence)), .uuid(orderId), .integer(sequence), .text(previous), .text(signature),
+         .text(FiscalHashing.storedText(at))]
+    )
+    try db.run("INSERT INTO PaymentTenders (Id, FiscalReceiptId, Method, Amount, Tendered, ChangeGiven) VALUES (?, ?, 0, 500, 500, 0)", [.uuid(UUID()), .uuid(id)])
+    return signature
 }

@@ -104,9 +104,10 @@ struct FiscalReceiptMathTests {
         for scenario in scenarios {
             let order = try Self.order(scenario)
             var priorFiscalTtc = 0
+            var covered: [UUID: Int] = [:]
             for (index, payment) in scenario.payments.enumerated() {
                 let paid = payment.tenders.reduce(0) { $0 + $1.amountCents }
-                let amounts = FiscalReceiptMath.amounts(order: order, totalPaidCents: paid, tipCents: scenario.tipCents, priorFiscalTtcCents: priorFiscalTtc)
+                let amounts = FiscalReceiptMath.amounts(order: order, totalPaidCents: paid, tipCents: scenario.tipCents, priorFiscalTtcCents: priorFiscalTtc, coveredByItem: covered)
                 #expect(amounts.ttcCents == payment.expected.totalTtcCents, "\(scenario.name)[\(index)] TTC")
                 #expect(amounts.htCents == payment.expected.totalHtCents, "\(scenario.name)[\(index)] HT")
                 #expect(amounts.taxBreakdownJson == payment.expected.taxBreakdownJson, "\(scenario.name)[\(index)] TVA")
@@ -114,6 +115,7 @@ struct FiscalReceiptMathTests {
                 #expect(amounts.htBreakdownJson == payment.expected.htBreakdownJson, "\(scenario.name)[\(index)] HT par taux")
                 #expect(Self.vatSum(payment.expected.htBreakdownJson) == amounts.htCents, "\(scenario.name)[\(index)] Σ HT par taux = HT")
                 priorFiscalTtc += amounts.ttcCents
+                for line in amounts.lines { covered[line.orderItemId, default: 0] += line.coveredTtcCents }
             }
             if let voided = scenario.voided {
                 let original = scenario.payments[voided.paymentIndex].expected

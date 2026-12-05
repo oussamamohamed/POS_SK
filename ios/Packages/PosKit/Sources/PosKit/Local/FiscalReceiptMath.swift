@@ -25,6 +25,15 @@ struct ReceiptLineAmounts: Equatable {
     let lineHtCents: Int
     let coveredTtcCents: Int
     let coveredHtCents: Int
+
+    /// Ligne d'un reçu d'annulation : quantités et montants changent de signe, le prix unitaire reste.
+    var negated: ReceiptLineAmounts {
+        ReceiptLineAmounts(
+            lineNumber: lineNumber, orderItemId: orderItemId, label: label, details: details, quantity: -quantity, unitPriceCents: unitPriceCents,
+            discountPercent: discountPercent, isComp: isComp, taxRatePercent: taxRatePercent, lineTtcCents: -lineTtcCents,
+            lineHtCents: -lineHtCents, coveredTtcCents: -coveredTtcCents, coveredHtCents: -coveredHtCents
+        )
+    }
 }
 
 /// Montants d'un reçu : même règle que `ReceiptTaxCalculator` (.NET). La TVA et le HT viennent de la ventilation de la commande par

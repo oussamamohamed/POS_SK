@@ -147,4 +147,73 @@ struct LocalFiscalPaymentTests {
         #expect(try db.query("SELECT SequenceNumber FROM FiscalReceipts ORDER BY SequenceNumber").compactMap { $0.int("SequenceNumber") } == [1, 2])
         #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
     }
+
+    // MARK: Version 2 (lignes figées)
+
+    private func receipts(_ db: SQLiteDatabase) throws -> [SQLRow] {
+        try db.query("SELECT * FROM FiscalReceipts ORDER BY SequenceNumber")
+    }
+
+    @Test func payingWritesAVersion2ReceiptWithLines() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 1000)]))
+        let row = try #require(try receipts(db).first)
+        let repo = LocalFiscalRepository(db: db)
+        let lines = try repo.lines(receiptId: try #require(row.uuid("Id")))
+        #expect(row.int("HashVersion") == 2 && row.string("ContextJson")?.contains("\"tableNumber\":\"T1\"") == true)
+        #expect(lines.map(\.coveredTtcCents) == [500, 500] && lines.map(\.lineTtcCents) == [1950, 1950])
+        #expect(lines.map(\.orderItemId) == order.lines.map(\.lineId))
+        #expect(try repo.coveredByItem(orderId: order.orderId) == [order.lines[0].lineId: 500, order.lines[1].lineId: 500])
+        #expect(try repo.hasActiveReceipt(orderId: order.orderId))
+        #expect(try repo.verifyChains().isEmpty)
+    }
+
+    @Test func payVoidPayRestoresTheCoverage() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 1000)]))
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 500)]))
+        _ = try await api.voidReceipt(receiptId: try #require(try receipts(db).first?.uuid("Id")))
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 3400)]))
+        let repo = LocalFiscalRepository(db: db)
+        #expect(try repo.coveredByItem(orderId: order.orderId) == [order.lines[0].lineId: 1950, order.lines[1].lineId: 1950])
+        #expect(try repo.verifyChains().isEmpty)
+    }
+
+    @Test func linesNeverCoverTheTip() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 4100)], tip: 200))
+        #expect(try LocalFiscalRepository(db: db).coveredByItem(orderId: order.orderId).values.reduce(0, +) == 3900)
+    }
+
+    @Test func voidingCopiesTheLinesNegated() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 1950)]))
+        let originalId = try #require(try receipts(db).first?.uuid("Id"))
+        _ = try await api.voidReceipt(receiptId: originalId)
+        let rows = try receipts(db)
+        let repo = LocalFiscalRepository(db: db)
+        let original = try repo.lines(receiptId: originalId)
+        let mirror = try repo.lines(receiptId: try #require(rows.last?.uuid("Id")))
+        #expect(rows.count == 2 && rows[1].int("HashVersion") == 2 && rows[1].string("ContextJson") == rows[0].string("ContextJson"))
+        #expect(mirror.map(\.quantity) == [-1, -1] && mirror.map(\.unitPriceCents) == original.map(\.unitPriceCents))
+        #expect(mirror.map(\.lineTtcCents) == original.map { -$0.lineTtcCents } && mirror.map(\.lineHtCents) == original.map { -$0.lineHtCents })
+        #expect(mirror.map(\.coveredTtcCents) == original.map { -$0.coveredTtcCents } && mirror.map(\.coveredHtCents) == original.map { -$0.coveredHtCents })
+        #expect(try db.query("SELECT COUNT(DISTINCT Id) AS n FROM FiscalReceiptLines").first?.int("n") == 4)
+        #expect(try repo.coveredByItem(orderId: order.orderId).isEmpty && !repo.hasActiveReceipt(orderId: order.orderId))
+        #expect(try repo.verifyChains().isEmpty)
+    }
+
+    @Test func payingAnOrderWithAVersion1ReceiptSucceeds() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let order = try await seatTwoBurgers(api)
+        try insertVersion1Receipt(db, orderId: order.orderId, sequence: 1, previous: FiscalHashing.genesisHash)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 3400)]))
+        let repo = LocalFiscalRepository(db: db)
+        #expect(try repo.coveredByItem(orderId: order.orderId).values.reduce(0, +) == 3400)
+        #expect(try repo.verifyChains().isEmpty)
+    }
 }

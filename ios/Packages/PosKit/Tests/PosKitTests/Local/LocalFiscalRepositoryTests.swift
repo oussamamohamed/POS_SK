@@ -13,10 +13,23 @@ struct LocalFiscalRepositoryTests {
     private static let amounts = FiscalReceiptAmounts(ttcCents: 1250, htCents: 1136, taxBreakdownJson: "{\"10\":114}", htBreakdownJson: "{\"10\":1136}")
     private let cash = [FiscalTenderInput(method: .cash, amount: 1250, tendered: 2000, change: 750)]
     private let at = Date(timeIntervalSince1970: 1_760_087_880.123)
+    private static let context = ReceiptContext(
+        tableNumber: "T1", destination: 1, operatorName: "", companyName: "", addressLines: "", siret: "", vatNumber: "", softwareVersion: "1.0.0",
+        certificateNumber: ""
+    )
+
+    private func signature(_ sale: FiscalReceiptRecord, htJson: String?) -> String {
+        FiscalHashing.receiptHashV2(ReceiptSignatureV2(
+            previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, receiptNumber: "T01-000001", orderId: sale.orderId,
+            voidedReceiptId: nil, ttcCents: 1250, htCents: 1136, timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)),
+            taxBreakdownJson: "{\"10\":114}", htBreakdownJson: htJson, contextJson: Self.context.json,
+            tenders: [.init(method: 0, amountCents: 1250, tenderedCents: 2000, changeCents: 750)], lines: []
+        ))
+    }
 
     @discardableResult
     private func append(_ repo: LocalFiscalRepository, order: UUID = UUID(), terminal: String = "T01", now: Date? = nil) throws -> FiscalReceiptRecord {
-        try repo.appendReceipt(orderId: order, terminalId: terminal, amounts: Self.amounts, tenders: cash, now: now ?? at)
+        try repo.appendReceipt(orderId: order, terminalId: terminal, amounts: Self.amounts, tenders: cash, context: Self.context, now: now ?? at)
     }
 
     @Test func receiptsAreChainedAndSignedLikeTheBackend() throws {
@@ -27,25 +40,18 @@ struct LocalFiscalRepositoryTests {
         let rows = try db.query("SELECT * FROM FiscalReceipts ORDER BY SequenceNumber")
         #expect(rows[0].string("PreviousSignatureHash") == FiscalHashing.genesisHash)
         #expect(rows[1].string("PreviousSignatureHash") == first.signature)
-        let expected = FiscalHashing.receiptHash(
-            previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, amountCents: 1250,
-            timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)), taxBreakdownJson: "{\"10\":114}"
-        )
+        let expected = signature(first, htJson: "{\"10\":1136}")
         #expect(first.signature == expected && rows[0].string("SignatureHash") == expected)
         let tender = try #require(try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ?", [.uuid(first.id)]).first)
         #expect(tender.int("Amount") == 1250 && tender.int("Tendered") == 2000 && tender.int("ChangeGiven") == 750 && tender.int("Method") == 0)
     }
 
-    @Test func theHtBreakdownIsStoredUnsignedAndMirroredByTheVoid() throws {
+    @Test func theHtBreakdownIsSignedAndMirroredByTheVoid() throws {
         let (repo, db) = try makeRepository()
         let sale = try append(repo)
         #expect(sale.htBreakdownJson == "{\"10\":1136}")
         #expect(try db.query("SELECT HtBreakdownJson FROM FiscalReceipts WHERE Id = ?", [.uuid(sale.id)]).first?.string("HtBreakdownJson") == "{\"10\":1136}")
-        // hors signature : même hash qu'avec la seule TVA
-        #expect(sale.signature == FiscalHashing.receiptHash(
-            previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, amountCents: 1250,
-            timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)), taxBreakdownJson: "{\"10\":114}"
-        ))
+        #expect(sale.signature == signature(sale, htJson: "{\"10\":1136}"))
         let voided = try #require(try repo.voidReceipt(originalId: sale.id, terminalId: "T01", operatorId: UUID(), now: at))
         #expect(voided.htBreakdownJson == "{\"10\":-1136}")
         #expect(try repo.receipt(id: voided.id)?.htBreakdownJson == "{\"10\":-1136}")
@@ -55,7 +61,7 @@ struct LocalFiscalRepositoryTests {
     @Test func aReceiptWithoutHtBreakdownKeepsNullAndItsVoidToo() throws {
         let (repo, db) = try makeRepository()
         let legacy = FiscalReceiptAmounts(ttcCents: 1250, htCents: 1136, taxBreakdownJson: "{\"10\":114}", htBreakdownJson: nil)
-        let sale = try repo.appendReceipt(orderId: UUID(), terminalId: "T01", amounts: legacy, tenders: cash, now: at)
+        let sale = try repo.appendReceipt(orderId: UUID(), terminalId: "T01", amounts: legacy, tenders: cash, context: Self.context, now: at)
         let voided = try #require(try repo.voidReceipt(originalId: sale.id, terminalId: "T01", operatorId: UUID(), now: at))
         #expect(sale.htBreakdownJson == nil && voided.htBreakdownJson == nil)
         #expect(try db.query("SELECT COUNT(*) AS n FROM FiscalReceipts WHERE HtBreakdownJson IS NULL").first?.int("n") == 2)
