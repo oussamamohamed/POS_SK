@@ -26,14 +26,14 @@ final class StockMovementsUITests: PosUITestCase {
         tap("stockop.save")
     }
 
-    private func runScenario() {
-        createIngredient("Farine")
-        operate("Farine", "Réception", digits: "100")
-        waitLabel("stock.level.Farine", contains: "100")
-        operate("Farine", "Perte", digits: "20")
-        waitLabel("stock.level.Farine", contains: "80")
+    private func runScenario(_ name: String = "Farine") {
+        createIngredient(name)
+        operate(name, "Réception", digits: "100")
+        waitLabel("stock.level.\(name)", contains: "100")
+        operate(name, "Perte", digits: "20")
+        waitLabel("stock.level.\(name)", contains: "80")
 
-        tap("stock.menu.Farine")
+        tap("stock.menu.\(name)")
         app.buttons["Historique"].firstMatch.tap()
         assertExists("stock.movement.receipt")
         assertExists("stock.movement.loss")
@@ -46,6 +46,7 @@ final class StockMovementsUITests: PosUITestCase {
 
     func testStandaloneModeKeepsTheSameFlow() {
         launchStandalone()
-        runScenario()
+        // La démonstration a déjà des ingrédients : un nom en tête de l'ordre alphabétique reste à l'écran.
+        runScenario("Amande")
     }
 }

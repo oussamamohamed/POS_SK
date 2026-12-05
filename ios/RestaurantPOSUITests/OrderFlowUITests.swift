@@ -140,6 +140,14 @@ final class OrderFlowUITests: PosUITestCase {
         XCTAssertTrue(label(of: "table.T6").contains("Libre"))
     }
 
+    func testSplitButtonOpensPaymentInEqualParts() {
+        launch()
+        openTable("T7")
+        addProduct("Salade César Poulet")
+        tap("ticket.split")
+        waitLabel("payment.guests", contains: "2")
+    }
+
     func testTransferToAnotherTable() {
         launch()
         openTable("T7")

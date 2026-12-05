@@ -9,7 +9,7 @@ struct TicketPanel: View {
     @State private var counterOutcome: TicketStore.CheckoutOutcome?
 
     enum TicketSheet: String, Identifiable {
-        case payment, discount, transfer, held, hold
+        case payment, split, discount, transfer, held, hold
         var id: String { rawValue }
     }
 
@@ -56,8 +56,8 @@ struct TicketPanel: View {
         .background(Theme.surface)
         .sheet(item: $sheet) { sheet in
             switch sheet {
-            case .payment:
-                PaymentSheet { outcome in
+            case .payment, .split:
+                PaymentSheet(splitGuests: sheet == .split ? PaymentPlan.splitRange.lowerBound : nil) { outcome in
                     if ticket.isCounter {
                         counterOutcome = outcome
                     } else if outcome.isComplete {
@@ -209,6 +209,9 @@ struct TicketPanel: View {
                 } else {
                     smallAction(String(localized: "order.transfer_action"), "arrow.left.arrow.right", kind: .neutral, id: "ticket.transfer", disabled: ticket.isEmpty) {
                         Task { await model.floor.load(); sheet = .transfer }
+                    }
+                    smallAction(String(localized: "order.split_action"), "divide", kind: .neutral, id: "ticket.split", disabled: ticket.amountDue.cents <= 0) {
+                        sheet = .split
                     }
                     smallAction(String(localized: "order.fire_suite_action"), "bell", kind: .neutral, id: "ticket.fireSuite", disabled: ticket.isEmpty) {
                         Task { await ticket.fireSuite() }

@@ -249,13 +249,15 @@ struct ProductTile: View {
 }
 
 extension ProductTile {
-    /// `⚠ Gluten, Lait`, ou `?` tant que les allergènes ne sont pas renseignés ; rien si le plat n'en contient aucun.
+    /// `⚠ Gluten, Lait`, sinon en toutes lettres : « aucun allergène déclaré » ou « allergènes non renseignés ».
     @ViewBuilder var allergenLine: some View {
         if !product.allergensDeclared {
-            Text("?").font(.posCaption).foregroundStyle(Theme.inkSubtle).accessibilityHidden(true)
+            Text("order.allergens_unknown").font(.posCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1).minimumScaleFactor(0.8)
         } else if product.allergenMask != 0 {
-            Text("⚠ " + product.declaredAllergens.map { String(localized: String.LocalizationValue("allergen.\($0)")) }.joined(separator: ", "))
+            Text("⚠ " + product.declaredAllergens.map { NSLocalizedString("allergen.\($0)", comment: "") }.joined(separator: ", "))
                 .font(.posCaption).foregroundStyle(Theme.inkMuted).lineLimit(1)
+        } else {
+            Text("order.allergens_none").font(.posCaption).foregroundStyle(Theme.inkSubtle).lineLimit(1).minimumScaleFactor(0.8)
         }
     }
 }

@@ -179,7 +179,7 @@ final class AppEnvironment {
         let api: LocalPosAPI
         if launch.isUITest {
             // Faux transport : aucun accès réseau en test (la base démo a une imprimante de ticket à une vraie adresse IP).
-            api = try LocalPosAPI(path: ":memory:", seed: launch.usesLocalBackend && !launch.localIsBlank ? .demo : .blank, transport: FakePrinterTransport())
+            api = try LocalPosAPI(path: ":memory:", seed: launch.usesLocalBackend && !launch.localIsBlank ? .demoWithRecipes : .blank, transport: FakePrinterTransport())
         } else {
             // Transports Star et Epson (nil sans SDK Epson).
             let transport = RoutingPrinterTransport(lan: LANPrinterTransport(), star: StarPrinters.transport(), epson: EpsonPrinters.transport())

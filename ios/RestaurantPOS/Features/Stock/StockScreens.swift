@@ -39,7 +39,7 @@ struct StockAdminView: View {
                     Spacer()
                     if let stock = ingredient.stockMilli {
                         let isLow = ingredient.lowStockMilli.map { stock <= $0 } ?? false
-                        Text("stock.level \(Ingredient.quantity(fromMilli: stock).formatted()) \(String(localized: String.LocalizationValue("stock.unit_short_\(ingredient.unit)")))")
+                        Text("stock.level \(Ingredient.quantity(fromMilli: stock).formatted()) \(NSLocalizedString("stock.unit_short_\(ingredient.unit)", comment: ""))")
                             .font(.subheadline.monospacedDigit())
                             .foregroundStyle(isLow ? Theme.danger : Theme.inkMuted)
                             .accessibilityIdentifier("stock.level.\(ingredient.name)")
@@ -307,7 +307,7 @@ struct StockOpSheet: View {
                         Text(m.createdAtUtc.formatted(date: .abbreviated, time: .shortened) + (m.note.map { " · \($0)" } ?? "")).font(.caption).foregroundStyle(Theme.inkMuted)
                     }
                     Spacer()
-                    Text("\(m.quantityMilli > 0 ? "+" : "")\(Ingredient.quantity(fromMilli: m.quantityMilli).formatted()) \(String(localized: String.LocalizationValue("stock.unit_short_\(ingredient.unit)")))")
+                    Text("\(m.quantityMilli > 0 ? "+" : "")\(Ingredient.quantity(fromMilli: m.quantityMilli).formatted()) \(NSLocalizedString("stock.unit_short_\(ingredient.unit)", comment: ""))")
                         .monospacedDigit()
                 }
                 .accessibilityIdentifier("stock.movement.\(m.kind)")

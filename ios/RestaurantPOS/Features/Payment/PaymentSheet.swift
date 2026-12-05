@@ -5,6 +5,7 @@ import PosKit
 struct PaymentSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    var splitGuests: Int? = nil
     let onComplete: (TicketStore.CheckoutOutcome) -> Void
 
     @State private var plan = PaymentPlan(due: .zero)
@@ -35,7 +36,7 @@ struct PaymentSheet: View {
         .padding(28)
         .presentationDetents([.large])
         .interactiveDismissDisabled(isPaying)
-        .onAppear { plan = PaymentPlan(due: model.ticket.amountDue) }
+        .onAppear { plan = PaymentPlan(due: model.ticket.amountDue, splitGuests: splitGuests) }
         .sheet(isPresented: $showsRoomCharge) {
             RoomChargeSheet(tip: plan.tipAmount) {
                 showsRoomCharge = false
