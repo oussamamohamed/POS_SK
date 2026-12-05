@@ -2,6 +2,8 @@
 
 Date : 2026-12-05. Statut : à valider.
 
+> **À reprendre (05/12/2026)** : écrit avant les [lignes figées dans chaque reçu](2026-12-05-recus-lignes-signees-design.md). `ReceiptLineAllocations` est remplacée par `FiscalReceiptLines` (quantité payée et `SharedBy` à ajouter) ; montant par ligne et solde sont ceux de cette spécification. Ne pas exécuter en l'état.
+
 ## Intention
 
 À une même table, chaque client paie ce qu'il a consommé et reçoit son ticket, avec ses articles et sa TVA. Un article partagé (une bouteille à trois) se divise au centime près. La spécification `specs/006-phase4-checkout-nf525-splitbill` prévoyait ce mode « Par article » ; il n'a pas été livré.

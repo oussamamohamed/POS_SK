@@ -1,5 +1,7 @@
 # Paiement par article : plan d'implémentation
 
+> **À reprendre (05/12/2026)** : écrit avant les [lignes figées dans chaque reçu](../specs/2026-12-05-recus-lignes-signees-design.md). `ReceiptLineAllocations` est remplacée par `FiscalReceiptLines` (quantité payée et `SharedBy` à ajouter) ; montant par ligne et solde sont ceux de cette spécification. Ne pas exécuter en l'état.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** à une table, chaque client paie ses articles (éventuellement partagés), avec son reçu et sa TVA.

@@ -97,3 +97,28 @@ Aucun client n'étant en service, les points 1 et 2 peuvent changer le format sa
 - Écritures par `/api/sync/receipt` et facturation sur chambre : non rejouées.
 - Sauvegardes : ce ne sont pas des archives (§ 220) ; leur durée de conservation n'a pas été examinée.
 - Altération du journal technique en base : non rejouée.
+
+## Après correction (lignes figées et signées)
+
+Branche `feature/recus-signes`, 05/12/2026. Mêmes altérations rejouées sur le serveur (copie compilée à part, base SQLite jetable, quatre reçus en version 2 et un Z). Le tableau « Écarts prouvés par exécution » ci-dessus décrit l'état antérieur (`2f44c7e`).
+
+| # | Altération | Résultat |
+|---|---|---|
+| A | Paiement partiel puis fusion de tables | **refusée** (409 `order_locked_by_receipt`) |
+| 1 | Moyen de paiement d'un règlement | **détectée** |
+| 2 | Montant d'un règlement | **détectée** |
+| 3 | Libellé et prix des lignes figées du reçu | **détectée** |
+| 3b | Libellé et prix des articles de la commande (`OrderItems`, hors reçu) | non détectée : le reçu, son ticket et l'archive ne les lisent plus |
+| 4 | Lignes figées supprimées | **détectée** |
+| 5 | Total HT ; numéro du reçu | **détectées** |
+| 6 | Total perpétuel ; total HT ; règlements d'un Z | **détectées** |
+| 7 | Dernier reçu supprimé | non détectée |
+| 8 | Trois derniers reçus sur quatre supprimés, dont des reçus clôturés en Z | non détectée |
+| 9 | Témoin : TTC sans recalcul | détectée |
+| 10 | TTC falsifié puis chaîne recalculée sans secret | non détectée |
+
+La formule de signature version 2, réécrite d'après la notice jointe aux archives, redonne les signatures de la base.
+
+Exigences : § 50 (détail ligne par ligne), § 130 (justificatifs issus des données d'origine) et § 230 (notice en français) sont traités par le code ; à faire confirmer par un certificateur. § 80, 100, 155, 170 et 180 restent partiels : points 3, 4 et 8 de la liste ci-dessus non faits. § 270 à 390 : toujours aucun certificat ni attestation. **Le logiciel n'est pas déclaré conforme.**
+
+iPad autonome : mêmes règles, parité vérifiée par fixtures et tests ; altérations non rejouées sur une base iPad.

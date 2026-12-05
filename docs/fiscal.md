@@ -6,24 +6,27 @@ Documentation d'architecture, formules cryptographiques et procédures opératio
 
 ## 1. Cadre Réglementaire & Piliers NF525
 
-Conformément à l'article 286, I-3° bis du Code Général des Impôts (CGI), le logiciel de caisse garantit les quatre conditions d'inaltérabilité, de sécurisation, de conservation et d'archivage des données d'encaissement.
+L'article 286, I-3° bis du Code Général des Impôts (CGI) impose quatre conditions : inaltérabilité, sécurisation, conservation et archivage des données d'encaissement. **Ce logiciel n'est ni certifié ni attesté, et ne les remplit pas toutes** : voir la [vérification de conformité](conformite/verification-2026-12-05.md) et les écarts restants (§ 6). Les mécanismes en place :
 
-- **Inaltérabilité (R1)** : toute écriture enregistrée ne peut être ni modifiée ni supprimée. Les corrections sont tracées exclusivement par contre-passation (tickets d'annulation).
-- **Sécurisation (R2)** : chaque donnée fiscale est scellée par calcul d'empreinte cryptographique SHA-256 enchaînée au document précédent.
-- **Conservation (R3)** : toutes les données fiscales, clôtures et journaux d'audit sont conservés en ligne avec accès immédiat en lecture et contrôle d'intégrité.
-- **Archivage (R4)** : génération d'archives périodiques autonomes (fichiers ZIP horodatés, scellés, chaînés entre eux et vérifiables de manière indépendante).
+- **Inaltérabilité (R1)** : le logiciel n'offre ni modification ni suppression d'une écriture fiscale ; les corrections passent par des tickets d'annulation.
+- **Sécurisation (R2)** : empreintes SHA-256 enchaînées au document précédent.
+- **Conservation (R3)** : chaque reçu porte ses lignes et son en-tête figés ; données consultables et vérifiables.
+- **Archivage (R4)** : archives ZIP périodiques avec empreintes, chaînées entre elles, accompagnées d'une notice en français.
 
 ---
 
 ## 2. Chaînes Cryptographiques & Formules de Signature
 
-Toutes les chaînes utilisent l'algorithme **SHA-256** calculé sur une chaîne UTF-8 avec le séparateur tube (`|`).
+Toutes les chaînes utilisent l'algorithme **SHA-256** calculé sur une chaîne UTF-8. Les champs sont séparés par un tube (`|`), sauf pour les reçus et les Z en version 2 (ci-dessous).
+Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique, données antérieures) ou 2 (tout nouvel enregistrement). Dans une chaîne, la version ne redescend jamais.
+En version 2, chaque champ s'écrit `longueur:valeur` (longueur en octets UTF-8), sans séparateur : voir `FiscalHashing.ReceiptCanonicalV2` / `ClosureCanonicalV2`.
 Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une chaîne est composé du préfixe `GENESIS_` suivi de 64 zéros :
 `GENESIS_0000000000000000000000000000000000000000000000000000000000000000`
 
 ### 2.1 Chaîne des Reçus Fiscaux (`FiscalReceipt`)
 - **Portée** : partitionnée par terminal (`terminalId`).
-- **Formule** :
+- **Version 2** : `2`, précédent, terminal, séquence, numéro, commande, reçu annulé, TTC, HT, date, TVA par taux, HT par taux, en-tête figé (`ContextJson`), puis les règlements et les lignes (`FiscalReceiptLines`), chacun précédés de leur nombre.
+- **Formule version 1** :
   ```
   SHA256(previousHash|terminalId|sequenceNumber|amountCents|timestampUtc:O|taxBreakdownJson)
   ```
@@ -33,12 +36,13 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
   - `terminalId` : identifiant du terminal émetteur (`T01`, `T02`, etc.).
   - `sequenceNumber` : séquence incrémentale continue 1, 2, 3... sans rupture.
   - `amountCents` : montant TTC en centimes entiers (`long`).
-  - `timestampUtc:O` : horodatage ISO 8601 UTC au format standard (`yyyy-MM-ddTHH:mm:ss.fffffffZ`).
+  - `timestampUtc:O` : horodatage ISO 8601 UTC au format standard (`yyyy-MM-ddTHH:mm:ss.fffffff+00:00`).
   - `taxBreakdownJson` : dictionnaire des montants de TVA sérialisé en JSON canonique. Il vient de `Order.CalculateTaxBreakdown` : taux effectif (y compris à emporter), groupes par taux croissant, remise de commande répartie au plus fort reste.
 
 ### 2.2 Chaîne des Clôtures Journalières Z (`DailyFiscalClosure`)
 - **Portée** : partitionnée par terminal (`terminalId`).
-- **Formule** :
+- **Version 2** : `2`, précédent, terminal, séquence, début, fin, TTC, HT, total perpétuel, TVA, règlements, identifiant et nom de l'opérateur.
+- **Formule version 1** :
   ```
   SHA256(previousHash|terminalId|closureSequence|totalSalesTtcCents|periodEndUtc:O|taxesSummaryJson)
   ```
@@ -98,7 +102,13 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
 ### 3.1 Intercepteur EF Core (`FiscalImmutabilityInterceptor`)
 Pour interdire toute tentative logicielle de modification directe ou de suppression des enregistrements fiscaux, un intercepteur EF Core est enregistré au niveau du pipeline de persistance :
 - `SavingChangesAsync` inspecte le `ChangeTracker` d'Entity Framework.
-- Toute entité de type `FiscalReceipt`, `DailyFiscalClosure`, `TechnicalJournalEntry`, `FiscalPeriodClosure` ou `FiscalArchive` dont le statut est `EntityState.Modified` ou `EntityState.Deleted` lève immédiatement une `InvalidOperationException` dont le message nomme l'entité (par ex. « NF525 INV-3: Fiscal receipts are append-only and immutable. »). `PaymentTender` et les entrées JET chaînées sont protégés de la même façon ; les entrées JET héritées (sans `ChainSequence`) restent modifiables.
+- Toute entité de type `FiscalReceipt`, `FiscalReceiptLine`, `DailyFiscalClosure`, `TechnicalJournalEntry`, `FiscalPeriodClosure` ou `FiscalArchive` dont le statut est `EntityState.Modified` ou `EntityState.Deleted` lève immédiatement une `InvalidOperationException` dont le message nomme l'entité (par ex. « NF525 INV-3: Fiscal receipts are append-only and immutable. »). `PaymentTender` et les entrées JET chaînées sont protégés de la même façon ; les entrées JET héritées (sans `ChainSequence`) restent modifiables.
+
+Le serveur n'a pas de triggers SQL sur ces tables ; l'iPad autonome en a, `FiscalReceiptLines` comprise (V18).
+
+Dès qu'un reçu actif existe sur une commande, la fusion de tables, la remise de commande, l'article offert et le changement de destination sont refusés (`409 order_locked_by_receipt`). Ajout d'articles, transfert vers une table libre et paiement du solde restent permis.
+
+Tickets et duplicatas d'un reçu en version 2 sont imprimés depuis ses lignes et son `ContextJson`, avec le montant couvert et la mention de paiement partiel le cas échéant.
 
 ### 3.2 Gestion des Annulations (Contre-passation)
 Aucun ticket n'est jamais supprimé physiquement :
@@ -136,7 +146,8 @@ Aucun ticket n'est jamais supprimé physiquement :
 1. Les archives sont générées à partir des clôtures de période (`POST /api/fiscal/archives`).
 2. Chaque archive est un fichier ZIP contenant :
    - `manifest.json` : métadonnées de l'archive, versions, date d'extraction, empreinte des fichiers internes.
-   - `receipts.json` : ensemble des tickets fiscaux de la période avec leurs signatures.
+   - `receipts.json` : tickets fiscaux de la période avec signatures, règlements, lignes, en-tête figé et version.
+   - `LISEZMOI.txt` : notice en français (fichiers, champs, unités, formules de signature, méthode de vérification), listée avec son empreinte dans le manifeste (`ArchiveNotice` / `LocalArchiveNotice`, texte identique).
    - `closures.json` : ensemble des clôtures journalières Z de la période.
    - `period-closures.json` : la clôture de période de référence.
    - `journal.json` : extrait du journal JET correspondant à la période.
@@ -160,6 +171,7 @@ Accessible depuis l'écran Fiscal Web et iPad :
    - `sequence_gap` : numéro de séquence manquant.
    - `previous_hash_mismatch` : liaison rompue avec le document précédent.
    - `signature_mismatch` : données du document altérées.
+   - `version_downgrade` : version de signature inférieure à celle du document précédent.
    Une rupture est journalisée (`CHAIN_BREAK_DETECTED`, première chaîne rompue). Le mode autonome de l'iPad fait la même vérification sur sa base (`LocalFiscalRepository.verifyAllChains`, mêmes chaînes, codes et références).
 
 ### 5.2 Vérification Externe d'une Archive ZIP
@@ -176,6 +188,19 @@ En cas de contrôle fiscal ou d'audit indépendant :
 - Prescriptions de l'article A.47 A-1 du Livre des Procédures Fiscales : conformité **à valider** (Test Compta Demat / expert-comptable).
 - Délimité par tabulations (`\t`, certain), 18 champs, sans séparateur de milliers, point pour décimales (deux décimales, culture invariante) : voir `FecExportService.FormatFecLine`. Séparateur décimal point ou virgule : **non vérifié**, à valider avec Test Compta Demat / l'expert-comptable.
 - Équilibré au centime entre Débit et Crédit, pour chaque écriture (sauf reçu historique hors règle, volontairement déséquilibré car repris tel quel) : l'excédent de règlement au-delà du TTC du reçu (pourboire ; l'API refuse tout surpaiement hors pourboire, mais le libellé reste neutre : « Excedent de reglement / pourboire » (sans accents)) est crédité au compte 468600 « Pourboires et excedents de reglement a reverser » (débité pour une annulation), et le HT négatif d'un reçu d'annulation est écrit en débit du compte 706.
-- Le HT par taux est exact au centime pour les reçus récents : le reçu persiste sa colonne `HtBreakdownJson` (HT par taux en centimes, mêmes clés et même ordre que `TaxBreakdownJson`, annulation = valeurs miroirs), posée à la création par `ReceiptTaxCalculator`. Cette colonne est **non signée** : hors de `SignatureHash`, elle ne change ni le hash ni le JSON signé, et reste immuable (posée à l'INSERT uniquement). Le FEC l'utilise telle quelle pour ventiler les comptes 706. La colonne n'étant pas signée, elle n'est reprise que si elle est cohérente avec le reçu signé : mêmes taux que `TaxBreakdownJson`, Σ|HT| = |TTC| − Σ|TVA signée|, et pour chaque taux > 0 un HT dans la plage compatible avec la TVA au centime. Sinon (JSON illisible, somme fausse, taux différents, ventilation hors plage) le FEC applique le repli legacy sans exception. Les reçus sans `HtBreakdownJson` (reçus antérieurs à la colonne, ainsi que leurs annulations, valeur `NULL`) gardent aussi ce repli : HT déduit de la TVA par taux du JSON signé, total HT exact mais répartition entre taux bas pouvant s'écarter de quelques centimes.
+- Le HT par taux est exact au centime pour les reçus récents : le reçu persiste sa colonne `HtBreakdownJson` (HT par taux en centimes, mêmes clés et même ordre que `TaxBreakdownJson`, annulation = valeurs miroirs), posée à la création par `ReceiptTaxCalculator`. Cette colonne est signée en version 2, **non signée** sur les reçus en version 1 ; elle reste immuable (posée à l'INSERT uniquement). Le FEC l'utilise telle quelle pour ventiler les comptes 706. La colonne n'étant pas signée, elle n'est reprise que si elle est cohérente avec le reçu signé : mêmes taux que `TaxBreakdownJson`, Σ|HT| = |TTC| − Σ|TVA signée|, et pour chaque taux > 0 un HT dans la plage compatible avec la TVA au centime. Sinon (JSON illisible, somme fausse, taux différents, ventilation hors plage) le FEC applique le repli legacy sans exception. Les reçus sans `HtBreakdownJson` (reçus antérieurs à la colonne, ainsi que leurs annulations, valeur `NULL`) gardent aussi ce repli : HT déduit de la TVA par taux du JSON signé, total HT exact mais répartition entre taux bas pouvant s'écarter de quelques centimes.
 - Nom normalisé : `<SIREN>FEC<YYYYMMDD>.txt`.
 - Validable par l'outil officiel de la DGFiP **« Test Compta Demat »**.
+
+---
+
+## 6. Écarts restants
+
+- Suppression des derniers reçus ou clôtures d'une chaîne : non détectée.
+- Chaîne entière recalculée par qui accède au fichier de base : non détectée (pas de clé de signature hors base).
+- Aucun trigger SQL côté serveur.
+- Pas d'événement de journal par reçu ni de recoupement reçus / Z / journal à la vérification.
+- Cumul de l'exercice absent ; clôture journalière non imposée ; FEC à valider.
+- TPE simulateur sans mention « simulation » ; note provisoire avant paiement non traitée ; `/api/sync/receipt` fige une ligne « Vente … » à 10 % pour une commande inconnue.
+- Notice et format des lignes non relus par un organisme certificateur ; référentiel NF525 non consulté.
+- Ni certificat ni attestation.

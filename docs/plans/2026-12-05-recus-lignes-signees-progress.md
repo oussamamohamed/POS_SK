@@ -14,6 +14,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 8. Tickets figés (iPad) | faite | 1227 | 890 | non rejoué | |
 | 9. Archives et notice (serveur) | faite | 1230 | rouge attendu (parité, jusqu'à T10) | non rejoué | notice à relire par l'organisme certificateur |
 | 10. Archives et notice (iPad) | faite | 1230 | 890 | non rejoué | |
+| 11. Réception et documentation | faite | 1230 | 890, contrat 8, UI 91 (2 échecs vers minuit, 11/11 `Bookings` au rejeu) | 164 : 162, `insights` et `needs` passent seuls | relecture finale à faire |
 
 ## Écarts au plan
 
@@ -31,3 +32,6 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T6 : la clé `bookings.empty` s'affiche brute dans la salle (déjà présent avant ce plan, non corrigé).
 - T7 : `ticket_document_reference.json` régénérée avec quatre scénarios de reçus figés ; ligne de détail « 12.50 x 2, 5.5 % ».
 - T9 : `archive_reference.json` : R3 et R4 passent en version 2 avec lignes, nouveau champ `notice`. La notice ajoute une limite (suppression en fin de chaîne, chaîne recalculée).
+- T11 : altérations rejouées (A refusée ; 1 à 6 détectées ; 7, 8, 10 non détectées), tableau dans la vérification de conformité.
+- T11 : `needs.spec` et les deux tests UI de liste d'attente dépendent de l'heure (échec autour de minuit) ; non corrigés.
+- T11 : web joué sur le projet Chromium seul.
