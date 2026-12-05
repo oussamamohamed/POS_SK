@@ -593,6 +593,9 @@ public class TableManagementService : ITableManagementService
                     return false;
                 }
 
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, sourceOrder.Id, ct).ConfigureAwait(false);
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, targetOrder.Id, ct).ConfigureAwait(false);
+
                 foreach (var item in sourceOrder.Items)
                 {
                     item.OrderId = targetOrder.Id;

@@ -23,6 +23,11 @@ namespace RestaurantPos.Api.Endpoints;
 
 public static class HospitalityEndpoints
 {
+    /// <summary>Refus commun : un reçu actif fige déjà la commande.</summary>
+    internal static IResult OrderLocked() => Results.Json(
+        new { Success = false, Code = "order_locked_by_receipt", Message = Texts.T("errors.order_locked_by_receipt") },
+        statusCode: StatusCodes.Status409Conflict);
+
     public static void MapHospitalityEndpoints(this IEndpointRouteBuilder app)
     {
         // 9. Hospitality Features
@@ -40,10 +45,17 @@ public static class HospitalityEndpoints
 
         tableGroup.MapPost("/{tableNumber}/merge", async (string tableNumber, MergeTablesRequest req, ITableManagementService tableService) =>
         {
-            var ok = await tableService.MergeTablesAsync(tableNumber, req.TargetTableNumber);
-            return ok
-                ? Results.Ok(new { Success = true, Message = Texts.T("messages.tables_merged", ("from", tableNumber), ("to", req.TargetTableNumber)) })
-                : Results.BadRequest(new { Success = false, Message = Texts.T("errors.table_merge_failed") });
+            try
+            {
+                var ok = await tableService.MergeTablesAsync(tableNumber, req.TargetTableNumber);
+                return ok
+                    ? Results.Ok(new { Success = true, Message = Texts.T("messages.tables_merged", ("from", tableNumber), ("to", req.TargetTableNumber)) })
+                    : Results.BadRequest(new { Success = false, Message = Texts.T("errors.table_merge_failed") });
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
         });
 
         orderGroup.MapPost("/{orderId:guid}/discount", async (
@@ -71,6 +83,10 @@ public static class HospitalityEndpoints
                 var updated = await discountService.ApplyGlobalDiscountAsync(orderId, req.Type, req.Value, req.Reason, opId);
                 return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
             }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
             catch (Exception)
             {
                 return Results.BadRequest(new { Success = false, Message = Texts.T("errors.discount_failed") });
@@ -96,6 +112,10 @@ public static class HospitalityEndpoints
             {
                 var updated = await discountService.CompOrderItemAsync(orderId, itemId, req.Reason, opId);
                 return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
             }
             catch (Exception)
             {
@@ -177,8 +197,15 @@ public static class HospitalityEndpoints
 
         orderGroup.MapDelete("/{orderId:guid}/discount", async (Guid orderId, IOrderDiscountService discountService) =>
         {
-            var updated = await discountService.RemoveDiscountAsync(orderId);
-            return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
+            try
+            {
+                var updated = await discountService.RemoveDiscountAsync(orderId);
+                return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
         }).RequireAuthorization("RequireManagerOrAdmin");
 
         tableGroup.MapPost("/{tableNumber}/fire-suite", async (string tableNumber, AppDbContext db, IHubContext<KitchenHub> hubContext, PrintDispatcher printing) =>

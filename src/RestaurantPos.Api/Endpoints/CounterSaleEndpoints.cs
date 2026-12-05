@@ -81,17 +81,36 @@ public static class CounterSaleEndpoints
         // 2. Switch Destination & Recalculate Taxes
         app.MapPost("/api/orders/{orderId:guid}/destination", async (Guid orderId, SwitchDestinationRequest req, AppDbContext db, ITableManagementService tableService) =>
         {
-            var order = await db.Orders
-                .Include(o => o.Items)
-                .FirstOrDefaultAsync(o => o.Id == orderId);
+            Order? order;
+            try
+            {
+                order = await db.ExecuteInTransactionAsync(async ct =>
+                {
+                    var found = await db.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == orderId, ct);
+                    if (found is null)
+                    {
+                        return null;
+                    }
+
+                    if (found.Destination != req.Destination)
+                    {
+                        await PaymentSettlementRules.EnsureNoActiveReceiptAsync(db, orderId, ct);
+                        found.Destination = req.Destination;
+                        await db.SaveChangesAsync(ct);
+                    }
+
+                    return found;
+                });
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return HospitalityEndpoints.OrderLocked();
+            }
 
             if (order == null)
             {
                 return Results.NotFound(new { Message = Texts.T("errors.order_not_found") });
             }
-
-            order.Destination = req.Destination;
-            await db.SaveChangesAsync();
 
             var activeOrderDto = await tableService.GetActiveOrderForTableAsync(order.TableNumber);
             return Results.Ok(activeOrderDto);
@@ -246,6 +265,12 @@ public static class CounterSaleEndpoints
             if (!PaymentSettlementRules.AreTendersAcceptable(paymentTenderRequests, order.Status, order.Items.Count > 0, dueCents, await PaymentSettlementRules.PaidCentsAsync(db, order.Id)))
             {
                 return Results.BadRequest(new { Message = Texts.T("errors.payment_failed") });
+            }
+
+            // Un reçu actif fige la destination (taux de TVA) : refus avant le TPE.
+            if (order.Destination != req.Destination && (await PaymentSettlementRules.ActiveReceiptsAsync(db, order.Id)).Count > 0)
+            {
+                return HospitalityEndpoints.OrderLocked();
             }
 
             // 2. Meal voucher overpayment and eligibility policy enforcement

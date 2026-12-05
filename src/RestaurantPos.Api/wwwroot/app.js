@@ -2019,11 +2019,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             // Le serveur crée les commandes « À emporter » par défaut ; une table est servie sur place.
             if (data && data.orderId && data.destination !== wantedDestination) {
-                await fetch(`/api/orders/${data.orderId}/destination`, {
+                const switched = await fetch(`/api/orders/${data.orderId}/destination`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ destination: wantedDestination })
                 });
+                if (!switched.ok) {
+                    state.destination = destinationFromEnum(data.destination);
+                    updateDestinationToggleUI();
+                    await showServerError(switched, 'order.discount_apply_error');
+                }
             }
             renderCart();
             return true;
@@ -2632,9 +2637,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         elements.btnResetDiscount.addEventListener('click', async () => {
             if (state.activeOrderId) {
-                await fetch(`/api/orders/${state.activeOrderId}/discount`, { method: 'DELETE' });
-                state.globalDiscount = null;
-                showToast(t('order.discount_removed_toast'), 'info');
+                const res = await fetch(`/api/orders/${state.activeOrderId}/discount`, { method: 'DELETE' });
+                if (res.ok) {
+                    state.globalDiscount = null;
+                    showToast(t('order.discount_removed_toast'), 'info');
+                } else {
+                    await showServerError(res, 'order.discount_apply_error');
+                }
                 elements.discountModal.classList.remove('active');
                 await loadActiveTableOrder(state.activeTable);
             }
@@ -2669,6 +2678,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     });
                     if (res.ok) {
                         showToast(t('order.discount_applied_toast', { val: val, unit: type === 0 ? '%' : '€' }), 'success');
+                    } else {
+                        await showServerError(res, 'order.discount_apply_error');
                     }
                 } else {
                     // Comp item
@@ -2680,6 +2691,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     });
                     if (res.ok) {
                         showToast(t('order.item_comped_toast'), 'success');
+                    } else {
+                        await showServerError(res, 'order.discount_apply_error');
                     }
                 }
                 elements.discountModal.classList.remove('active');
@@ -3241,11 +3254,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     state.destination = destinationFromEnum(orderData.destination);
                     updateDestinationToggleUI();
                 } else if (orderData.destination !== destEnum) {
-                    await fetch(`/api/orders/${orderData.orderId}/destination`, {
+                    const switched = await fetch(`/api/orders/${orderData.orderId}/destination`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ destination: destEnum })
                     });
+                    if (!switched.ok) {
+                        state.destination = destinationFromEnum(orderData.destination);
+                        updateDestinationToggleUI();
+                        await showServerError(switched, 'order.discount_apply_error');
+                    }
                 }
                 hydrateCartFromOrder(orderData, wasCounter);
                 renderCart();
@@ -3267,6 +3285,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     async function switchDestination(newDest) {
+        const previousDest = state.destination;
         state.destination = newDest;
         updateDestinationToggleUI();
 
@@ -3279,11 +3298,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             try {
                 await ensureAuthToken();
                 const destEnum = destinationToEnum(newDest);
-                await fetch(`/api/orders/${state.activeOrderId}/destination`, {
+                const res = await fetch(`/api/orders/${state.activeOrderId}/destination`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ destination: destEnum })
                 });
+                if (!res.ok) {
+                    state.destination = previousDest;
+                    updateDestinationToggleUI();
+                    renderCart();
+                    await showServerError(res, 'order.discount_apply_error');
+                    return;
+                }
             } catch (err) {
                 console.warn('Erreur switchDestination API:', err);
             }
@@ -7941,6 +7967,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (status === 2 || status === 'BillPrinted' || status === 'BillRequested') return t('floor.legend_bill');
         if (status === 3 || status === 'Paid') return t('floor.legend_paid');
         return t('floor.legend_free');
+    }
+
+    /** Refus du serveur : son message (déjà traduit), sinon le texte de repli. */
+    async function showServerError(res, fallbackKey) {
+        const data = await res.json().catch(() => null);
+        showToast(data?.message || t(fallbackKey), 'error');
     }
 
     function showToast(msg, type = 'info') {

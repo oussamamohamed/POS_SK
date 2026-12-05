@@ -64,6 +64,9 @@
   <data name="errors.rate_limited_seconds" xml:space="preserve">
     <value>محاولات كثيرة جدًا. يرجى الانتظار {seconds} ثانية.</value>
   </data>
+  <data name="errors.order_locked_by_receipt" xml:space="preserve">
+    <value>يوجد إيصال لهذا الطلب: لا يمكن دمج الطاولات أو تطبيق خصم أو تقديم مجاني أو تغيير نوع الطلب.</value>
+  </data>
   <data name="errors.device_not_paired" xml:space="preserve">
     <value>هذا الجهاز غير مقترن بالخادم.</value>
   </data>

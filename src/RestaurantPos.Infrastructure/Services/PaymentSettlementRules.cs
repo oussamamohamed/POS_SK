@@ -47,6 +47,15 @@ public static class PaymentSettlementRules
         return receipts.SelectMany(r => r.Tenders).Sum(t => t.Amount.AmountInCents);
     }
 
+    /// <summary>Refuse (<see cref="OrderLockedByReceiptException"/>) une commande qui porte un reçu actif.</summary>
+    public static async Task EnsureNoActiveReceiptAsync(AppDbContext db, Guid orderId, CancellationToken ct = default)
+    {
+        if ((await ActiveReceiptsAsync(db, orderId, ct).ConfigureAwait(false)).Count > 0)
+        {
+            throw new OrderLockedByReceiptException();
+        }
+    }
+
     /// <summary>Reçus non annulés de la commande (hors avoirs et reçus annulés), avec leurs règlements.</summary>
     public static async Task<List<FiscalReceipt>> ActiveReceiptsAsync(AppDbContext db, Guid orderId, CancellationToken ct = default)
     {

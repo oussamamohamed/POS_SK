@@ -56,6 +56,7 @@ public class OrderDiscountService : IOrderDiscountService
                     .FirstOrDefaultAsync(o => o.Id == orderId, ct2)
                     .ConfigureAwait(false)
                     ?? throw new InvalidOperationException($"Commande introuvable: {orderId}");
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, ct2).ConfigureAwait(false);
 
                 long initialTotal = order.Items.Sum(i => i.CalculateTotalTtc().AmountInCents);
 
@@ -104,6 +105,7 @@ public class OrderDiscountService : IOrderDiscountService
                     .FirstOrDefaultAsync(o => o.Id == orderId, ct2)
                     .ConfigureAwait(false)
                     ?? throw new InvalidOperationException($"Commande introuvable: {orderId}");
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, ct2).ConfigureAwait(false);
 
                 var item = order.Items.FirstOrDefault(i => i.Id == orderItemId)
                     ?? throw new InvalidOperationException($"Article introuvable dans la commande: {orderItemId}");
@@ -142,6 +144,7 @@ public class OrderDiscountService : IOrderDiscountService
                     .FirstOrDefaultAsync(o => o.Id == orderId, ct2)
                     .ConfigureAwait(false)
                     ?? throw new InvalidOperationException($"Commande introuvable: {orderId}");
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, ct2).ConfigureAwait(false);
 
                 order.GlobalDiscountType = null;
                 order.GlobalDiscountValue = 0;

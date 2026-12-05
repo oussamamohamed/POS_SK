@@ -64,6 +64,9 @@
   <data name="errors.rate_limited_seconds" xml:space="preserve">
     <value>Trop de tentatives. Patientez {seconds} secondes.</value>
   </data>
+  <data name="errors.order_locked_by_receipt" xml:space="preserve">
+    <value>Un reçu existe déjà sur cette commande : fusion, remise, gratuité et changement sur place / à emporter sont impossibles.</value>
+  </data>
   <data name="errors.device_not_paired" xml:space="preserve">
     <value>Ce poste n'est pas appairé au serveur.</value>
   </data>

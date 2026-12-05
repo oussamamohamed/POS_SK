@@ -8,6 +8,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 2. Signature v2 | faite | 1193 | 872 | non rejoué | |
 | 3. Serveur reçus v2 | faite | 1208 | rouge attendu (parité, jusqu'à T4) | non rejoué | |
 | 4. iPad reçus v2 (V18) | faite | 1208 | 882 | non rejoué | |
+| 5. Verrou après encaissement (serveur, web) | faite | 1219 | 882 | 164, dont `insights` instable en suite complète (passe seul) | |
 
 ## Écarts au plan
 
@@ -20,3 +21,4 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T3 : mise à niveau vérifiée sur une base SQLite créée par l'ancien code : chaînes valides, anciens reçus en version 1, nouveaux en 2 ; les seuls échecs `ApplySchema` journalisés sont des colonnes déjà présentes (comportement existant).
 - T4 : les archives iPad lisent `HashVersion` et `ContextJson` en base ; `Lines` reste vide jusqu'à la tâche 10, comme côté .NET jusqu'à la tâche 9.
 - T4 : `InMemoryPosAPI` (double des tests d'interface) ne suit pas la couverture par ligne : écart possible d'un centime entre taux sur les paiements partiels, sans effet sur une base réelle.
+- T5 : la fusion vers une table libre reste permise (c'est un transfert). Un changement de destination refusé sur le web revient à l'ancienne valeur.
