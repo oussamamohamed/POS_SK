@@ -1,0 +1,624 @@
+{
+  "scenarios": [
+    {
+      "name": "partial_pro_rata",
+      "destination": 1,
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Plat",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Dessert",
+          "unitPriceCents": 600,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        }
+      ],
+      "receipts": [
+        {
+          "paidCents": 1500,
+          "totalTtcCents": 1500,
+          "totalHtCents": 1364,
+          "taxBreakdownJson": "{\u002210\u0022:136}",
+          "htBreakdownJson": "{\u002210\u0022:1364}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2400,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2400,
+              "lineHtCents": 2182,
+              "coveredTtcCents": 1200,
+              "coveredHtCents": 1091
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Dessert",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 600,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 600,
+              "lineHtCents": 545,
+              "coveredTtcCents": 300,
+              "coveredHtCents": 273
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "three_equal_parts",
+      "destination": 1,
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Plat",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Dessert",
+          "unitPriceCents": 600,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        }
+      ],
+      "receipts": [
+        {
+          "paidCents": 1000,
+          "totalTtcCents": 1000,
+          "totalHtCents": 909,
+          "taxBreakdownJson": "{\u002210\u0022:91}",
+          "htBreakdownJson": "{\u002210\u0022:909}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2400,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2400,
+              "lineHtCents": 2182,
+              "coveredTtcCents": 800,
+              "coveredHtCents": 727
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Dessert",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 600,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 600,
+              "lineHtCents": 545,
+              "coveredTtcCents": 200,
+              "coveredHtCents": 182
+            }
+          ]
+        },
+        {
+          "paidCents": 1000,
+          "totalTtcCents": 1000,
+          "totalHtCents": 909,
+          "taxBreakdownJson": "{\u002210\u0022:91}",
+          "htBreakdownJson": "{\u002210\u0022:909}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2400,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2400,
+              "lineHtCents": 2182,
+              "coveredTtcCents": 800,
+              "coveredHtCents": 727
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Dessert",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 600,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 600,
+              "lineHtCents": 545,
+              "coveredTtcCents": 200,
+              "coveredHtCents": 182
+            }
+          ]
+        },
+        {
+          "paidCents": 1000,
+          "totalTtcCents": 1000,
+          "totalHtCents": 909,
+          "taxBreakdownJson": "{\u002210\u0022:91}",
+          "htBreakdownJson": "{\u002210\u0022:909}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2400,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2400,
+              "lineHtCents": 2182,
+              "coveredTtcCents": 800,
+              "coveredHtCents": 727
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Dessert",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 600,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 600,
+              "lineHtCents": 545,
+              "coveredTtcCents": 200,
+              "coveredHtCents": 182
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "two_rates_global_discount",
+      "destination": 1,
+      "globalDiscountType": 0,
+      "globalDiscountValue": "10",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Plat",
+          "unitPriceCents": 2000,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Eau",
+          "unitPriceCents": 1000,
+          "quantity": 1,
+          "taxRatePercent": "5.5",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        }
+      ],
+      "receipts": [
+        {
+          "paidCents": 1000,
+          "totalTtcCents": 1000,
+          "totalHtCents": 922,
+          "taxBreakdownJson": "{\u00225.5\u0022:17,\u002210\u0022:61}",
+          "htBreakdownJson": "{\u00225.5\u0022:316,\u002210\u0022:606}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2000,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 1800,
+              "lineHtCents": 1636,
+              "coveredTtcCents": 667,
+              "coveredHtCents": 606
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Eau",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1000,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 900,
+              "lineHtCents": 853,
+              "coveredTtcCents": 333,
+              "coveredHtCents": 316
+            }
+          ]
+        },
+        {
+          "paidCents": 1700,
+          "totalTtcCents": 1700,
+          "totalHtCents": 1567,
+          "taxBreakdownJson": "{\u00225.5\u0022:30,\u002210\u0022:103}",
+          "htBreakdownJson": "{\u00225.5\u0022:537,\u002210\u0022:1030}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 2000,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 1800,
+              "lineHtCents": 1636,
+              "coveredTtcCents": 1133,
+              "coveredHtCents": 1030
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Eau",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1000,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 900,
+              "lineHtCents": 853,
+              "coveredTtcCents": 567,
+              "coveredHtCents": 537
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "comp_line",
+      "destination": 1,
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Plat",
+          "unitPriceCents": 1000,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Offert",
+          "unitPriceCents": 500,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": true,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        }
+      ],
+      "receipts": [
+        {
+          "paidCents": 1000,
+          "totalTtcCents": 1000,
+          "totalHtCents": 909,
+          "taxBreakdownJson": "{\u002210\u0022:91,\u002220\u0022:0}",
+          "htBreakdownJson": "{\u002210\u0022:909,\u002220\u0022:0}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Plat",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1000,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 1000,
+              "lineHtCents": 909,
+              "coveredTtcCents": 1000,
+              "coveredHtCents": 909
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Offert",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 500,
+              "discountPercent": "0",
+              "isComp": true,
+              "taxRatePercent": "20",
+              "lineTtcCents": 0,
+              "lineHtCents": 0,
+              "coveredTtcCents": 0,
+              "coveredHtCents": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "three_unequal_payments",
+      "destination": 0,
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Cr\u00E8me | br\u00FBl\u00E9e : \u00E9t\u00E9",
+          "unitPriceCents": 790,
+          "quantity": 3,
+          "taxRatePercent": "10.0",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 50,
+          "modifiers": [
+            "Sans sucre",
+            "\u0642\u0647\u0648\u0629"
+          ]
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Vin",
+          "unitPriceCents": 1250,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "takeawayRatePercent": null,
+          "discountPercent": "15",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000003",
+          "name": "Pain",
+          "unitPriceCents": 333,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": "5.5",
+          "discountPercent": "0",
+          "isComp": false,
+          "modifiersExtraCents": 0,
+          "modifiers": []
+        }
+      ],
+      "receipts": [
+        {
+          "paidCents": 1,
+          "totalTtcCents": 1,
+          "totalHtCents": 1,
+          "taxBreakdownJson": "{\u00225.5\u0022:0,\u002210\u0022:0,\u002220\u0022:0}",
+          "htBreakdownJson": "{\u00225.5\u0022:0,\u002210\u0022:1,\u002220\u0022:0}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Cr\u00E8me | br\u00FBl\u00E9e : \u00E9t\u00E9",
+              "details": "Sans sucre, \u0642\u0647\u0648\u0629",
+              "quantity": 3,
+              "unitPriceCents": 840,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2520,
+              "lineHtCents": 2291,
+              "coveredTtcCents": 1,
+              "coveredHtCents": 1
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Vin",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1250,
+              "discountPercent": "15",
+              "isComp": false,
+              "taxRatePercent": "20",
+              "lineTtcCents": 1063,
+              "lineHtCents": 886,
+              "coveredTtcCents": 0,
+              "coveredHtCents": 0
+            },
+            {
+              "lineNumber": 3,
+              "orderItemId": "00000000-0000-0000-0000-000000000003",
+              "label": "Pain",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 333,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 333,
+              "lineHtCents": 316,
+              "coveredTtcCents": 0,
+              "coveredHtCents": 0
+            }
+          ]
+        },
+        {
+          "paidCents": 1234,
+          "totalTtcCents": 1234,
+          "totalHtCents": 1101,
+          "taxBreakdownJson": "{\u00225.5\u0022:5,\u002210\u0022:72,\u002220\u0022:56}",
+          "htBreakdownJson": "{\u00225.5\u0022:100,\u002210\u0022:722,\u002220\u0022:279}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Cr\u00E8me | br\u00FBl\u00E9e : \u00E9t\u00E9",
+              "details": "Sans sucre, \u0642\u0647\u0648\u0629",
+              "quantity": 3,
+              "unitPriceCents": 840,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2520,
+              "lineHtCents": 2291,
+              "coveredTtcCents": 794,
+              "coveredHtCents": 722
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Vin",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1250,
+              "discountPercent": "15",
+              "isComp": false,
+              "taxRatePercent": "20",
+              "lineTtcCents": 1063,
+              "lineHtCents": 886,
+              "coveredTtcCents": 335,
+              "coveredHtCents": 279
+            },
+            {
+              "lineNumber": 3,
+              "orderItemId": "00000000-0000-0000-0000-000000000003",
+              "label": "Pain",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 333,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 333,
+              "lineHtCents": 316,
+              "coveredTtcCents": 105,
+              "coveredHtCents": 100
+            }
+          ]
+        },
+        {
+          "paidCents": 2681,
+          "totalTtcCents": 2681,
+          "totalHtCents": 2391,
+          "taxBreakdownJson": "{\u00225.5\u0022:12,\u002210\u0022:157,\u002220\u0022:121}",
+          "htBreakdownJson": "{\u00225.5\u0022:216,\u002210\u0022:1568,\u002220\u0022:607}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "label": "Cr\u00E8me | br\u00FBl\u00E9e : \u00E9t\u00E9",
+              "details": "Sans sucre, \u0642\u0647\u0648\u0629",
+              "quantity": 3,
+              "unitPriceCents": 840,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "10",
+              "lineTtcCents": 2520,
+              "lineHtCents": 2291,
+              "coveredTtcCents": 1725,
+              "coveredHtCents": 1568
+            },
+            {
+              "lineNumber": 2,
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "label": "Vin",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 1250,
+              "discountPercent": "15",
+              "isComp": false,
+              "taxRatePercent": "20",
+              "lineTtcCents": 1063,
+              "lineHtCents": 886,
+              "coveredTtcCents": 728,
+              "coveredHtCents": 607
+            },
+            {
+              "lineNumber": 3,
+              "orderItemId": "00000000-0000-0000-0000-000000000003",
+              "label": "Pain",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 333,
+              "discountPercent": "0",
+              "isComp": false,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 333,
+              "lineHtCents": 316,
+              "coveredTtcCents": 228,
+              "coveredHtCents": 216
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

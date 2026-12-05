@@ -28,8 +28,8 @@ public sealed class DayLedger
 /// <item>Remise de commande (pourcentage arrondi demi éloigné de zéro, ou montant fixe), total borné à zéro, répartie sur les groupes au
 /// plus fort reste.</item>
 /// <item>Montant fiscal d'un règlement = somme de ses montants (pourboire compris), borné au TTC de la commande ; sur le règlement qui porte
-/// le pourboire, borné au TTC restant après les reçus précédents. Un reçu partiel répartit son montant sur les parts de la commande au plus
-/// fort reste. HT = part / (1 + taux) arrondi au centime (demi éloigné de zéro), TVA = part − HT.</item>
+/// le pourboire, borné au TTC restant après les reçus précédents. La part de chaque taux est répartie sur ses lignes ; un reçu partiel répartit
+/// son montant sur les lignes (ordre de saisie) au plus fort reste, la part d'un taux étant la somme de ses lignes. HT = part / (1 + taux) arrondi au centime (demi éloigné de zéro), TVA = part − HT.</item>
 /// <item>Moyens de paiement = montants imputés (pourboire compris, rendu monnaie exclu). Un reçu annulé ajoute un reçu négatif miroir
 /// (TTC, HT, TVA et règlements opposés) : il compte dans le nombre de reçus.</item>
 /// <item>Annulations et corrections de ligne : aucun reçu, aucun effet fiscal propre ; elles changent seulement les lignes (donc le total)
@@ -256,14 +256,33 @@ public static class DayLedgerOracle
         return sent.Select((q, i) => new DayExpectedTicketLine(i, q, cancelled[i])).Where(t => t.Sent > 0 && !legacy.Contains(t.Line)).ToList();
     }
 
-    private static List<(decimal Rate, long Ttc)> Groups(DayOperation op, IReadOnlyList<DayLine> lines)
+    private static List<(decimal Rate, long Ttc)> Groups(DayOperation op, IReadOnlyList<DayLine> lines) => lines
+        .GroupBy(l => Rate(op, l))
+        .OrderBy(g => g.Key)
+        .Select(g => (Rate: g.Key, Ttc: g.Sum(Gross)))
+        .ToList();
+
+    private static decimal Rate(DayOperation op, DayLine l) =>
+        op.Destination == "Takeaway" && l.TaxRateTakeawayPercent.HasValue ? l.TaxRateTakeawayPercent.Value : l.TaxRatePercent;
+
+    private static long Gross(DayLine l) => l.Comp ? 0L : (l.UnitPriceCents + l.ModifiersExtraCents) * l.Quantity;
+
+    /// <summary>Montant d'un reçu ventilé par groupe de taux, en passant par les lignes.</summary>
+    private static long[] ReceiptShares(DayOperation op, List<DayLine> lines, decimal[] rates, long[] orderShares, long fiscal)
     {
-        bool takeaway = op.Destination == "Takeaway";
-        return lines
-            .GroupBy(l => takeaway && l.TaxRateTakeawayPercent.HasValue ? l.TaxRateTakeawayPercent.Value : l.TaxRatePercent)
-            .OrderBy(g => g.Key)
-            .Select(g => (Rate: g.Key, Ttc: g.Sum(l => l.Comp ? 0L : (l.UnitPriceCents + l.ModifiersExtraCents) * l.Quantity)))
-            .ToList();
+        var nets = new long[lines.Count];
+        for (int g = 0; g < rates.Length; g++)
+        {
+            var members = Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == rates[g]).ToList();
+            long[] split = Allocate(orderShares[g], members.Select(i => Gross(lines[i])).ToArray());
+            for (int m = 0; m < members.Count; m++)
+            {
+                nets[members[m]] = split[m];
+            }
+        }
+
+        long[] covered = Allocate(fiscal, nets);
+        return rates.Select(r => Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == r).Sum(i => covered[i])).ToArray();
     }
 
     /// <summary>
@@ -324,7 +343,8 @@ public static class DayLedgerOracle
                 1 => reopened ? "reopened" : "part_paid",
                 _ => "all_voided_reopened",
             };
-            var groups = Groups(op, LinesAfter(op, phaseAtPayment));
+            var lines = LinesAfter(op, phaseAtPayment);
+            var groups = Groups(op, lines);
             decimal[] rates = groups.Select(g => g.Rate).ToArray();
             long total = Math.Max(0, groups.Sum(g => g.Ttc) - DiscountCents(op.Discount, groups.Sum(g => g.Ttc)));
             long[] orderShares = Allocate(total, groups.Select(g => g.Ttc).ToArray());
@@ -339,7 +359,7 @@ public static class DayLedgerOracle
             long fiscal = Math.Clamp(hasTip ? Math.Min(paid, Math.Max(0, total - fiscalPaidSoFar)) : paid, 0, total);
             long receiptTip = Math.Max(0, paid - fiscal);
             fiscalPaidSoFar += fiscal;
-            long[] shares = Allocate(fiscal, orderShares); // fiscal == total rend orderShares tel quel
+            long[] shares = ReceiptShares(op, lines, rates, orderShares, fiscal); // fiscal == total rend orderShares tel quel
             long ht = 0;
             var vat = new long[groups.Count];
             var htByGroup = new long[groups.Count];
