@@ -14,7 +14,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 8. Tickets figés (iPad) | faite | 1227 | 890 | non rejoué | |
 | 9. Archives et notice (serveur) | faite | 1230 | rouge attendu (parité, jusqu'à T10) | non rejoué | notice à relire par l'organisme certificateur |
 | 10. Archives et notice (iPad) | faite | 1230 | 890 | non rejoué | |
-| 11. Réception et documentation | faite | 1230 | 890, contrat 8, UI 91 (2 échecs vers minuit, 11/11 `Bookings` au rejeu) | 164 : 162, `insights` et `needs` passent seuls | relecture finale à faire |
+| 11. Réception et documentation | faite | 1230 | 890, contrat 8, UI 91 (2 échecs vers minuit, 11/11 `Bookings` au rejeu) | 164 : 162, `insights` et `needs` passent seuls | relecture finale faite |
 
 ## Écarts au plan
 
@@ -35,3 +35,14 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T11 : altérations rejouées (A refusée ; 1 à 6 détectées ; 7, 8, 10 non détectées), tableau dans la vérification de conformité.
 - T11 : `needs.spec` et les deux tests UI de liste d'attente dépendent de l'heure (échec autour de minuit) ; non corrigés.
 - T11 : web joué sur le projet Chromium seul.
+
+## Relecture finale (Opus)
+
+Aucun défaut critique ni important relevé ; la phrase contradictoire de `docs/fiscal.md` est corrigée. Différés :
+
+- Comptoir : contrôle et écriture de la destination hors transaction (deux postes sur la même commande).
+- `ComputeReceiptHashSignature` n'a plus d'appelant en production.
+- Doubles `Include` sans `AsSplitQuery` (vérification, archive, encaissement).
+- Ticket figé sans mention de remise ni d'offert.
+- Reçu à 0 € (pourboire) imprimé avec la mention de paiement partiel.
+- Aucun test automatisé .NET ne relit une signature version 2 après un aller-retour SQLite.
