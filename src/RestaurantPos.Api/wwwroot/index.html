@@ -226,6 +226,7 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
             <div id="cartBar">
                 <button type="button" class="btn-action" id="btnCartToggle" aria-controls="cartPanel" aria-expanded="false"><span id="cartBarCount"></span> <span aria-hidden="true">▲</span></button>
                 <span class="total-amount" id="cartBarTotal"></span>
+                <button type="button" class="btn-action btn-send-kitchen" id="btnCartBarKitchen" data-i18n-title="order.send_kitchen_title" hidden><span>📤</span> <span data-i18n="order.send_kitchen_label">Cuisine</span></button>
                 <button type="button" class="btn-action btn-pay" id="btnCartBarPay" data-i18n-title="order.pay_title"><span>💳</span> <span data-i18n="order.pay_label">Encaisser</span></button>
             </div>
             <div id="cartScrim"></div>

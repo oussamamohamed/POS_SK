@@ -1021,6 +1021,7 @@
   "order.allergen_filter_hint": "تبقى ظاهرة الأطباق المصرَّح بخلوّها من هذه المواد فقط. الأطباق غير المصرَّح بمسببات الحساسية فيها مخفية.",
   "order.allergen_filter_clear": "مسح الكل",
   "order.allergen_filter_done": "تم",
+  "order.allergens_none": "لا توجد مسببات حساسية مصرّح بها",
   "order.allergens_unknown": "مسببات الحساسية غير مُدخلة",
   "order.allergens_present": "مسببات الحساسية: {list}",
   "order.out_of_stock_badge": "نفد",

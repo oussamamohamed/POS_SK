@@ -1021,6 +1021,7 @@
   "order.allergen_filter_hint": "Only dishes declared free of these allergens stay visible. Dishes whose allergens are not filled in are hidden.",
   "order.allergen_filter_clear": "Clear all",
   "order.allergen_filter_done": "Done",
+  "order.allergens_none": "No allergens declared",
   "order.allergens_unknown": "Allergens not filled in",
   "order.allergens_present": "Allergens: {list}",
   "order.out_of_stock_badge": "Out of stock",

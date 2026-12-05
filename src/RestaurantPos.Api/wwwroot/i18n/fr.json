@@ -1021,6 +1021,7 @@
   "order.allergen_filter_hint": "Seuls les plats déclarés sans ces allergènes restent affichés. Les plats dont les allergènes ne sont pas renseignés sont masqués.",
   "order.allergen_filter_clear": "Tout effacer",
   "order.allergen_filter_done": "Terminé",
+  "order.allergens_none": "Aucun allergène déclaré",
   "order.allergens_unknown": "Allergènes non renseignés",
   "order.allergens_present": "Allergènes : {list}",
   "order.out_of_stock_badge": "Rupture",

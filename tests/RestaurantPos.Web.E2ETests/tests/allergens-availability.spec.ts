@@ -65,11 +65,22 @@ test.describe('Allergènes et ruptures', () => {
     }
   });
 
+  test('un plat déclaré sans allergène le dit explicitement', async ({ page }) => {
+    try {
+      await setAllergens(page.request, true, 0);
+      await ensureLoggedIn(page);
+
+      await expect(card(page).locator('.product-allergens.none')).toHaveText('Aucun allergène déclaré');
+    } finally {
+      await setAllergens(page.request, false, 0);
+    }
+  });
+
   test('un plat dont les allergènes ne sont pas renseignés est signalé, et masqué par le filtre', async ({ page }) => {
     await setAllergens(page.request, false, 0);
     await ensureLoggedIn(page);
 
-    await expect(card(page).locator('.product-allergens.unknown')).toBeVisible();
+    await expect(card(page).locator('.product-allergens.unknown')).toHaveText('Allergènes non renseignés');
 
     await page.locator('.catalog-tool').first().click();
     await page.locator('#allergenFilterModal .allergen-chip', { hasText: 'Lait' }).click();

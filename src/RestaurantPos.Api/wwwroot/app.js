@@ -158,6 +158,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnCartClose: document.getElementById('btnCartClose'),
         btnCartToggle: document.getElementById('btnCartToggle'),
         btnCartBarPay: document.getElementById('btnCartBarPay'),
+        btnCartBarKitchen: document.getElementById('btnCartBarKitchen'),
         cartBarCount: document.getElementById('cartBarCount'),
         cartBarTotal: document.getElementById('cartBarTotal'),
         activeTableBadge: document.getElementById('activeTableBadge'),
@@ -1560,8 +1561,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function allergenLineHtml(prod) {
-        if (!prod.allergensDeclared) return `<div class="product-allergens unknown" title="${escapeHtml(t('order.allergens_unknown'))}">?</div>`;
-        return prod.allergenMask ? `<div class="product-allergens">⚠ ${escapeHtml(allergenList(prod.allergenMask))}</div>` : '';
+        if (!prod.allergensDeclared) return `<div class="product-allergens unknown">${escapeHtml(t('order.allergens_unknown'))}</div>`;
+        if (prod.allergenMask) return `<div class="product-allergens">⚠ ${escapeHtml(allergenList(prod.allergenMask))}</div>`;
+        return `<div class="product-allergens none">${escapeHtml(t('order.allergens_none'))}</div>`;
     }
 
     function applyAvailability(productId, isAvailable) {
@@ -2234,6 +2236,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         elements.summaryTtc.textContent = `${calculateTotalTtc().toFixed(2)} €`; // même total que l'encaissement
         elements.cartBarTotal.textContent = elements.summaryTtc.textContent;
+        // Table : la barre propose la cuisine tant qu'il reste à envoyer (ou ticket vide), puis l'encaissement.
+        const toKitchen = !!state.activeTable && state.activeTable !== 'Comptoir'
+            && (!state.cart.length || state.cart.some(i => !i.isDispatched));
+        elements.btnCartBarKitchen.hidden = !toKitchen;
+        elements.btnCartBarPay.hidden = toKitchen;
         elements.cartBarCount.textContent = t('order.cart_bar_count', { count: state.cart.reduce((n, item) => n + item.quantity, 0) });
 
         // Attach quantity buttons
@@ -2684,6 +2691,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         elements.btnCartToggle.addEventListener('click', () => setCartDrawer(true));
         elements.btnCartBarPay.addEventListener('click', () => elements.btnPayModal.click());
+        elements.btnCartBarKitchen.addEventListener('click', () => elements.btnSendKitchen.click());
         elements.cartScrim.addEventListener('click', () => setCartDrawer(false));
         let swipeStart = { x: 0, y: 0 };
         let dragged = false;

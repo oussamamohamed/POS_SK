@@ -951,7 +951,8 @@ body.pos-dark {
     flex-shrink: 0;
 }
 
-.product-allergens.unknown {
+.product-allergens.unknown,
+.product-allergens.none {
     color: var(--text-dim);
 }
 
@@ -2603,6 +2604,7 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     .pos-layout { flex: 1; min-height: 0; height: auto; }
     #cartBar { display: flex; flex: none; align-items: center; gap: 12px; padding: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); background: var(--bg-panel); border-top: 1px solid var(--border-color); }
     #cartBar .btn-action { min-height: 48px; padding-inline: 18px; font-size: 0.95rem; }
+    #cartBar [hidden] { display: none; }
     #btnCartToggle { background: rgb(var(--veil) / 0.08); color: var(--text-main); }
     #cartBarTotal { margin-inline-start: auto; }
     .pos-cart-panel { display: flex; position: fixed; inset-inline: 0; bottom: 0; width: auto; min-width: 0; height: 68%; height: 68dvh; z-index: 900; visibility: hidden; transform: translateY(100%); border-inline-end: 0; border-top: 1px solid var(--border-highlight); }

@@ -287,6 +287,44 @@ test('annulation de la dernière ligne depuis le tiroir : il se ferme', async ({
   await closed(page);
 });
 
+test('portrait, table : la barre propose Cuisine, puis Encaisser une fois tout envoyé', async ({ page }) => {
+  await open(page, 834, 1194);
+  const kitchen = page.locator('#btnCartBarKitchen');
+  const pay = page.locator('#btnCartBarPay');
+  await expect(pay).toBeVisible();
+  await expect(kitchen).toBeHidden();
+
+  const auth = { Authorization: `Bearer ${await managerToken(page.request)}` };
+  const number = `K${Date.now().toString().slice(-7)}`;
+  expect((await page.request.post('/api/tables', { headers: auth, data: { tableNumber: number, capacity: 4 } })).status()).toBe(201);
+  const openTable = async () => {
+    await page.click('#btnNavFloor');
+    await page.click('[data-floor-mode="cards"]');
+    await page.locator('.table-card').filter({ has: page.locator('.table-num', { hasText: new RegExp(`^${number}$`) }) }).click();
+    await expect(page.locator('#activeTableBadge')).toHaveText(`Table ${number}`);
+    await page.click('#btnNavPos');
+  };
+
+  // Table vide puis brouillon : Cuisine.
+  await openTable();
+  await expectInViewport(page, kitchen);
+  await expect(pay).toBeHidden();
+  await page.locator('#productsGrid .product-card:not(:has-text("Options"))').first().click();
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 1');
+  await expect(kitchen).toBeVisible();
+  await kitchen.click();
+  await expect(page.locator('#floorPlanView')).toHaveClass(/active/);
+
+  // Tout est envoyé : Encaisser. La table est soldée en fin de test.
+  await openTable();
+  await expect(page.locator('#cartBarCount')).toHaveText('Articles : 1');
+  await expectInViewport(page, pay);
+  await expect(kitchen).toBeHidden();
+  await pay.click();
+  await page.click('.tender-types-grid button[data-tender="Card"]');
+  await expect(page.locator('#paymentModal')).not.toHaveClass(/active/);
+});
+
 test('arabe', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('pos_lang', 'ar'));
   await open(page, 834, 1194);
