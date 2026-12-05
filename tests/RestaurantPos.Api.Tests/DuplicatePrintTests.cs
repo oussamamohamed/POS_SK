@@ -444,4 +444,56 @@ public class DuplicatePrintTests
             jet.Should().Contain(e => e.PayloadJson.Contains("\"duplicateNumber\":2"));
         }
     }
+
+    [Fact]
+    public async Task Duplicate_UnchangedAfterSettingsAndOrderEdits()
+    {
+        using var factory = new PosApiApplicationFactory();
+        await SeedPrinterAsync(factory);
+
+        var receipt = new FiscalReceipt
+        {
+            TerminalId = "T01", ReceiptNumber = "T01-000077", SequenceNumber = 77, TotalTtcAmount = Money.FromCents(2500), TotalHtAmount = Money.FromCents(2273),
+            HashVersion = 2, SignatureHash = "sig",
+            ContextJson = new ReceiptContext("T1", (int)OrderDestination.EatIn, "Léa", "Maison Figée", "3 rue Fixe", "11122233300044", "FR00111222333", "9.9.9", "").ToJson(),
+        };
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 1, Label = "Burger figé", Quantity = 2, UnitPriceCents = 1250, TaxRatePercent = 10m, LineTtcCents = 2500, LineHtCents = 2273, CoveredTtcCents = 2500, CoveredHtCents = 2273 });
+        var order = new Order { TableNumber = "T1", Status = OrderStatus.Paid, Destination = OrderDestination.EatIn };
+        order.Items.Add(new OrderItem { ProductName = "Burger figé", Quantity = 2, UnitPrice = Money.FromCents(1250) });
+        receipt.OrderId = order.Id;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Orders.Add(order);
+            db.FiscalReceipts.Add(receipt);
+            await db.SaveChangesAsync();
+        }
+
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Test-Role", "FloorManager");
+        (await client.PostAsync($"/api/checkout/receipts/{receipt.Id}/reprint", null)).EnsureSuccessStatusCode();
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var settings = await db.RestaurantSettings.FirstOrDefaultAsync();
+            if (settings is null) db.RestaurantSettings.Add(settings = new RestaurantSettings { ReceiptLanguage = "fr", KitchenTicketLanguage = "fr" });
+            settings.CompanyName = "Nouvelle Enseigne";
+            settings.Siret = "99999999900099";
+            var stored = await db.Orders.Include(o => o.Items).SingleAsync(o => o.Id == order.Id);
+            stored.Destination = OrderDestination.Takeaway;
+            stored.Items[0].ProductName = "Autre plat";
+            await db.SaveChangesAsync();
+        }
+
+        (await client.PostAsync($"/api/checkout/receipts/{receipt.ReceiptNumber}/reprint", null)).EnsureSuccessStatusCode();
+
+        using var check = factory.Services.CreateScope();
+        var jobs = await check.ServiceProvider.GetRequiredService<AppDbContext>().PrintJobs
+            .Where(j => j.DuplicateOfDocumentId == receipt.Id).OrderBy(j => j.DuplicateNumber).ToListAsync();
+        var documents = jobs.Select(j => TicketDocumentJson.Deserialize(j.DocumentJson).Lines.Skip(2).ToList()).ToList();
+        documents.Should().HaveCount(2);
+        documents[0].OfType<TicketColumns>().Should().Contain(c => c.Label == "2x Burger figé" && c.Value == "25.00");
+        documents[1].Should().Equal(documents[0]);
+    }
 }

@@ -290,4 +290,70 @@ public class TicketDocumentBuilderTests
         text.Should().Contain("Certificat: INFOCERT-2026-9999")
             .And.Contain("Logiciel: RestaurantPOS v");
     }
+
+    private static FiscalReceipt FrozenReceipt(long coveredBurger = 2500, long coveredCafe = 200)
+    {
+        var receipt = SampleReceipt();
+        receipt.HashVersion = 2;
+        receipt.ContextJson = new ReceiptContext("T7", (int)OrderDestination.EatIn, "Léa", "Maison Figée", "3 rue Fixe\n69000 Lyon",
+            "11122233300044", "FR00111222333", "9.9.9", "CERT-FIGE").ToJson();
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 2, Label = "Café figé", Quantity = 1, UnitPriceCents = 200, TaxRatePercent = 10m, LineTtcCents = 200, LineHtCents = 182, CoveredTtcCents = coveredCafe });
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 1, Label = "Burger figé", Details = "Bleu", Quantity = 2, UnitPriceCents = 1250, TaxRatePercent = 5.5m, LineTtcCents = 2500, LineHtCents = 2370, CoveredTtcCents = coveredBurger });
+        return receipt;
+    }
+
+    [Fact]
+    public void Receipt_Full_NoPartialMention()
+    {
+        var text = AllText(TicketDocumentBuilder.Receipt(FrozenReceipt(), SampleOrder(), "fr"));
+        text.Should().Contain("Maison Figée\n3 rue Fixe\n69000 Lyon\nSIRET: 11122233300044\nTVA: FR00111222333\nLogiciel: RestaurantPOS v9.9.9\nCertificat: CERT-FIGE")
+            .And.Contain("Mode | SUR PLACE")
+            .And.Contain("2x Burger figé | 25.00\nBleu\n12.50 x 2, 5.5 %\n1x Café figé | 2.00\n2.00 x 1, 10 %")
+            .And.NotContain("Burger Rossini").And.NotContain("PARTIEL");
+    }
+
+    [Theory]
+    [InlineData(1000, "10.00")]
+    [InlineData(0, "0.00")]
+    public void Receipt_Partial_ShowsCoveredAmount(long coveredBurger, string covered)
+    {
+        var text = AllText(TicketDocumentBuilder.Receipt(FrozenReceipt(coveredBurger, 0), SampleOrder(), "fr"));
+        text.Should().Contain("PAIEMENT PARTIEL\nMontant couvert par ce reçu | " + covered);
+    }
+
+    [Fact]
+    public void Receipt_VoidOfPartial_ShowsCoveredAmount()
+    {
+        var receipt = FrozenReceipt(1000, 0);
+        foreach (var line in receipt.Lines)
+        {
+            (line.Quantity, line.LineTtcCents, line.CoveredTtcCents) = (-line.Quantity, -line.LineTtcCents, -line.CoveredTtcCents);
+        }
+
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("Montant couvert par ce reçu | -10.00");
+    }
+
+    [Fact]
+    public void Receipt_FrozenEmptyHeader_UsesTodaysFallbacks()
+    {
+        var receipt = FrozenReceipt();
+        receipt.ContextJson = new ReceiptContext("T7", 1, "", "", "", "", "", "9.9.9", "").ToJson();
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"))
+            .Should().Contain("RESTAURANT L'ANTIGRAVITE").And.Contain("SIRET: 88877766600012").And.Contain("TVA: FR12888777666").And.NotContain("Certificat:");
+    }
+
+    [Fact]
+    public void Receipt_Version1_Unchanged()
+    {
+        var receipt = SampleReceipt();
+        var text = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
+        text.Should().Contain("Mode | À EMPORTER\n---\n2x Burger Rossini | 25.00\n---").And.NotContain("PARTIEL").And.NotContain(" x 2,");
+    }
+
+    [Fact]
+    public void Reprint_OrderMissing_StillListsLines()
+    {
+        var text = AllText(TicketDocumentBuilder.ReceiptFallback(FrozenReceipt(), "fr", null, 2));
+        text.Should().StartWith("DUPLICATA n°2").And.Contain("Maison Figée").And.Contain("2x Burger figé | 25.00").And.Contain("abc123");
+    }
 }

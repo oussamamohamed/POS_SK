@@ -364,6 +364,12 @@
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>VAT BREAKDOWN (NF525)</value>
   </data>
+  <data name="receipt.partial_payment" xml:space="preserve">
+    <value>PARTIAL PAYMENT</value>
+  </data>
+  <data name="receipt.covered" xml:space="preserve">
+    <value>Covered by this receipt</value>
+  </data>
   <data name="receipt.fiscal_signature" xml:space="preserve">
     <value>NF525 FISCAL SIGNATURE</value>
   </data>

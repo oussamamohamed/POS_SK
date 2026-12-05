@@ -234,8 +234,25 @@ public class TicketDocumentReferenceFixtureTests
 
         var takeawayReceipt = SampleReceipt(takeawayOrder, "T02-000007", "2025-01-15T18:05:09.000Z");
         var arReceipt = SampleReceipt(arOrder, "T01-000043", "2025-07-15T11:00:00.000Z");
+        // Version 2 : lignes et en-tête figés ; commande et réglages différents ne doivent rien changer.
+        var frozen = FrozenReceipt(fullOrder, "T01-000044", "2025-07-15T12:00:00.000Z", 1, "Chez Léa", "NF525-2024-0042");
+        var partial = FrozenReceipt(fullOrder, "T01-000045", "2025-07-15T12:05:00.000Z", 1, "", "");
+        partial.Lines[0].CoveredTtcCents = 1000;
+        partial.Lines[1].CoveredTtcCents = 0;
+        var mirror = FrozenReceipt(takeawayOrder, "T01-000046", "2025-07-15T12:10:00.000Z", -1, "Chez Léa", "");
+        mirror.Lines[0].CoveredTtcCents = -200;
+
+        Scenario Frozen(string name, string lang, FiscalReceipt r, Order o, RestaurantSettingsDto? s, int? dup = null) =>
+            new(name, "receipt", lang, new { receipt = InFrozenReceipt(r), order = InOrder(o), settings = InSettings(s), duplicateNumber = dup },
+                TicketDocumentBuilder.Receipt(r, o, lang, s, dup));
+
         return
         [
+            Frozen("receipt_v2_full", "fr", frozen, arOrder, blankSettings),
+            Frozen("receipt_v2_partial_duplicate", "en", partial, fullOrder, fullSettings, 1),
+            Frozen("receipt_v2_void_partial_ar", "ar", mirror, takeawayOrder, null),
+            new("fallback_v2", "receiptFallback", "fr", new { receipt = InFrozenReceipt(frozen), settings = InSettings(null), duplicateNumber = (int?)2 },
+                TicketDocumentBuilder.ReceiptFallback(frozen, "fr", null, 2)),
             Receipt("receipt_fr_full", "fr", receipt, fullOrder, fullSettings),
             Receipt("receipt_en_default_header", "en", takeawayReceipt, takeawayOrder, null),
             Receipt("receipt_ar", "ar", arReceipt, arOrder, fullSettings),
@@ -458,6 +475,51 @@ public class TicketDocumentReferenceFixtureTests
                 KitchenComment = i.Comment
             })]
         };
+
+    private static FiscalReceipt FrozenReceipt(Order order, string number, string createdAt, int sign, string company, string certificate)
+    {
+        var receipt = SampleReceipt(order, number, createdAt);
+        receipt.HashVersion = 2;
+        receipt.ContextJson = new ReceiptContext(order.TableNumber, (int)order.Destination, "Léa", company, company.Length == 0 ? "" : "5 Rue des Lilas\n69002 Lyon",
+            company.Length == 0 ? "" : "12345678900011", company.Length == 0 ? "" : "FR98123456789", "2.0.0", certificate).ToJson();
+        var position = 0;
+        foreach (var item in order.Items)
+        {
+            var total = sign * item.CalculateTotalTtc().AmountInCents;
+            receipt.Lines.Add(new FiscalReceiptLine
+            {
+                LineNumber = ++position, Label = item.ProductName, Details = string.Join(", ", item.SelectedModifiers), Quantity = sign * item.Quantity,
+                UnitPriceCents = item.UnitPrice.AmountInCents + item.ModifiersPriceExtra.AmountInCents, TaxRatePercent = position == 1 ? 5.5m : 10m,
+                LineTtcCents = total, LineHtCents = total * 10 / 11, CoveredTtcCents = total, CoveredHtCents = total * 10 / 11
+            });
+        }
+
+        return receipt;
+    }
+
+    private static object InFrozenReceipt(FiscalReceipt r) => new
+    {
+        receiptNumber = r.ReceiptNumber,
+        createdAtUtc = Text(r.CreatedAtUtc),
+        terminalId = r.TerminalId,
+        totalTtcCents = r.TotalTtcAmount.AmountInCents,
+        totalHtCents = r.TotalHtAmount.AmountInCents,
+        taxBreakdownJson = r.TaxBreakdownJson,
+        signatureHash = r.SignatureHash,
+        hashVersion = r.HashVersion,
+        contextJson = r.ContextJson,
+        lines = r.Lines.Select(l => new
+        {
+            lineNumber = l.LineNumber,
+            label = l.Label,
+            details = l.Details,
+            quantity = l.Quantity,
+            unitPriceCents = l.UnitPriceCents,
+            taxRatePercent = l.TaxRatePercent.ToString(CultureInfo.InvariantCulture),
+            lineTtcCents = l.LineTtcCents,
+            coveredTtcCents = l.CoveredTtcCents
+        }).ToArray()
+    };
 
     // MARK: entrées (schéma camelCase décodé par TicketScenarioInput côté Swift)
 

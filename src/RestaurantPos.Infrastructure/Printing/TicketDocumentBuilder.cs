@@ -7,6 +7,7 @@ using System.Text.Json;
 using RestaurantPos.Application.Common.Interfaces;
 using RestaurantPos.Domain.Entities;
 using RestaurantPos.Domain.Enums;
+using RestaurantPos.Domain.ValueObjects;
 using RestaurantPos.Infrastructure.Localization;
 
 namespace RestaurantPos.Infrastructure.Printing;
@@ -35,6 +36,7 @@ public static class TicketDocumentBuilder
     {
         ArgumentNullException.ThrowIfNull(receipt);
         var (lang, c) = Resolve(language);
+        if (IsFrozen(receipt)) return new TicketDocument(lang, lang == "ar", ReceiptLines(receipt, null, c, settings, duplicateNumber));
         var lines = new List<TicketLine>();
         if (duplicateNumber.HasValue)
         {
@@ -263,8 +265,12 @@ public static class TicketDocumentBuilder
     private static string LocalDate(DateTimeOffset utc) =>
         utc == DateTimeOffset.MinValue ? "-" : utc.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
-    private static List<TicketLine> ReceiptLines(FiscalReceipt receipt, Order order, CultureInfo c, RestaurantSettingsDto? settings, int? duplicateNumber = null)
+    /// <summary>Reçu version 2 : le ticket vient des données figées à l'encaissement, jamais de la commande ni des réglages.</summary>
+    private static bool IsFrozen(FiscalReceipt receipt) => receipt.HashVersion >= 2 && receipt.Lines.Count > 0 && receipt.ContextJson is not null;
+
+    private static List<TicketLine> ReceiptLines(FiscalReceipt receipt, Order? order, CultureInfo c, RestaurantSettingsDto? settings, int? duplicateNumber = null)
     {
+        var context = IsFrozen(receipt) ? JsonSerializer.Deserialize<ReceiptContext>(receipt.ContextJson!, JsonSerializerOptions.Web) : null;
         var lines = new List<TicketLine>();
         if (duplicateNumber.HasValue)
         {
@@ -272,15 +278,23 @@ public static class TicketDocumentBuilder
             lines.Add(new TicketSeparator());
         }
         lines.Add(new TicketSeparator());
-        AppendHeader(lines, settings);
+        if (context is null) AppendHeader(lines, settings);
+        else AppendHeader(lines, context.CompanyName, context.AddressLines, context.Siret, context.VatNumber, context.SoftwareVersion, context.CertificateNumber);
         lines.Add(new TicketSeparator());
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.ticket"), receipt.ReceiptNumber));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.date"), receipt.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture)));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.terminal"), receipt.TerminalId));
-        lines.Add(new TicketColumns(Texts.Get(c, "receipt.mode"), Mode(c, order)));
+        lines.Add(new TicketColumns(Texts.Get(c, "receipt.mode"), context is null ? Mode(c, order!) : Mode(c, (OrderDestination)context.Destination)));
         lines.Add(new TicketSeparator());
-        foreach (var item in order.Items)
-            lines.Add(new TicketColumns($"{item.Quantity}x {item.ProductName}", Amount(item.CalculateTotalTtc().AmountInCents)));
+        if (context is null)
+        {
+            foreach (var item in order!.Items)
+                lines.Add(new TicketColumns($"{item.Quantity}x {item.ProductName}", Amount(item.CalculateTotalTtc().AmountInCents)));
+        }
+        else
+        {
+            AppendFrozenLines(lines, c, receipt);
+        }
         lines.Add(new TicketSeparator());
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ttc"), Amount(receipt.TotalTtcAmount.AmountInCents)));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ht"), Amount(receipt.TotalHtAmount.AmountInCents)));
@@ -292,36 +306,55 @@ public static class TicketDocumentBuilder
         return lines;
     }
 
-    private static void AppendHeader(List<TicketLine> lines, RestaurantSettingsDto? settings)
+    private static void AppendFrozenLines(List<TicketLine> lines, CultureInfo c, FiscalReceipt receipt)
     {
-        var companyName = string.IsNullOrWhiteSpace(settings?.CompanyName)
+        foreach (var line in receipt.Lines.OrderBy(l => l.LineNumber))
+        {
+            lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", Amount(line.LineTtcCents)));
+            if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
+            lines.Add(new TicketText($"{Amount(line.UnitPriceCents)} x {line.Quantity}, {line.TaxRatePercent.ToString("0.##", CultureInfo.InvariantCulture)} %"));
+        }
+
+        var covered = receipt.Lines.Sum(l => l.CoveredTtcCents);
+        // Valeur absolue : un avoir porte des montants négatifs.
+        if (Math.Abs(covered) >= Math.Abs(receipt.Lines.Sum(l => l.LineTtcCents))) return;
+        lines.Add(new TicketText(Texts.Get(c, "receipt.partial_payment"), TicketAlign.Center, Bold: true));
+        lines.Add(new TicketColumns(Texts.Get(c, "receipt.covered"), Amount(covered)));
+    }
+
+    private static void AppendHeader(List<TicketLine> lines, RestaurantSettingsDto? settings) =>
+        AppendHeader(lines, settings?.CompanyName, settings?.AddressLines, settings?.Siret, settings?.VatNumber, GetSoftwareVersion(), settings?.CertificateNumber);
+
+    private static void AppendHeader(List<TicketLine> lines, string? company, string? addressLines, string? siretNumber, string? vatNumber, string softwareVersion, string? certificate)
+    {
+        var companyName = string.IsNullOrWhiteSpace(company)
             ? "RESTAURANT L'ANTIGRAVITE"
-            : settings.CompanyName;
+            : company;
         lines.Add(new TicketText(companyName, TicketAlign.Center, Bold: true));
 
-        var address = string.IsNullOrWhiteSpace(settings?.AddressLines)
+        var address = string.IsNullOrWhiteSpace(addressLines)
             ? "12 Rue de la Gastronomie\n75001 Paris"
-            : settings.AddressLines;
+            : addressLines;
         foreach (var line in address.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             lines.Add(new TicketText(line, TicketAlign.Center));
         }
 
-        var siret = string.IsNullOrWhiteSpace(settings?.Siret)
+        var siret = string.IsNullOrWhiteSpace(siretNumber)
             ? "88877766600012"
-            : settings.Siret;
+            : siretNumber;
         lines.Add(new TicketText($"SIRET: {siret}", TicketAlign.Center));
 
-        var vat = string.IsNullOrWhiteSpace(settings?.VatNumber)
+        var vat = string.IsNullOrWhiteSpace(vatNumber)
             ? "FR12888777666"
-            : settings.VatNumber;
+            : vatNumber;
         lines.Add(new TicketText($"TVA: {vat}", TicketAlign.Center));
 
-        lines.Add(new TicketText($"Logiciel: RestaurantPOS v{GetSoftwareVersion()}", TicketAlign.Center));
+        lines.Add(new TicketText($"Logiciel: RestaurantPOS v{softwareVersion}", TicketAlign.Center));
 
-        if (!string.IsNullOrWhiteSpace(settings?.CertificateNumber))
+        if (!string.IsNullOrWhiteSpace(certificate))
         {
-            lines.Add(new TicketText($"Certificat: {settings.CertificateNumber}", TicketAlign.Center));
+            lines.Add(new TicketText($"Certificat: {certificate}", TicketAlign.Center));
         }
     }
 
@@ -479,8 +512,10 @@ public static class TicketDocumentBuilder
         return (lang, CultureInfo.GetCultureInfo(lang));
     }
 
-    private static string Mode(CultureInfo c, Order order) =>
-        Texts.Get(c, order.Destination == OrderDestination.Takeaway ? "receipt.mode_takeaway" : "receipt.mode_eat_in");
+    private static string Mode(CultureInfo c, Order order) => Mode(c, order.Destination);
+
+    private static string Mode(CultureInfo c, OrderDestination destination) =>
+        Texts.Get(c, destination == OrderDestination.Takeaway ? "receipt.mode_takeaway" : "receipt.mode_eat_in");
 
     // Devise en dur jusqu'au sous-projet B.
     private static string Amount(long cents) => (cents / 100m).ToString("0.00", CultureInfo.InvariantCulture);
