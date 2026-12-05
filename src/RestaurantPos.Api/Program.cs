@@ -640,7 +640,8 @@ public partial class Program
             var printerService = scope.ServiceProvider.GetRequiredService<IPrinterConfigurationService>();
             var layoutService = scope.ServiceProvider.GetRequiredService<ITerminalLayoutService>();
 
-            SeedDatabase(db, staffService, catalogService, printerService, layoutService).GetAwaiter().GetResult();
+            SeedDatabase(db, staffService, catalogService, printerService, layoutService,
+                scope.ServiceProvider.GetRequiredService<IRecipeService>(), scope.ServiceProvider.GetRequiredService<IStockService>()).GetAwaiter().GetResult();
         }
 #else
         // En Production / Release : un seul administrateur, sans PIN connu, sans données de test
@@ -670,7 +671,8 @@ public partial class Program
             var printerService = scope.ServiceProvider.GetRequiredService<IPrinterConfigurationService>();
             var layoutService = scope.ServiceProvider.GetRequiredService<ITerminalLayoutService>();
 
-            SeedDatabase(db, staffService, catalogService, printerService, layoutService, force: true).GetAwaiter().GetResult();
+            SeedDatabase(db, staffService, catalogService, printerService, layoutService,
+                scope.ServiceProvider.GetRequiredService<IRecipeService>(), scope.ServiceProvider.GetRequiredService<IStockService>(), force: true).GetAwaiter().GetResult();
             Console.WriteLine("[SEED] Production test data seeded successfully.");
             return;
         }
@@ -688,9 +690,11 @@ public partial class Program
                 IStaffManagementService staffService,
                 IBackOfficeCatalogService catalogService,
                 IPrinterConfigurationService printerService,
-                ITerminalLayoutService layoutService) =>
+                ITerminalLayoutService layoutService,
+                IRecipeService recipeService,
+                IStockService stockService) =>
             {
-                await SeedDatabase(db, staffService, catalogService, printerService, layoutService, force: true);
+                await SeedDatabase(db, staffService, catalogService, printerService, layoutService, recipeService, stockService, force: true);
                 return Results.Ok(new { Success = true, Message = Texts.T("messages.test_data_seeded") });
             }).RequireAuthorization("RequireAdmin");
         }
@@ -813,6 +817,8 @@ public partial class Program
         IBackOfficeCatalogService catalogService,
         IPrinterConfigurationService printerService,
         ITerminalLayoutService layoutService,
+        IRecipeService recipeService,
+        IStockService stockService,
         bool force = false)
     {
         // Seed Staff
@@ -866,6 +872,8 @@ public partial class Program
             await catalogService.CreateProductAsync("Verre Bordeaux AOP 12cl", catBoissons.Id, 5.50m, 20.0m, "Grand Cru Saint-Émilion", "#3498DB", 2, false, "BAR", cost: 1.40m);
             await catalogService.CreateProductAsync("Expresso Pur Arabica", catBoissons.Id, 2.50m, 10.0m, "Café torréfaction artisanale", "#1F618D", 3, true, "BAR");
         }
+
+        await Services.DemoRecipeSeed.SeedAsync(db, recipeService, stockService);
 
         // Seed Modifier Groups
         if (!await db.ModifierGroups.AnyAsync())
