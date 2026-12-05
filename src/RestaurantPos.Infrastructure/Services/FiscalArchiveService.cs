@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -74,6 +75,7 @@ public partial class FiscalArchiveService : IFiscalArchiveService
         // Fetch data covered by period
         var receipts = await _dbContext.FiscalReceipts
             .Include(r => r.Tenders)
+            .Include(r => r.Lines.OrderBy(l => l.LineNumber))
             .AsNoTracking()
             .Where(r => (periodClosure.TerminalId == "POS_MAIN_TERM" || r.TerminalId == periodClosure.TerminalId)
                      && r.CreatedAtUtc >= periodClosure.PeriodStartUtc
@@ -122,6 +124,8 @@ public partial class FiscalArchiveService : IFiscalArchiveService
 
         static string HashBytes(byte[] data) => Convert.ToHexStringLower(SHA256.HashData(data));
 
+        byte[] noticeBytes = Encoding.UTF8.GetBytes(ArchiveNotice.Text);
+
         var manifest = new
         {
             archiveId,
@@ -144,7 +148,8 @@ public partial class FiscalArchiveService : IFiscalArchiveService
                 ["receipts.json"] = HashBytes(receiptsBytes),
                 ["closures.json"] = HashBytes(closuresBytes),
                 ["period-closures.json"] = HashBytes(periodClosuresBytes),
-                ["journal.json"] = HashBytes(journalBytes)
+                ["journal.json"] = HashBytes(journalBytes),
+                ["LISEZMOI.txt"] = HashBytes(noticeBytes)
             }
         };
 
@@ -172,6 +177,7 @@ public partial class FiscalArchiveService : IFiscalArchiveService
             AddZipEntry(zip, "closures.json", closuresBytes);
             AddZipEntry(zip, "period-closures.json", periodClosuresBytes);
             AddZipEntry(zip, "journal.json", journalBytes);
+            AddZipEntry(zip, "LISEZMOI.txt", noticeBytes);
             AddZipEntry(zip, "manifest.json", manifestBytes);
         }
 

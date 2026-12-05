@@ -76,7 +76,21 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
 
     private sealed record ReceiptRow(
         Guid Id, string TerminalId, string ReceiptNumber, Guid OrderId, long SequenceNumber, long TtcCents, long HtCents, string TaxBreakdownJson,
-        string? HtBreakdownJson, string PreviousSignatureHash, string SignatureHash, string CreatedAtUtc, Guid? VoidedReceiptId, List<TenderRow> Tenders);
+        string? HtBreakdownJson, string PreviousSignatureHash, string SignatureHash, string CreatedAtUtc, Guid? VoidedReceiptId, List<TenderRow> Tenders,
+        int HashVersion = 1, string? ContextJson = null, List<LineRow>? Lines = null);
+
+    private sealed record LineRow(
+        Guid Id, int LineNumber, Guid OrderItemId, string Label, string Details, int Quantity, long UnitPriceCents, string DiscountPercent, bool IsComp,
+        string TaxRatePercent, long LineTtcCents, long LineHtCents, long CoveredTtcCents, long CoveredHtCents);
+
+    private const string Context = "{\"tableNumber\":\"12\",\"destination\":1,\"companyName\":\"Caf\u00e9 <Chez> | \u0645\u0637\u0639\u0645\"}";
+
+    // Données dans le désordre : l'archive trie par LineNumber.
+    private static List<LineRow> Lines(int first, int sign) =>
+    [
+        new(G(first + 1), 2, G(602), "\u0634\u0627\u064a", "", sign, 500, "100", true, "5.5", 0, 0, 0, 0),
+        new(G(first), 1, G(601), "Cr\u00eape \"maison\" : 1|2", "Sans sucre", 2 * sign, 1250, "0", false, "5.5", 2500 * sign, 2370 * sign, 2500 * sign, 2370 * sign),
+    ];
 
     private sealed record DailyRow(
         Guid Id, string TerminalId, long ClosureSequence, string PeriodStartUtc, string PeriodEndUtc, long TtcCents, long HtCents,
@@ -103,10 +117,10 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
             [new(G(12), 1, 1000, 1000, 0), new(G(13), 2, 950, 950, 0)]),
         // Millisecondes non nulles (.120 → « .12 » dans le JSON).
         new(G(3), "T01", "T01-000003", G(503), 3, 2500, 2370, "{\"5.5\":130}", "{\"5.5\":2370}", "SIG-R2", "SIG-R3", "2025-03-15T12:34:56.120Z", null,
-            [new(G(14), 0, 2500, 2500, 0)]),
+            [new(G(14), 0, 2500, 2500, 0)], 2, Context, Lines(51, 1)),
         // Annulation de R3 : montants négatifs, HT par taux nul, VoidedReceiptId posé.
         new(G(4), "T01", "T01-000004", G(503), 4, -2500, -2370, "{\"5.5\":-130}", null, "SIG-R3", "SIG-R4", "2025-03-16T09:00:00.000Z", G(3),
-            [new(G(15), 0, -2500, -2500, 0)]),
+            [new(G(15), 0, -2500, -2500, 0)], 2, Context, Lines(53, -1)),
         // Exactement à la fin de mars (borne incluse), sans règlement.
         new(G(5), "T01", "T01-000005", G(505), 5, 800, 727, "{\"10\":73}", "{\"10\":727}", "SIG-R4", "SIG-R5", "2025-03-31T22:00:00.000Z", null, []),
         // Avril : annuelle seulement.
@@ -184,6 +198,26 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
                     Amount = Money.FromCents(t.Amount),
                     Tendered = Money.FromCents(t.Tendered),
                     ChangeGiven = Money.FromCents(t.ChangeGiven),
+                }).ToList(),
+                HashVersion = r.HashVersion,
+                ContextJson = r.ContextJson,
+                Lines = (r.Lines ?? []).Select(l => new FiscalReceiptLine
+                {
+                    Id = l.Id,
+                    ReceiptId = r.Id,
+                    LineNumber = l.LineNumber,
+                    OrderItemId = l.OrderItemId,
+                    Label = l.Label,
+                    Details = l.Details,
+                    Quantity = l.Quantity,
+                    UnitPriceCents = l.UnitPriceCents,
+                    DiscountPercent = decimal.Parse(l.DiscountPercent, CultureInfo.InvariantCulture),
+                    IsComp = l.IsComp,
+                    TaxRatePercent = decimal.Parse(l.TaxRatePercent, CultureInfo.InvariantCulture),
+                    LineTtcCents = l.LineTtcCents,
+                    LineHtCents = l.LineHtCents,
+                    CoveredTtcCents = l.CoveredTtcCents,
+                    CoveredHtCents = l.CoveredHtCents,
                 }).ToList(),
             });
         }
@@ -273,7 +307,8 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
         {
             var dto = await service.CreateArchiveAsync(closureId, Manager);
             using var zip = ZipFile.OpenRead(Path.Combine(_directory, dto.FileName));
-            zip.Entries.Select(e => e.FullName).Should().Equal(DataFiles.Append("manifest.json"));
+            zip.Entries.Select(e => e.FullName).Should().Equal(DataFiles.Append("LISEZMOI.txt").Append("manifest.json"));
+            EntryText(zip, "LISEZMOI.txt").Should().Be(ArchiveNotice.Text);
             var texts = DataFiles.Select(name => EntryText(zip, name)).ToList();
             string manifest = EntryText(zip, "manifest.json");
             using var doc = JsonDocument.Parse(manifest);
@@ -319,6 +354,7 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
                 journalEntries = Journal(),
                 archives,
                 signatureVectors,
+                notice = ArchiveNotice.Text,
             },
             JsonOptions);
 

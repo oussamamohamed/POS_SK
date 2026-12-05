@@ -1,3 +1,6 @@
+using System.Text;
+using System.Linq;
+using System.Globalization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -114,7 +117,7 @@ public class FiscalArchiveServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateArchive_GeneratesZipWith5FilesAndValidManifest()
+    public async Task CreateArchive_GeneratesZipWith6FilesAndValidManifest()
     {
         using var db = CreateInMemoryDbContext();
         var journal = new FiscalJournalService(db);
@@ -138,10 +141,10 @@ public class FiscalArchiveServiceTests : IDisposable
         var filePath = Path.Combine(_tempDirectory, result.FileName);
         File.Exists(filePath).Should().BeTrue();
 
-        // Verify ZIP contents: exactly 5 files
+        // Verify ZIP contents: exactly 6 files
         using (var zip = ZipFile.OpenRead(filePath))
         {
-            zip.Entries.Should().HaveCount(5);
+            zip.Entries.Should().HaveCount(6);
             zip.GetEntry("receipts.json").Should().NotBeNull();
             zip.GetEntry("closures.json").Should().NotBeNull();
             zip.GetEntry("period-closures.json").Should().NotBeNull();
@@ -334,5 +337,161 @@ public class FiscalArchiveServiceTests : IDisposable
         verifyResult.IsValid.Should().BeFalse();
         verifyResult.ArchiveId.Should().Be(created.Id);
         verifyResult.Reason.Should().Be("chain_break");
+    }
+
+    private static FiscalReceipt SeedFrozenReceipt(AppDbContext db, string terminalId = "POS_MAIN_TERM")
+    {
+        var receipt = new FiscalReceipt
+        {
+            TerminalId = terminalId,
+            ReceiptNumber = "REC-002",
+            OrderId = Guid.NewGuid(),
+            SequenceNumber = 2,
+            CreatedAtUtc = new DateTimeOffset(2026, 8, 10, 12, 30, 0, 120, TimeSpan.Zero),
+            TotalTtcAmount = Money.FromCents(1500),
+            TotalHtAmount = Money.FromCents(1364),
+            TaxBreakdownJson = "{\"10\":136}",
+            HtBreakdownJson = "{\"10\":1364}",
+            PreviousSignatureHash = "SIG_REC_1",
+            HashVersion = 2,
+            ContextJson = "{\"tableNumber\":\"12\",\"companyName\":\"Café | مطعم\"}",
+        };
+        receipt.Tenders.Add(new PaymentTender { FiscalReceiptId = receipt.Id, Method = PaymentMethod.CreditCard, Amount = Money.FromCents(500), Tendered = Money.FromCents(500) });
+        receipt.Tenders.Add(new PaymentTender { FiscalReceiptId = receipt.Id, Method = PaymentMethod.Cash, Amount = Money.FromCents(1000), Tendered = Money.FromCents(2000), ChangeGiven = Money.FromCents(1000) });
+
+        // Ajoutées dans le désordre : l'archive les trie par LineNumber.
+        foreach (var number in new[] { 2, 1 })
+        {
+            receipt.Lines.Add(new FiscalReceiptLine
+            {
+                ReceiptId = receipt.Id,
+                LineNumber = number,
+                OrderItemId = Guid.NewGuid(),
+                Label = number == 1 ? "Plat: du jour" : "شاي",
+                Details = number == 1 ? "Sans sel | bien cuit" : "",
+                Quantity = number,
+                UnitPriceCents = 750,
+                DiscountPercent = 0.00m,
+                IsComp = number == 2,
+                TaxRatePercent = 10.00m,
+                LineTtcCents = 750,
+                LineHtCents = 682,
+                CoveredTtcCents = 750,
+                CoveredHtCents = 682,
+            });
+        }
+
+        receipt.SignatureHash = FiscalHashing.ReceiptHash(receipt);
+        db.FiscalReceipts.Add(receipt);
+        db.SaveChanges();
+        return receipt;
+    }
+
+    private static byte[] EntryBytes(ZipArchive zip, string name)
+    {
+        using var stream = zip.GetEntry(name)!.Open();
+        using var memory = new MemoryStream();
+        stream.CopyTo(memory);
+        return memory.ToArray();
+    }
+
+    private async Task<(Dictionary<string, byte[]> Files, FiscalReceipt Receipt)> ArchiveWithFrozenReceiptAsync()
+    {
+        using var db = CreateInMemoryDbContext();
+        var closure = SeedPeriodClosure(db);
+        var receipt = SeedFrozenReceipt(db);
+        var service = new FiscalArchiveService(db, new FiscalJournalService(db), archivesDirectory: _tempDirectory);
+        var created = await service.CreateArchiveAsync(closure.Id, Guid.NewGuid());
+        using var zip = ZipFile.OpenRead(Path.Combine(_tempDirectory, created.FileName));
+        return (zip.Entries.ToDictionary(e => e.FullName, e => EntryBytes(zip, e.FullName)), receipt);
+    }
+
+    private static JsonElement FrozenReceipt(Dictionary<string, byte[]> files)
+    {
+        using var doc = JsonDocument.Parse(files["receipts.json"]);
+        return doc.RootElement.EnumerateArray().Single(r => r.GetProperty("ReceiptNumber").GetString() == "REC-002").Clone();
+    }
+
+    [Fact]
+    public async Task Archive_ReceiptsContainLinesContextVersion()
+    {
+        var (files, receipt) = await ArchiveWithFrozenReceiptAsync();
+
+        var json = FrozenReceipt(files);
+        json.GetProperty("HashVersion").GetInt32().Should().Be(2);
+        json.GetProperty("ContextJson").GetString().Should().Be(receipt.ContextJson);
+        var lines = json.GetProperty("Lines").EnumerateArray().ToList();
+        lines.Select(l => l.GetProperty("LineNumber").GetInt32()).Should().Equal(1, 2);
+        lines[0].GetProperty("Label").GetString().Should().Be("Plat: du jour");
+        lines[0].GetProperty("CoveredTtcCents").GetInt64().Should().Be(750);
+    }
+
+    [Fact]
+    public async Task Archive_ContainsFrenchNoticeListedInManifest()
+    {
+        var (files, _) = await ArchiveWithFrozenReceiptAsync();
+
+        files.Keys.Should().Equal("receipts.json", "closures.json", "period-closures.json", "journal.json", "LISEZMOI.txt", "manifest.json");
+        var notice = files["LISEZMOI.txt"];
+        notice.Should().Equal(new UTF8Encoding(false).GetBytes(ArchiveNotice.Text));
+        ArchiveNotice.Text.Should().NotContain("\r").And.EndWith("\n").And.Contain("centimes").And.Contain("longueur:valeur");
+        using var manifest = JsonDocument.Parse(files["manifest.json"]);
+        manifest.RootElement.GetProperty("files").GetProperty("LISEZMOI.txt").GetString()
+            .Should().Be(Convert.ToHexStringLower(SHA256.HashData(notice)));
+    }
+
+    [Fact]
+    public async Task Archive_AllowsRecomputingReceiptHash()
+    {
+        var (files, receipt) = await ArchiveWithFrozenReceiptAsync();
+        var r = FrozenReceipt(files);
+
+        // Recalcul écrit d'après la seule notice, sans le code de signature du logiciel.
+        var text = new StringBuilder();
+        void Add(params string[] fields)
+        {
+            foreach (var f in fields)
+            {
+                text.Append(CultureInfo.InvariantCulture, $"{Encoding.UTF8.GetByteCount(f)}:{f}");
+            }
+        }
+
+        string Text(JsonElement e, string name) => e.GetProperty(name) switch
+        {
+            { ValueKind: JsonValueKind.Null } => "",
+            { ValueKind: JsonValueKind.True } => "1",
+            { ValueKind: JsonValueKind.False } => "0",
+            { ValueKind: JsonValueKind.String } v => v.GetString()!,
+            var v => v.GetRawText(),
+        };
+        string Cents(JsonElement e, string name) => e.GetProperty(name).GetProperty("AmountInCents").GetRawText();
+        string Rate(JsonElement e, string name) => e.GetProperty(name).GetDecimal().ToString("0.############################", CultureInfo.InvariantCulture);
+        var date = DateTimeOffset.Parse(Text(r, "CreatedAtUtc"), CultureInfo.InvariantCulture).ToString("yyyy-MM-dd'T'HH:mm:ss.fffffffzzz", CultureInfo.InvariantCulture);
+
+        Add("2", Text(r, "PreviousSignatureHash"), Text(r, "TerminalId"), Text(r, "SequenceNumber"), Text(r, "ReceiptNumber"), Text(r, "OrderId"),
+            Text(r, "VoidedReceiptId"), Cents(r, "TotalTtcAmount"), Cents(r, "TotalHtAmount"), date, Text(r, "TaxBreakdownJson"),
+            Text(r, "HtBreakdownJson"), Text(r, "ContextJson"));
+        var tenders = r.GetProperty("Tenders").EnumerateArray()
+            .OrderBy(t => t.GetProperty("Method").GetInt32())
+            .ThenBy(t => long.Parse(Cents(t, "Amount"), CultureInfo.InvariantCulture))
+            .ThenBy(t => long.Parse(Cents(t, "Tendered"), CultureInfo.InvariantCulture))
+            .ThenBy(t => long.Parse(Cents(t, "ChangeGiven"), CultureInfo.InvariantCulture)).ToList();
+        Add(tenders.Count.ToString(CultureInfo.InvariantCulture));
+        foreach (var t in tenders)
+        {
+            Add(Text(t, "Method"), Cents(t, "Amount"), Cents(t, "Tendered"), Cents(t, "ChangeGiven"));
+        }
+
+        var lines = r.GetProperty("Lines").EnumerateArray().ToList();
+        Add(lines.Count.ToString(CultureInfo.InvariantCulture));
+        foreach (var l in lines)
+        {
+            Add(Text(l, "LineNumber"), Text(l, "OrderItemId"), Text(l, "Label"), Text(l, "Details"), Text(l, "Quantity"), Text(l, "UnitPriceCents"),
+                Rate(l, "DiscountPercent"), Text(l, "IsComp"), Rate(l, "TaxRatePercent"), Text(l, "LineTtcCents"), Text(l, "LineHtCents"),
+                Text(l, "CoveredTtcCents"), Text(l, "CoveredHtCents"));
+        }
+
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString()))).Should().Be(receipt.SignatureHash);
+        Text(r, "SignatureHash").Should().Be(receipt.SignatureHash);
     }
 }

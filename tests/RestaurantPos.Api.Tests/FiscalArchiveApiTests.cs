@@ -134,7 +134,7 @@ public class FiscalArchiveApiTests
         // Verify it is a valid zip with 5 files
         using (var zip = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read))
         {
-            zip.Entries.Should().HaveCount(5);
+            zip.Entries.Should().HaveCount(6);
         }
 
         // Verify JET event logged
