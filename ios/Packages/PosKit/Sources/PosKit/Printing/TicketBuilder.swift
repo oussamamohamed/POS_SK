@@ -26,6 +26,7 @@ enum TicketBuilder {
     static func receiptFallback(_ receipt: TicketReceipt, language: String, settings: TicketSettings?,
                                 duplicateNumber: Int?, context: TicketContext) -> TicketDocument {
         let lang = resolve(language)
+        if frozenContext(receipt) != nil { return document(lang, receiptLines(receipt, nil, lang, settings, duplicateNumber, context)) }
         var lines = duplicateLines(duplicateNumber)
         lines.append(.separator())
         appendHeader(&lines, settings, context)
@@ -225,19 +226,39 @@ enum TicketBuilder {
 
     // MARK: Blocs communs
 
-    private static func receiptLines(_ receipt: TicketReceipt, _ order: TicketOrder, _ lang: String, _ settings: TicketSettings?,
+    /// Reçu version 2 : le ticket vient des données figées à l'encaissement, jamais de la commande ni des réglages.
+    private static func frozenContext(_ receipt: TicketReceipt) -> ReceiptContext? {
+        guard (receipt.hashVersion ?? 1) >= 2, receipt.lines?.isEmpty == false else { return nil }
+        return receipt.context
+    }
+
+    /// `order` n'est `nil` que pour un reçu figé (repli quand la commande a disparu).
+    private static func receiptLines(_ receipt: TicketReceipt, _ order: TicketOrder?, _ lang: String, _ settings: TicketSettings?,
                                      _ duplicateNumber: Int?, _ context: TicketContext) -> [TicketLine] {
+        let frozen = frozenContext(receipt)
         var lines = duplicateLines(duplicateNumber)
         lines.append(.separator())
-        appendHeader(&lines, settings, context)
+        if let frozen {
+            appendHeader(&lines, TicketSettings(companyName: frozen.companyName, addressLines: frozen.addressLines, siret: frozen.siret,
+                                                vatNumber: frozen.vatNumber, certificateNumber: frozen.certificateNumber),
+                         TicketContext(timeZone: context.timeZone, softwareVersion: frozen.softwareVersion))
+        } else {
+            appendHeader(&lines, settings, context)
+        }
         lines.append(.separator())
         lines.append(.columns(label: text(lang, "receipt.ticket"), value: receipt.receiptNumber))
         lines.append(.columns(label: text(lang, "receipt.date"), value: TicketFormat.utcDateTime(receipt.createdAtUtc)))
         lines.append(.columns(label: text(lang, "receipt.terminal"), value: receipt.terminalId))
-        lines.append(.columns(label: text(lang, "receipt.mode"), value: mode(lang, order)))
+        if let destination = frozen.flatMap({ OrderDestination(rawValue: $0.destination) }) ?? order?.destination {
+            lines.append(.columns(label: text(lang, "receipt.mode"), value: mode(lang, destination)))
+        }
         lines.append(.separator())
-        for item in order.items {
-            lines.append(.columns(label: "\(item.quantity)x \(item.productName)", value: TicketFormat.amount(item.totalTtcCents)))
+        if frozen != nil {
+            appendFrozenLines(&lines, lang, receipt.lines ?? [])
+        } else {
+            for item in order?.items ?? [] {
+                lines.append(.columns(label: "\(item.quantity)x \(item.productName)", value: TicketFormat.amount(item.totalTtcCents)))
+            }
         }
         lines.append(.separator())
         appendReceiptFooter(&lines, lang, receipt)
@@ -383,8 +404,24 @@ enum TicketBuilder {
         number.map { [duplicateNotice($0), .separator()] } ?? []
     }
 
-    private static func mode(_ lang: String, _ order: TicketOrder) -> String {
-        text(lang, order.destination == .takeaway ? "receipt.mode_takeaway" : "receipt.mode_eat_in")
+    private static func mode(_ lang: String, _ order: TicketOrder) -> String { mode(lang, order.destination) }
+
+    private static func mode(_ lang: String, _ destination: OrderDestination) -> String {
+        text(lang, destination == .takeaway ? "receipt.mode_takeaway" : "receipt.mode_eat_in")
+    }
+
+    private static func appendFrozenLines(_ lines: inout [TicketLine], _ lang: String, _ frozen: [TicketReceiptLine]) {
+        for line in frozen.sorted(by: { $0.lineNumber < $1.lineNumber }) {
+            lines.append(.columns(label: "\(line.quantity)x \(line.label)", value: TicketFormat.amount(line.lineTtcCents)))
+            if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
+            let rate = Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+            lines.append(.text("\(TicketFormat.amount(line.unitPriceCents)) x \(line.quantity), \(TicketFormat.rate(rate)) %"))
+        }
+        let covered = frozen.reduce(0) { $0 + $1.coveredTtcCents }
+        // Valeur absolue : un avoir porte des montants négatifs.
+        guard abs(covered) < abs(frozen.reduce(0) { $0 + $1.lineTtcCents }) else { return }
+        lines.append(.text(text(lang, "receipt.partial_payment"), align: .center, bold: true))
+        lines.append(.columns(label: text(lang, "receipt.covered"), value: TicketFormat.amount(covered)))
     }
 
     private static func courseKey(_ course: CourseType) -> String {

@@ -16,9 +16,14 @@ enum LocalTicketMapping {
         })
     }
 
-    static func receipt(_ r: FiscalReceiptRecord) -> TicketReceipt {
+    static func receipt(_ r: FiscalReceiptRecord, lines: [ReceiptLineAmounts]) -> TicketReceipt {
         TicketReceipt(receiptNumber: r.receiptNumber, createdAtUtc: r.createdAtUtc, terminalId: r.terminalId, totalTtcCents: r.ttcCents,
-                      totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature)
+                      totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature,
+                      hashVersion: r.hashVersion, contextJson: r.contextJson, lines: lines.map {
+                          TicketReceiptLine(lineNumber: $0.lineNumber, label: $0.label, details: $0.details, quantity: $0.quantity,
+                                            unitPriceCents: $0.unitPriceCents, taxRatePercent: $0.taxRatePercent.description,
+                                            lineTtcCents: $0.lineTtcCents, coveredTtcCents: $0.coveredTtcCents)
+                      })
     }
 
     /// Lignes `KitchenTickets` et `KitchenTicketItems` (dans l'ordre d'insertion).
@@ -105,7 +110,7 @@ extension LocalPosAPI {
             let pickup = order.pickupNumber ?? ""
             if withFiscalReceipt {
                 let receipt = try loadReceipt(receiptNumber)
-                let doc = TicketBuilder.fiscalReceipt(LocalTicketMapping.receipt(receipt), order: order, pickupNumber: pickup, buzzer: order.pickupBuzzer,
+                let doc = TicketBuilder.fiscalReceipt(try ticket(receipt), order: order, pickupNumber: pickup, buzzer: order.pickupBuzzer,
                                                       language: settings.receiptLanguage, settings: LocalTicketMapping.settings(settings),
                                                       duplicateNumber: nil, context: ticketContext)
                 try enqueue(printer, .receipt, doc, drawer: hasCash && printer.openCashDrawerOnReceipt, documentId: receipt.id)
@@ -123,7 +128,7 @@ extension LocalPosAPI {
             let order = try loadOrder(orderId)
             let receipt = try loadReceipt(receiptNumber)
             let settings = try floorRepository.settings()
-            let doc = TicketBuilder.receipt(LocalTicketMapping.receipt(receipt), order: order, language: settings.receiptLanguage,
+            let doc = TicketBuilder.receipt(try ticket(receipt), order: order, language: settings.receiptLanguage,
                                             settings: LocalTicketMapping.settings(settings), duplicateNumber: nil, context: ticketContext)
             try enqueue(printer, .receipt, doc, drawer: hasCash && printer.openCashDrawerOnReceipt, documentId: receipt.id)
             return true
@@ -237,10 +242,10 @@ extension LocalPosAPI {
                 // JET d'abord : il porte le numéro (`nextDuplicateNumber`) ; le job reprend ce numéro, et tout est annulé ensemble.
                 let number = try fiscal.recordDuplicate(of: receipt, operatorId: operatorId, now: now, printQueued: printer != nil)
                 if let printer {
-                    let ticket = LocalTicketMapping.receipt(receipt), ticketSettings = LocalTicketMapping.settings(settings)
+                    let frozen = try ticket(receipt), ticketSettings = LocalTicketMapping.settings(settings)
                     let doc = order.map {
-                        TicketBuilder.receipt(ticket, order: $0, language: settings.receiptLanguage, settings: ticketSettings, duplicateNumber: number, context: ticketContext)
-                    } ?? TicketBuilder.receiptFallback(ticket, language: settings.receiptLanguage, settings: ticketSettings, duplicateNumber: number, context: ticketContext)
+                        TicketBuilder.receipt(frozen, order: $0, language: settings.receiptLanguage, settings: ticketSettings, duplicateNumber: number, context: ticketContext)
+                    } ?? TicketBuilder.receiptFallback(frozen, language: settings.receiptLanguage, settings: ticketSettings, duplicateNumber: number, context: ticketContext)
                     try enqueue(printer, .receipt, doc, drawer: false, documentId: receipt.id, duplicateNumber: number, notify: false)
                 }
                 return (printer != nil, number)
@@ -265,6 +270,10 @@ extension LocalPosAPI {
     }
 
     // MARK: Utilitaires
+
+    private func ticket(_ receipt: FiscalReceiptRecord) throws -> TicketReceipt {
+        LocalTicketMapping.receipt(receipt, lines: try fiscalRepository.lines(receiptId: receipt.id))
+    }
 
     /// Imprimante de ticket : première imprimante active du poste `RECEIPT` par nom ordinal (le poste autonome n'a pas d'appareil appairé).
     private func receiptPrinter() throws -> Printer? {

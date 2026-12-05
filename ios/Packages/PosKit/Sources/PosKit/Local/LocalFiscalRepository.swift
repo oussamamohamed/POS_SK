@@ -19,6 +19,8 @@ struct FiscalReceiptRecord: Equatable {
     let htBreakdownJson: String?
     let signature: String
     let createdAtUtc: Date
+    var hashVersion = 1
+    var contextJson: String? = nil
 }
 
 struct DailyFiscalClosureRecord: Equatable {
@@ -223,7 +225,7 @@ struct LocalFiscalRepository {
         return FiscalReceiptRecord(
             id: id, orderId: orderId, terminalId: terminalId, receiptNumber: number, sequence: sequence, ttcCents: amounts.ttcCents,
             htCents: amounts.htCents, taxBreakdownJson: amounts.taxBreakdownJson, htBreakdownJson: amounts.htBreakdownJson, signature: signature,
-            createdAtUtc: timestamp
+            createdAtUtc: timestamp, hashVersion: 2, contextJson: contextJson
         )
     }
 
@@ -233,7 +235,8 @@ struct LocalFiscalRepository {
             id: id, orderId: orderId, terminalId: row.string("TerminalId") ?? "", receiptNumber: row.string("ReceiptNumber") ?? "",
             sequence: row.int("SequenceNumber") ?? 0, ttcCents: row.int("TotalTtcAmount") ?? 0, htCents: row.int("TotalHtAmount") ?? 0,
             taxBreakdownJson: row.string("TaxBreakdownJson") ?? "{}", htBreakdownJson: row.string("HtBreakdownJson"),
-            signature: row.string("SignatureHash") ?? "", createdAtUtc: row.date("CreatedAtUtc") ?? Date(timeIntervalSince1970: 0)
+            signature: row.string("SignatureHash") ?? "", createdAtUtc: row.date("CreatedAtUtc") ?? Date(timeIntervalSince1970: 0),
+            hashVersion: row.int("HashVersion") ?? 1, contextJson: row.string("ContextJson")
         )
     }
 

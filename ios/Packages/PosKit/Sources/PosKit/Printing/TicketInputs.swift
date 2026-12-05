@@ -36,6 +36,24 @@ struct TicketReceipt: Codable, Equatable, Sendable {
     var totalHtCents: Int
     var taxBreakdownJson: String
     var signatureHash: String
+    /// Version 2 : en-tête (`ReceiptContext`) et lignes figés à l'encaissement ; absents d'un reçu version 1.
+    var hashVersion: Int?
+    var contextJson: String?
+    var lines: [TicketReceiptLine]?
+
+    var context: ReceiptContext? { contextJson.flatMap { try? JSONDecoder().decode(ReceiptContext.self, from: Data($0.utf8)) } }
+}
+
+/// Ligne figée imprimée ; le taux est une chaîne décimale.
+struct TicketReceiptLine: Codable, Equatable, Sendable {
+    var lineNumber: Int
+    var label: String
+    var details: String
+    var quantity: Int
+    var unitPriceCents: Int
+    var taxRatePercent: String
+    var lineTtcCents: Int
+    var coveredTtcCents: Int
 }
 
 struct TicketKitchenItem: Codable, Equatable, Sendable {

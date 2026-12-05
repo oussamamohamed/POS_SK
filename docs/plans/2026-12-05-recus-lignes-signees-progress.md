@@ -11,6 +11,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 5. Verrou après encaissement (serveur, web) | faite | 1219 | 882 | 164, dont `insights` instable en suite complète (passe seul) | |
 | 6. Verrou après encaissement (iPad) | faite | 1219 | 889 | non rejoué | |
 | 7. Tickets figés (serveur) | faite | 0 | rouge attendu (parité, jusqu'à T8) | non rejoué | |
+| 8. Tickets figés (iPad) | faite | 1227 | 890 | non rejoué | |
 
 ## Écarts au plan
 

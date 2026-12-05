@@ -143,7 +143,7 @@ struct ClosureSignatureV2 {
 }
 
 /// En-tête figé d'un reçu (`ReceiptContext` .NET) ; l'ordre des champs fait partie du texte signé.
-struct ReceiptContext: Equatable {
+struct ReceiptContext: Equatable, Decodable, Sendable {
     let tableNumber: String
     let destination: Int
     let operatorName: String

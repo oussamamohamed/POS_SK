@@ -56,9 +56,14 @@ struct LocalPrintDispatchTests {
         ])
     }
 
-    private func expectedReceipt(_ r: FiscalReceiptRecord) -> TicketReceipt {
+    /// Reçu d'une vente de burgers à 19,50 €, ligne figée écrite à la main.
+    private func expectedReceipt(_ r: FiscalReceiptRecord, quantity: Int = 1) -> TicketReceipt {
         TicketReceipt(receiptNumber: r.receiptNumber, createdAtUtc: r.createdAtUtc, terminalId: r.terminalId, totalTtcCents: r.ttcCents,
-                      totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature)
+                      totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature,
+                      hashVersion: 2, contextJson: r.contextJson, lines: [
+                          TicketReceiptLine(lineNumber: 1, label: Self.burger, details: "", quantity: quantity, unitPriceCents: 1950, taxRatePercent: "10",
+                                            lineTtcCents: 1950 * quantity, coveredTtcCents: 1950 * quantity),
+                      ])
     }
 
     private func document(_ job: PrintJobRecord) throws -> TicketDocument { try TicketDocumentJSON.deserialize(job.documentJson) }
@@ -135,9 +140,31 @@ struct LocalPrintDispatchTests {
         let expectedOrder = TicketOrder(destination: .eatIn, tableNumber: "T1", pickupNumber: nil, pickupBuzzer: nil, items: [
             TicketOrderItem(quantity: 2, productName: burger.name, productId: burger.id, totalTtcCents: 3900, selectedModifiers: [], course: .direct),
         ])
-        #expect(try document(job) == TicketBuilder.receipt(expectedReceipt(receipt), order: expectedOrder, language: "fr",
+        #expect(try document(job) == TicketBuilder.receipt(expectedReceipt(receipt, quantity: 2), order: expectedOrder, language: "fr",
                                                             settings: LocalTicketMapping.settings(try await api.settings()), duplicateNumber: nil,
                                                             context: await api.testContext))
+    }
+
+    @Test func aDuplicateIsUnchangedAfterSettingsEdits() async throws {
+        let clock = LocalTestClock()
+        let api = try await makeAPI(clock)
+        try await api.addTestPrinter(receiptPrinter())
+        var settings = try await api.settings()
+        settings.companyName = "Maison Figée"
+        _ = try await api.saveSettings(settings)
+        let sale = try await counterSale(api)
+        let receipt = try #require(try await api.testReceipt(sale.receiptNumber))
+        _ = await api.queueReceiptReprint(receipt, operatorId: nil, now: clock.now)
+        settings.companyName = "Nouvelle Enseigne"
+        settings.siret = "99999999900099"
+        _ = try await api.saveSettings(settings)
+        clock.advance(1)
+        _ = await api.queueReceiptReprint(receipt, operatorId: nil, now: clock.now)
+        let documents = try await api.allTestJobs().map { Array(try document($0).lines.dropFirst(2)) }
+        #expect(documents.count == 2 && documents.first == documents.last)
+        #expect(documents.first?.contains(.text("Maison Figée", align: .center, bold: true)) == true)
+        #expect(documents.first?.contains(.columns(label: "1x \(Self.burger)", value: "19.50")) == true)
+        #expect(documents.first?.contains(.text("19.50 x 1, 10 %")) == true)
     }
 
     // MARK: 4. Bons cuisine
@@ -328,7 +355,7 @@ struct LocalPrintDispatchTests {
         let r = try #require(try await api.testReceipt(sale.receiptNumber))
         let orphan = FiscalReceiptRecord(id: r.id, orderId: UUID(), terminalId: r.terminalId, receiptNumber: r.receiptNumber, sequence: r.sequence,
                                          ttcCents: r.ttcCents, htCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, htBreakdownJson: r.htBreakdownJson,
-                                         signature: r.signature, createdAtUtc: r.createdAtUtc)
+                                         signature: r.signature, createdAtUtc: r.createdAtUtc, hashVersion: r.hashVersion, contextJson: r.contextJson)
         #expect(await api.queueReceiptReprint(orphan, operatorId: nil, now: clock.now) == (true, 1))
         let job = try #require(try await api.allTestJobs().first)
         #expect(try document(job) == TicketBuilder.receiptFallback(expectedReceipt(r), language: "fr", settings: LocalTicketMapping.settings(try await api.settings()),
