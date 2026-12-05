@@ -114,6 +114,10 @@ extension LocalFiscalRepository {
             ("IsVoid", .bool(row.bool("IsVoid"))),
             ("VoidedReceiptId", .guid(row.uuid("VoidedReceiptId"))),
             ("Tenders", .array(tenders)),
+            // Signature v2 : colonnes lues en base à partir de la migration V18.
+            ("HashVersion", .int(1)),
+            ("ContextJson", .string(nil)),
+            ("Lines", .array([])),
         ]
         return .object(fields)
     }
@@ -148,6 +152,7 @@ extension LocalFiscalRepository {
             ("SignatureHash", .string(row.string("SignatureHash"))),
             ("SealedByUserName", .string(row.string("SealedByUserName"))),
             ("SealedByUserId", .guid(row.uuid("SealedByUserId"))),
+            ("HashVersion", .int(1)),
         ]
         return .object(fields)
     }
