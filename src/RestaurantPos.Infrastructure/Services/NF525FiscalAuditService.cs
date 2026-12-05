@@ -156,15 +156,6 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                 long nextSequence = (lastClosure?.ClosureSequence ?? 0) + 1;
                 string prevHash = lastClosure?.SignatureHash ?? GenesisHash;
 
-                string sig = ComputeReceiptHashSignature(
-                    prevHash,
-                    terminalId,
-                    nextSequence,
-                    xSummary.TotalSalesTtcCents,
-                    xSummary.PeriodEndUtc,
-                    JsonSerializer.Serialize(xSummary.VatBreakdownCents)
-                );
-
                 var closure = new DailyFiscalClosure
                 {
                     Id = UuidV7.NewGuid(),
@@ -178,10 +169,12 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                     TenderTotalsJson = JsonSerializer.Serialize(xSummary.PaymentTotalsCents),
                     PerpetualGrandTotalCents = xSummary.PerpetualGrandTotalCents,
                     PreviousSignatureHash = prevHash,
-                    SignatureHash = sig,
                     SealedByUserId = managerId,
-                    SealedByUserName = managerName
+                    SealedByUserName = managerName,
+                    HashVersion = 2
                 };
+                string sig = FiscalHashing.ClosureHash(closure);
+                closure.SignatureHash = sig;
 
                 _dbContext.DailyFiscalClosures.Add(closure);
                 await _dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
@@ -300,6 +293,8 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
     public async Task<AuditValidationResult> ValidateAuditChainIntegrityAsync(string terminalId, CancellationToken cancellationToken = default)
     {
         var receipts = await _dbContext.FiscalReceipts
+            .Include(r => r.Tenders)
+            .Include(r => r.Lines)
             .Where(r => r.TerminalId == terminalId)
             .OrderBy(r => r.SequenceNumber)
             .ToListAsync(cancellationToken)
@@ -326,16 +321,12 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                 );
             }
 
-            string computedSig = ComputeReceiptHashSignature(
-                r.PreviousSignatureHash,
-                r.TerminalId,
-                r.SequenceNumber,
-                r.TotalTtcAmount.AmountInCents,
-                r.CreatedAtUtc,
-                r.TaxBreakdownJson
-            );
+            if (i > 0 && r.HashVersion < receipts[i - 1].HashVersion)
+            {
+                return new AuditValidationResult(false, i, r.ReceiptNumber, $"Version de signature en recul au reçu {r.ReceiptNumber}.");
+            }
 
-            if (r.SignatureHash != computedSig)
+            if (r.SignatureHash != FiscalHashing.ReceiptHash(r))
             {
                 return new AuditValidationResult(
                     false,

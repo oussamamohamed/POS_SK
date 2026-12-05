@@ -325,7 +325,7 @@ public static class TicketDocumentBuilder
         }
     }
 
-    private static string GetSoftwareVersion()
+    internal static string GetSoftwareVersion()
     {
         var assembly = typeof(TicketDocumentBuilder).Assembly;
         var infoVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;

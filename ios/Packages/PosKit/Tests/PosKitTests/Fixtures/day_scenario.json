@@ -5873,13 +5873,13 @@
   "expected": {
     "A": {
       "ttcCents": 189814,
-      "htCents": 179844,
+      "htCents": 179845,
       "receiptCount": 67,
       "vatByRate": {
         "0": 0,
         "2.1": 888,
         "5.5": 1996,
-        "10": 4178,
+        "10": 4177,
         "20": 2908
       },
       "tenderByMethod": {
@@ -5891,13 +5891,13 @@
     },
     "B": {
       "ttcCents": 117700,
-      "htCents": 108788,
+      "htCents": 108789,
       "receiptCount": 41,
       "vatByRate": {
         "0": 0,
         "2.1": 134,
         "5.5": 1619,
-        "10": 3497,
+        "10": 3496,
         "20": 3662
       },
       "tenderByMethod": {
@@ -5928,13 +5928,13 @@
   },
   "total": {
     "ttcCents": 536887,
-    "htCents": 502793,
+    "htCents": 502795,
     "receiptCount": 176,
     "vatByRate": {
       "0": 0,
       "2.1": 1890,
       "5.5": 5773,
-      "10": 12873,
+      "10": 12871,
       "20": 13558
     },
     "tenderByMethod": {

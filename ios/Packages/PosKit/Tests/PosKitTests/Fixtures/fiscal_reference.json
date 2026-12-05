@@ -926,7 +926,7 @@
             "totalTtcCents": 667,
             "totalHtCents": 582,
             "taxBreakdownJson": "{\u00225.5\u0022:0,\u002210\u0022:30,\u002220\u0022:55}",
-            "htBreakdownJson": "{\u00225.5\u0022:0,\u002210\u0022:304,\u002220\u0022:278}",
+            "htBreakdownJson": "{\u00225.5\u0022:1,\u002210\u0022:303,\u002220\u0022:278}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 666
           }
@@ -1058,7 +1058,7 @@
             "totalTtcCents": 400,
             "totalHtCents": 349,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:7,\u002220\u0022:44}",
-            "htBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:126,\u002220\u0022:223}",
+            "htBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:127,\u002220\u0022:222}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 799
           }
@@ -1073,7 +1073,7 @@
             "totalTtcCents": 400,
             "totalHtCents": 349,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:7,\u002220\u0022:44}",
-            "htBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:126,\u002220\u0022:223}",
+            "htBreakdownJson": "{\u00220\u0022:1,\u00225.5\u0022:126,\u002220\u0022:222}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 399
           }
@@ -1847,7 +1847,7 @@
             "totalTtcCents": 3670,
             "totalHtCents": 3558,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:29,\u00225.5\u0022:21,\u002210\u0022:62}",
-            "htBreakdownJson": "{\u00220\u0022:1189,\u00222.1\u0022:1357,\u00225.5\u0022:387,\u002210\u0022:625}",
+            "htBreakdownJson": "{\u00220\u0022:1189,\u00222.1\u0022:1358,\u00225.5\u0022:386,\u002210\u0022:625}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 1401
           }
@@ -1862,7 +1862,7 @@
             "totalTtcCents": 1401,
             "totalHtCents": 1358,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:11,\u00225.5\u0022:8,\u002210\u0022:24}",
-            "htBreakdownJson": "{\u00220\u0022:454,\u00222.1\u0022:518,\u00225.5\u0022:148,\u002210\u0022:238}",
+            "htBreakdownJson": "{\u00220\u0022:454,\u00222.1\u0022:518,\u00225.5\u0022:147,\u002210\u0022:239}",
             "changeGivenCents": 744,
             "remainingBalanceCents": 0
           }
@@ -2120,7 +2120,7 @@
             "totalTtcCents": 9256,
             "totalHtCents": 8506,
             "taxBreakdownJson": "{\u00225.5\u0022:235,\u002210\u0022:333,\u002220\u0022:182}",
-            "htBreakdownJson": "{\u00225.5\u0022:4271,\u002210\u0022:3326,\u002220\u0022:909}",
+            "htBreakdownJson": "{\u00225.5\u0022:4270,\u002210\u0022:3327,\u002220\u0022:909}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 5028
           }
@@ -2135,7 +2135,7 @@
             "totalTtcCents": 5028,
             "totalHtCents": 4620,
             "taxBreakdownJson": "{\u00225.5\u0022:128,\u002210\u0022:181,\u002220\u0022:99}",
-            "htBreakdownJson": "{\u00225.5\u0022:2319,\u002210\u0022:1807,\u002220\u0022:494}",
+            "htBreakdownJson": "{\u00225.5\u0022:2320,\u002210\u0022:1807,\u002220\u0022:493}",
             "changeGivenCents": 154,
             "remainingBalanceCents": 0
           }
@@ -2852,7 +2852,7 @@
             "totalTtcCents": 4399,
             "totalHtCents": 4208,
             "taxBreakdownJson": "{\u00222.1\u0022:66,\u00225.5\u0022:33,\u002220\u0022:92}",
-            "htBreakdownJson": "{\u00222.1\u0022:3144,\u00225.5\u0022:606,\u002220\u0022:458}",
+            "htBreakdownJson": "{\u00222.1\u0022:3145,\u00225.5\u0022:605,\u002220\u0022:458}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 26429
           }
@@ -2865,9 +2865,9 @@
           ],
           "expected": {
             "totalTtcCents": 11179,
-            "totalHtCents": 10693,
-            "taxBreakdownJson": "{\u00222.1\u0022:168,\u00225.5\u0022:85,\u002220\u0022:233}",
-            "htBreakdownJson": "{\u00222.1\u0022:7992,\u00225.5\u0022:1538,\u002220\u0022:1163}",
+            "totalHtCents": 10694,
+            "taxBreakdownJson": "{\u00222.1\u0022:168,\u00225.5\u0022:85,\u002220\u0022:232}",
+            "htBreakdownJson": "{\u00222.1\u0022:7993,\u00225.5\u0022:1538,\u002220\u0022:1163}",
             "changeGivenCents": 770,
             "remainingBalanceCents": 15250
           }
@@ -2897,7 +2897,7 @@
             "totalTtcCents": 5818,
             "totalHtCents": 5566,
             "taxBreakdownJson": "{\u00222.1\u0022:87,\u00225.5\u0022:44,\u002220\u0022:121}",
-            "htBreakdownJson": "{\u00222.1\u0022:4160,\u00225.5\u0022:800,\u002220\u0022:606}",
+            "htBreakdownJson": "{\u00222.1\u0022:4159,\u00225.5\u0022:801,\u002220\u0022:606}",
             "changeGivenCents": 768,
             "remainingBalanceCents": 0
           }
@@ -3002,7 +3002,7 @@
             "totalTtcCents": 12205,
             "totalHtCents": 11168,
             "taxBreakdownJson": "{\u00220\u0022:0,\u002210\u0022:1037}",
-            "htBreakdownJson": "{\u00220\u0022:797,\u002210\u0022:10371}",
+            "htBreakdownJson": "{\u00220\u0022:798,\u002210\u0022:10370}",
             "changeGivenCents": 413,
             "remainingBalanceCents": 2003
           }
@@ -3188,7 +3188,7 @@
             "totalTtcCents": 5567,
             "totalHtCents": 5407,
             "taxBreakdownJson": "{\u00222.1\u0022:84,\u00225.5\u0022:76}",
-            "htBreakdownJson": "{\u00222.1\u0022:4018,\u00225.5\u0022:1389}",
+            "htBreakdownJson": "{\u00222.1\u0022:4019,\u00225.5\u0022:1388}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 6517
           }
@@ -3203,7 +3203,7 @@
             "totalTtcCents": 2920,
             "totalHtCents": 2836,
             "taxBreakdownJson": "{\u00222.1\u0022:44,\u00225.5\u0022:40}",
-            "htBreakdownJson": "{\u00222.1\u0022:2108,\u00225.5\u0022:728}",
+            "htBreakdownJson": "{\u00222.1\u0022:2107,\u00225.5\u0022:729}",
             "changeGivenCents": 392,
             "remainingBalanceCents": 3597
           }
@@ -3244,7 +3244,7 @@
         "totalTtcCents": -2920,
         "totalHtCents": -2836,
         "taxBreakdownJson": "{\u00222.1\u0022:-44,\u00225.5\u0022:-40}",
-        "htBreakdownJson": "{\u00222.1\u0022:-2108,\u00225.5\u0022:-728}"
+        "htBreakdownJson": "{\u00222.1\u0022:-2107,\u00225.5\u0022:-729}"
       }
     },
     {
@@ -3470,7 +3470,7 @@
             "totalTtcCents": 19309,
             "totalHtCents": 18341,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:968}",
-            "htBreakdownJson": "{\u00220\u0022:743,\u00225.5\u0022:17598}",
+            "htBreakdownJson": "{\u00220\u0022:744,\u00225.5\u0022:17597}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 3189
           }
@@ -3770,7 +3770,7 @@
             "totalTtcCents": 2854,
             "totalHtCents": 2754,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:17,\u00225.5\u0022:83}",
-            "htBreakdownJson": "{\u00220\u0022:434,\u00222.1\u0022:820,\u00225.5\u0022:1500}",
+            "htBreakdownJson": "{\u00220\u0022:433,\u00222.1\u0022:820,\u00225.5\u0022:1501}",
             "changeGivenCents": 390,
             "remainingBalanceCents": 3767
           }
@@ -3785,7 +3785,7 @@
             "totalTtcCents": 3746,
             "totalHtCents": 3615,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:23,\u00225.5\u0022:108}",
-            "htBreakdownJson": "{\u00220\u0022:569,\u00222.1\u0022:1075,\u00225.5\u0022:1971}",
+            "htBreakdownJson": "{\u00220\u0022:570,\u00222.1\u0022:1075,\u00225.5\u0022:1970}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 21
           }
@@ -4553,7 +4553,7 @@
             "totalTtcCents": 2630,
             "totalHtCents": 2548,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:19,\u00225.5\u0022:8,\u002210\u0022:55}",
-            "htBreakdownJson": "{\u00220\u0022:968,\u00222.1\u0022:894,\u00225.5\u0022:136,\u002210\u0022:550}",
+            "htBreakdownJson": "{\u00220\u0022:969,\u00222.1\u0022:893,\u00225.5\u0022:136,\u002210\u0022:550}",
             "changeGivenCents": 254,
             "remainingBalanceCents": 1743
           }
@@ -4568,7 +4568,7 @@
             "totalTtcCents": 792,
             "totalHtCents": 767,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:6,\u00225.5\u0022:2,\u002210\u0022:17}",
-            "htBreakdownJson": "{\u00220\u0022:291,\u00222.1\u0022:269,\u00225.5\u0022:42,\u002210\u0022:165}",
+            "htBreakdownJson": "{\u00220\u0022:291,\u00222.1\u0022:269,\u00225.5\u0022:41,\u002210\u0022:166}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 951
           }
@@ -4898,7 +4898,7 @@
             "totalTtcCents": 2050,
             "totalHtCents": 1932,
             "taxBreakdownJson": "{\u00222.1\u0022:32,\u00225.5\u0022:0,\u002220\u0022:86}",
-            "htBreakdownJson": "{\u00222.1\u0022:1502,\u00225.5\u0022:0,\u002220\u0022:430}",
+            "htBreakdownJson": "{\u00222.1\u0022:1501,\u00225.5\u0022:0,\u002220\u0022:431}",
             "changeGivenCents": 531,
             "remainingBalanceCents": 0
           }
@@ -6206,7 +6206,7 @@
             "totalTtcCents": 5738,
             "totalHtCents": 5215,
             "taxBreakdownJson": "{\u00225.5\u0022:197,\u002220\u0022:326}",
-            "htBreakdownJson": "{\u00225.5\u0022:3585,\u002220\u0022:1630}",
+            "htBreakdownJson": "{\u00225.5\u0022:3586,\u002220\u0022:1629}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 460
           }
@@ -6232,7 +6232,7 @@
         "totalTtcCents": -5738,
         "totalHtCents": -5215,
         "taxBreakdownJson": "{\u00225.5\u0022:-197,\u002220\u0022:-326}",
-        "htBreakdownJson": "{\u00225.5\u0022:-3585,\u002220\u0022:-1630}"
+        "htBreakdownJson": "{\u00225.5\u0022:-3586,\u002220\u0022:-1629}"
       }
     },
     {
@@ -6752,7 +6752,7 @@
             "totalTtcCents": 16647,
             "totalHtCents": 14935,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:88,\u002220\u0022:1624}",
-            "htBreakdownJson": "{\u00220\u0022:2611,\u00222.1\u0022:4204,\u002220\u0022:8120}",
+            "htBreakdownJson": "{\u00220\u0022:2611,\u00222.1\u0022:4205,\u002220\u0022:8119}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 1163
           }
@@ -7118,7 +7118,7 @@
             "totalTtcCents": 5305,
             "totalHtCents": 5191,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:66,\u00225.5\u0022:48,\u002220\u0022:0}",
-            "htBreakdownJson": "{\u00220\u0022:1165,\u00222.1\u0022:3157,\u00225.5\u0022:869,\u002220\u0022:0}",
+            "htBreakdownJson": "{\u00220\u0022:1165,\u00222.1\u0022:3158,\u00225.5\u0022:868,\u002220\u0022:0}",
             "changeGivenCents": 639,
             "remainingBalanceCents": 0
           }
@@ -7670,7 +7670,7 @@
             "totalTtcCents": 1487,
             "totalHtCents": 1318,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:6,\u002210\u0022:22,\u002220\u0022:141}",
-            "htBreakdownJson": "{\u00220\u0022:101,\u00222.1\u0022:293,\u002210\u0022:219,\u002220\u0022:705}",
+            "htBreakdownJson": "{\u00220\u0022:101,\u00222.1\u0022:292,\u002210\u0022:219,\u002220\u0022:706}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 3679
           }
@@ -8414,7 +8414,7 @@
             "totalTtcCents": 13649,
             "totalHtCents": 12511,
             "taxBreakdownJson": "{\u00222.1\u0022:86,\u00225.5\u0022:124,\u002210\u0022:304,\u002220\u0022:624}",
-            "htBreakdownJson": "{\u00222.1\u0022:4084,\u00225.5\u0022:2263,\u002210\u0022:3044,\u002220\u0022:3120}",
+            "htBreakdownJson": "{\u00222.1\u0022:4082,\u00225.5\u0022:2264,\u002210\u0022:3045,\u002220\u0022:3120}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 198
           }
@@ -8564,7 +8564,7 @@
             "totalTtcCents": 6233,
             "totalHtCents": 5875,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:51,\u002210\u0022:307}",
-            "htBreakdownJson": "{\u00220\u0022:1875,\u00225.5\u0022:931,\u002210\u0022:3069}",
+            "htBreakdownJson": "{\u00220\u0022:1874,\u00225.5\u0022:932,\u002210\u0022:3069}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 676
           }
@@ -8675,7 +8675,7 @@
             "totalTtcCents": 1058,
             "totalHtCents": 1002,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:46,\u002210\u0022:10}",
-            "htBreakdownJson": "{\u00220\u0022:70,\u00225.5\u0022:834,\u002210\u0022:98}",
+            "htBreakdownJson": "{\u00220\u0022:71,\u00225.5\u0022:833,\u002210\u0022:98}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 365
           }
@@ -9395,7 +9395,7 @@
             "totalTtcCents": 14087,
             "totalHtCents": 12964,
             "taxBreakdownJson": "{\u00225.5\u0022:213,\u002210\u0022:910}",
-            "htBreakdownJson": "{\u00225.5\u0022:3865,\u002210\u0022:9099}",
+            "htBreakdownJson": "{\u00225.5\u0022:3866,\u002210\u0022:9098}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 4950
           }
@@ -10946,7 +10946,7 @@
             "totalTtcCents": 4687,
             "totalHtCents": 4543,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:18,\u00225.5\u0022:87,\u002210\u0022:39}",
-            "htBreakdownJson": "{\u00220\u0022:1730,\u00222.1\u0022:848,\u00225.5\u0022:1575,\u002210\u0022:390}",
+            "htBreakdownJson": "{\u00220\u0022:1730,\u00222.1\u0022:848,\u00225.5\u0022:1576,\u002210\u0022:389}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 1913
           }
@@ -11324,7 +11324,7 @@
             "totalTtcCents": 1620,
             "totalHtCents": 1510,
             "taxBreakdownJson": "{\u00222.1\u0022:6,\u00225.5\u0022:23,\u002210\u0022:81}",
-            "htBreakdownJson": "{\u00222.1\u0022:278,\u00225.5\u0022:425,\u002210\u0022:807}",
+            "htBreakdownJson": "{\u00222.1\u0022:279,\u00225.5\u0022:424,\u002210\u0022:807}",
             "changeGivenCents": 671,
             "remainingBalanceCents": 9367
           }
@@ -11337,9 +11337,9 @@
           ],
           "expected": {
             "totalTtcCents": 3803,
-            "totalHtCents": 3545,
-            "taxBreakdownJson": "{\u00222.1\u0022:14,\u00225.5\u0022:55,\u002210\u0022:189}",
-            "htBreakdownJson": "{\u00222.1\u0022:654,\u00225.5\u0022:996,\u002210\u0022:1895}",
+            "totalHtCents": 3544,
+            "taxBreakdownJson": "{\u00222.1\u0022:14,\u00225.5\u0022:55,\u002210\u0022:190}",
+            "htBreakdownJson": "{\u00222.1\u0022:654,\u00225.5\u0022:995,\u002210\u0022:1895}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 5564
           }
@@ -11687,7 +11687,7 @@
             "totalTtcCents": 4477,
             "totalHtCents": 4252,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:32,\u00225.5\u0022:51,\u002220\u0022:142}",
-            "htBreakdownJson": "{\u00220\u0022:1089,\u00222.1\u0022:1524,\u00225.5\u0022:927,\u002220\u0022:712}",
+            "htBreakdownJson": "{\u00220\u0022:1088,\u00222.1\u0022:1524,\u00225.5\u0022:928,\u002220\u0022:712}",
             "changeGivenCents": 350,
             "remainingBalanceCents": 0
           }
@@ -12387,9 +12387,9 @@
           ],
           "expected": {
             "totalTtcCents": 1394,
-            "totalHtCents": 1341,
-            "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:22,\u002210\u0022:31,\u002220\u0022:0}",
-            "htBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:1026,\u002210\u0022:315,\u002220\u0022:0}",
+            "totalHtCents": 1340,
+            "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:22,\u002210\u0022:32,\u002220\u0022:0}",
+            "htBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:1025,\u002210\u0022:315,\u002220\u0022:0}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 2238
           }
@@ -12761,7 +12761,7 @@
             "totalTtcCents": 7030,
             "totalHtCents": 6385,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:120,\u002210\u0022:252,\u002220\u0022:273}",
-            "htBreakdownJson": "{\u00220\u0022:324,\u00225.5\u0022:2178,\u002210\u0022:2515,\u002220\u0022:1368}",
+            "htBreakdownJson": "{\u00220\u0022:325,\u00225.5\u0022:2178,\u002210\u0022:2515,\u002220\u0022:1367}",
             "changeGivenCents": 352,
             "remainingBalanceCents": 4281
           }
@@ -12776,7 +12776,7 @@
             "totalTtcCents": 3613,
             "totalHtCents": 3282,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00225.5\u0022:62,\u002210\u0022:129,\u002220\u0022:140}",
-            "htBreakdownJson": "{\u00220\u0022:167,\u00225.5\u0022:1119,\u002210\u0022:1293,\u002220\u0022:703}",
+            "htBreakdownJson": "{\u00220\u0022:166,\u00225.5\u0022:1120,\u002210\u0022:1293,\u002220\u0022:703}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 668
           }
@@ -13364,7 +13364,7 @@
             "totalTtcCents": 5619,
             "totalHtCents": 5510,
             "taxBreakdownJson": "{\u00220\u0022:0,\u00222.1\u0022:77,\u00225.5\u0022:32}",
-            "htBreakdownJson": "{\u00220\u0022:1273,\u00222.1\u0022:3646,\u00225.5\u0022:591}",
+            "htBreakdownJson": "{\u00220\u0022:1273,\u00222.1\u0022:3647,\u00225.5\u0022:590}",
             "changeGivenCents": 0,
             "remainingBalanceCents": 1772
           }

@@ -38,6 +38,8 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
         {
             var receipts = await _dbContext.FiscalReceipts
                 .AsNoTracking()
+                .Include(r => r.Tenders)
+                .Include(r => r.Lines)
                 .Where(r => r.TerminalId == terminalId)
                 .OrderBy(r => r.SequenceNumber)
                 .ToListAsync(cancellationToken)
@@ -154,6 +156,7 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
 
         string expectedPrevHash = NF525FiscalAuditService.GenesisHash;
         long expectedSequence = 1;
+        int version = 1;
 
         foreach (var r in receipts)
         {
@@ -169,16 +172,14 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
                     new ChainBreakDto(r.SequenceNumber, r.ReceiptNumber, "previous_hash_mismatch"));
             }
 
-            string computed = FiscalHashing.ComputeReceiptHash(
-                r.PreviousSignatureHash,
-                r.TerminalId,
-                r.SequenceNumber,
-                r.TotalTtcAmount.AmountInCents,
-                r.CreatedAtUtc,
-                r.TaxBreakdownJson
-            );
+            if (r.HashVersion < version)
+            {
+                return new ChainStatusDto("receipts", terminalId, receipts.Count, false,
+                    new ChainBreakDto(r.SequenceNumber, r.ReceiptNumber, "version_downgrade"));
+            }
 
-            if (r.SignatureHash != computed)
+            version = r.HashVersion;
+            if (r.SignatureHash != FiscalHashing.ReceiptHash(r))
             {
                 return new ChainStatusDto("receipts", terminalId, receipts.Count, false,
                     new ChainBreakDto(r.SequenceNumber, r.ReceiptNumber, "signature_mismatch"));
@@ -200,6 +201,7 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
 
         string expectedPrevHash = NF525FiscalAuditService.GenesisHash;
         long expectedSequence = 1;
+        int version = 1;
 
         foreach (var c in closures)
         {
@@ -217,16 +219,14 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
                     new ChainBreakDto(c.ClosureSequence, reference, "previous_hash_mismatch"));
             }
 
-            string computed = FiscalHashing.ComputeReceiptHash(
-                c.PreviousSignatureHash,
-                c.TerminalId,
-                c.ClosureSequence,
-                c.TotalSalesTtc.AmountInCents,
-                c.PeriodEndUtc,
-                c.TaxesSummaryJson
-            );
+            if (c.HashVersion < version)
+            {
+                return new ChainStatusDto("z_closures", terminalId, closures.Count, false,
+                    new ChainBreakDto(c.ClosureSequence, reference, "version_downgrade"));
+            }
 
-            if (c.SignatureHash != computed)
+            version = c.HashVersion;
+            if (c.SignatureHash != FiscalHashing.ClosureHash(c))
             {
                 return new ChainStatusDto("z_closures", terminalId, closures.Count, false,
                     new ChainBreakDto(c.ClosureSequence, reference, "signature_mismatch"));

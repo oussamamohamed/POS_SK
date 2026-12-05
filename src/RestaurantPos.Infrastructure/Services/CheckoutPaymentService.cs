@@ -75,6 +75,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
 
                 var priorReceipts = await _dbContext.FiscalReceipts
                     .Include(r => r.Tenders)
+                    .Include(r => r.Lines)
                     .Where(r => r.OrderId == order.Id && r.VoidedReceiptId == null && !voidedReceiptIds.Contains(r.Id))
                     .ToListAsync(ct)
                     .ConfigureAwait(false);
@@ -123,20 +124,15 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     : totalPaidCents;
 
                 // Une seule source de calcul : la ventilation de la commande (taux effectif, remise), répartie sur le reçu.
-                var receiptTax = ReceiptTaxCalculator.Compute(order, fiscalPaidCents);
+                var coveredByItem = priorReceipts.SelectMany(r => r.Lines).GroupBy(l => l.OrderItemId)
+                    .ToDictionary(g => g.Key, g => g.Sum(l => l.CoveredTtcCents));
+                var receiptTax = ReceiptTaxCalculator.Compute(order, fiscalPaidCents, coveredByItem);
                 string taxJson = ReceiptTaxCalculator.ToJson(receiptTax.VatByRate);
                 long receiptTtcCents = receiptTax.TtcCents;
                 long receiptHtCents = receiptTax.HtCents;
 
                 var now = DateTimeOffset.UtcNow;
-                string sigHash = _fiscalService.ComputeReceiptHashSignature(
-                    prevHash,
-                    terminalId,
-                    nextSequence,
-                    receiptTtcCents,
-                    now,
-                    taxJson
-                );
+                var context = await ReceiptContextBuilder.BuildAsync(_dbContext, order, ct).ConfigureAwait(false);
 
                 var fiscalReceipt = new FiscalReceipt
                 {
@@ -150,9 +146,17 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     TaxBreakdownJson = taxJson,
                     HtBreakdownJson = ReceiptTaxCalculator.ToJson(receiptTax.HtByRate),
                     PreviousSignatureHash = prevHash,
-                    SignatureHash = sigHash,
-                    CreatedAtUtc = now
+                    CreatedAtUtc = now,
+                    HashVersion = 2,
+                    ContextJson = context.ToJson()
                 };
+                fiscalReceipt.Lines.AddRange(receiptTax.Lines.Select(l => new FiscalReceiptLine
+                {
+                    ReceiptId = fiscalReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
+                    Quantity = l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
+                    TaxRatePercent = l.TaxRatePercent, LineTtcCents = l.LineTtcCents, LineHtCents = l.LineHtCents,
+                    CoveredTtcCents = l.CoveredTtcCents, CoveredHtCents = l.CoveredHtCents
+                }));
 
                 foreach (var tenderReq in tenders)
                 {
@@ -170,6 +174,8 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     });
                 }
 
+                string sigHash = FiscalHashing.ReceiptHash(fiscalReceipt);
+                fiscalReceipt.SignatureHash = sigHash;
                 _dbContext.FiscalReceipts.Add(fiscalReceipt);
 
                 if (remainingBalanceCents == 0)
@@ -230,6 +236,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
             {
                 var original = await _dbContext.FiscalReceipts
                     .Include(r => r.Tenders)
+                    .Include(r => r.Lines)
                     .FirstOrDefaultAsync(r => r.Id == originalReceiptId, ct)
                     .ConfigureAwait(false);
 
@@ -271,14 +278,10 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                 string taxJson = JsonSerializer.Serialize(voidVat);
 
                 var now = DateTimeOffset.UtcNow;
-                string sigHash = _fiscalService.ComputeReceiptHashSignature(
-                    prevHash,
-                    terminalId,
-                    nextSequence,
-                    -original.TotalTtcAmount.AmountInCents,
-                    now,
-                    taxJson
-                );
+                var order = await _dbContext.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == original.OrderId, ct).ConfigureAwait(false);
+                // En-tête figé de la vente d'origine ; un original en version 1 n'en a pas.
+                string? contextJson = original.ContextJson
+                    ?? (order is null ? null : (await ReceiptContextBuilder.BuildAsync(_dbContext, order, ct).ConfigureAwait(false)).ToJson());
 
                 var voidReceipt = new FiscalReceipt
                 {
@@ -292,10 +295,18 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     TaxBreakdownJson = taxJson,
                     HtBreakdownJson = original.HtBreakdownJson is null ? null : ReceiptTaxCalculator.Negate(original.HtBreakdownJson),
                     PreviousSignatureHash = prevHash,
-                    SignatureHash = sigHash,
                     CreatedAtUtc = now,
-                    VoidedReceiptId = original.Id
+                    VoidedReceiptId = original.Id,
+                    HashVersion = 2,
+                    ContextJson = contextJson
                 };
+                voidReceipt.Lines.AddRange(original.Lines.Select(l => new FiscalReceiptLine
+                {
+                    ReceiptId = voidReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
+                    Quantity = -l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
+                    TaxRatePercent = l.TaxRatePercent, LineTtcCents = -l.LineTtcCents, LineHtCents = -l.LineHtCents,
+                    CoveredTtcCents = -l.CoveredTtcCents, CoveredHtCents = -l.CoveredHtCents
+                }));
 
                 foreach (var tender in original.Tenders)
                 {
@@ -309,9 +320,10 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     });
                 }
 
+                string sigHash = FiscalHashing.ReceiptHash(voidReceipt);
+                voidReceipt.SignatureHash = sigHash;
                 _dbContext.FiscalReceipts.Add(voidReceipt);
 
-                var order = await _dbContext.Orders.Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == original.OrderId, ct);
                 if (order is not null)
                 {
                     // Retirer la part de pourboire portée par le reçu annulé (excédent de règlement au-delà du TTC fiscal du reçu).

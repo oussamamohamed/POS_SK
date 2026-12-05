@@ -42,6 +42,11 @@ public class FiscalImmutabilityInterceptor : SaveChangesInterceptor
                 throw new InvalidOperationException("NF525 INV-3: Fiscal receipts are append-only and immutable.");
             }
 
+            if (entry.Entity is FiscalReceiptLine)
+            {
+                throw new InvalidOperationException("NF525 INV-3: Fiscal receipt lines are immutable.");
+            }
+
             if (entry.Entity is PaymentTender)
             {
                 throw new InvalidOperationException("NF525 INV-3: Payment tenders are immutable.");

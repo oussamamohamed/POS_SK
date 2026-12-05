@@ -5,7 +5,8 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | Tâche | État | .NET | PosKit | Web | Points ouverts |
 |---|---|---|---|---|---|
 | 1. Calcul des lignes | faite | 1181 | 870 | non rejoué | |
-| 2. Signature v2 | faite | 1193 | 872 | non rejoué | propriétés ignorées par EF jusqu'à la tâche 3 |
+| 2. Signature v2 | faite | 1193 | 872 | non rejoué | |
+| 3. Serveur reçus v2 | faite | 1208 | rouge attendu (parité, jusqu'à T4) | non rejoué | |
 
 ## Écarts au plan
 
@@ -14,3 +15,5 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 - T1 : `fiscal_reference.json` régénérée : reçus partiels modifiés d'au plus 1 centime, aucun TTC.
 - T1 : deux lignes au même horodatage rendaient le résultat instable : `TableManagementService` ajoute 1 tick par ligne.
 - T2 : les nouvelles propriétés apparaissent dans les archives dès cette tâche : `archive_reference.json` régénérée, l'iPad écrit les mêmes clés avec les valeurs par défaut.
+- T3 : `day_scenario.json` régénérée (grand livre avec couverture antérieure).
+- T3 : mise à niveau vérifiée sur une base SQLite créée par l'ancien code : chaînes valides, anciens reçus en version 1, nouveaux en 2 ; les seuls échecs `ApplySchema` journalisés sont des colonnes déjà présentes (comportement existant).

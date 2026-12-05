@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<KitchenTicketItem> KitchenTicketItems => Set<KitchenTicketItem>();
     public DbSet<FiscalReceipt> FiscalReceipts => Set<FiscalReceipt>();
     public DbSet<PaymentTender> PaymentTenders => Set<PaymentTender>();
+    public DbSet<FiscalReceiptLine> FiscalReceiptLines => Set<FiscalReceiptLine>();
     public DbSet<DailyFiscalClosure> DailyFiscalClosures => Set<DailyFiscalClosure>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
@@ -249,10 +250,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<FiscalReceipt>(entity =>
         {
             entity.HasKey(f => f.Id);
-            // Signature v2 : persistance dans la tâche suivante.
-            entity.Ignore(f => f.HashVersion);
-            entity.Ignore(f => f.ContextJson);
-            entity.Ignore(f => f.Lines);
             entity.Property(f => f.TerminalId).HasMaxLength(16).IsRequired();
             entity.Property(f => f.ReceiptNumber).HasMaxLength(32).IsRequired();
             entity.Property(f => f.PreviousSignatureHash).HasMaxLength(64).IsRequired();
@@ -262,6 +259,7 @@ public class AppDbContext : DbContext
             entity.Property(f => f.TotalHtAmount)
                   .HasConversion(m => m.AmountInCents, cents => new Money(cents, "EUR"));
             entity.HasMany(f => f.Tenders).WithOne().HasForeignKey(t => t.FiscalReceiptId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(f => f.Lines).WithOne().HasForeignKey(l => l.ReceiptId).OnDelete(DeleteBehavior.Cascade);
             entity.HasIndex(f => new { f.TerminalId, f.SequenceNumber }).IsUnique();
             entity.HasIndex(f => f.VoidedReceiptId);
         });
@@ -280,7 +278,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DailyFiscalClosure>(entity =>
         {
             entity.HasKey(c => c.Id);
-            entity.Ignore(c => c.HashVersion);
             entity.Property(c => c.TerminalId).HasMaxLength(16).IsRequired();
             entity.Property(c => c.PreviousSignatureHash).HasMaxLength(64).IsRequired();
             entity.Property(c => c.SignatureHash).HasMaxLength(64).IsRequired();

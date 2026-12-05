@@ -569,6 +569,27 @@ public partial class Program
             catch (Exception ex) when (ex is not OperationCanceledException) { SchemaLogMessages.StatementFailed(schemaLog, ex, "JournalEntries rebuild"); }
             ApplySchema(dbContext, schemaLog, "ALTER TABLE PrintJobs ADD COLUMN DuplicateOfDocumentId TEXT NULL;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceipts ADD COLUMN HtBreakdownJson TEXT NULL;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceipts ADD COLUMN HashVersion INTEGER NOT NULL DEFAULT 1;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceipts ADD COLUMN ContextJson TEXT NULL;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE DailyFiscalClosures ADD COLUMN HashVersion INTEGER NOT NULL DEFAULT 1;");
+            ApplySchema(dbContext, schemaLog, @"CREATE TABLE IF NOT EXISTS FiscalReceiptLines (
+                Id TEXT NOT NULL CONSTRAINT PK_FiscalReceiptLines PRIMARY KEY,
+                ReceiptId TEXT NOT NULL REFERENCES FiscalReceipts (Id) ON DELETE CASCADE,
+                LineNumber INTEGER NOT NULL,
+                OrderItemId TEXT NOT NULL,
+                Label TEXT NOT NULL,
+                Details TEXT NOT NULL,
+                Quantity INTEGER NOT NULL,
+                UnitPriceCents INTEGER NOT NULL,
+                DiscountPercent TEXT NOT NULL,
+                IsComp INTEGER NOT NULL,
+                TaxRatePercent TEXT NOT NULL,
+                LineTtcCents INTEGER NOT NULL,
+                LineHtCents INTEGER NOT NULL,
+                CoveredTtcCents INTEGER NOT NULL,
+                CoveredHtCents INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS IX_FiscalReceiptLines_ReceiptId ON FiscalReceiptLines (ReceiptId);");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE PrintJobs ADD COLUMN DuplicateNumber INTEGER NULL;");
             ApplySchema(dbContext, schemaLog, "CREATE INDEX IF NOT EXISTS IX_PrintJobs_DuplicateOfDocumentId ON PrintJobs (DuplicateOfDocumentId);");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN OrderItemId TEXT NULL;");

@@ -29,7 +29,7 @@ public sealed class DayLedger
 /// plus fort reste.</item>
 /// <item>Montant fiscal d'un règlement = somme de ses montants (pourboire compris), borné au TTC de la commande ; sur le règlement qui porte
 /// le pourboire, borné au TTC restant après les reçus précédents. La part de chaque taux est répartie sur ses lignes ; un reçu partiel répartit
-/// son montant sur les lignes (ordre de saisie) au plus fort reste, la part d'un taux étant la somme de ses lignes. HT = part / (1 + taux) arrondi au centime (demi éloigné de zéro), TVA = part − HT.</item>
+/// son montant sur ce qui reste à couvrir des lignes (ordre de saisie) au plus fort reste, la part d'un taux étant la somme de ses lignes. HT = part / (1 + taux) arrondi au centime (demi éloigné de zéro), TVA = part − HT.</item>
 /// <item>Moyens de paiement = montants imputés (pourboire compris, rendu monnaie exclu). Un reçu annulé ajoute un reçu négatif miroir
 /// (TTC, HT, TVA et règlements opposés) : il compte dans le nombre de reçus.</item>
 /// <item>Annulations et corrections de ligne : aucun reçu, aucun effet fiscal propre ; elles changent seulement les lignes (donc le total)
@@ -267,8 +267,9 @@ public static class DayLedgerOracle
 
     private static long Gross(DayLine l) => l.Comp ? 0L : (l.UnitPriceCents + l.ModifiersExtraCents) * l.Quantity;
 
-    /// <summary>Montant d'un reçu ventilé par groupe de taux, en passant par les lignes.</summary>
-    private static long[] ReceiptShares(DayOperation op, List<DayLine> lines, decimal[] rates, long[] orderShares, long fiscal)
+    /// <summary>Montant d'un reçu ventilé par groupe de taux, en passant par ce qui reste à couvrir de chaque ligne.</summary>
+    private static (long[] ByRate, long[] ByLine) ReceiptShares(
+        DayOperation op, List<DayLine> lines, decimal[] rates, long[] orderShares, long fiscal, IReadOnlyList<Sale> active)
     {
         var nets = new long[lines.Count];
         for (int g = 0; g < rates.Length; g++)
@@ -281,8 +282,12 @@ public static class DayLedgerOracle
             }
         }
 
-        long[] covered = Allocate(fiscal, nets);
-        return rates.Select(r => Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == r).Sum(i => covered[i])).ToArray();
+        // Les lignes ne sont retirées que sans reçu actif : la position d'une ligne reste stable tant qu'elle est couverte.
+        long[] remaining = nets.Select((n, i) => Math.Max(0, n - active.Sum(a => i < a.Covered.Length ? a.Covered[i] : 0))).ToArray();
+        long[] covered = Allocate(fiscal, remaining);
+        long[] extra = Allocate(fiscal - covered.Sum(), nets);
+        covered = covered.Select((c, i) => c + extra[i]).ToArray();
+        return (rates.Select(r => Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == r).Sum(i => covered[i])).ToArray(), covered);
     }
 
     /// <summary>
@@ -324,7 +329,7 @@ public static class DayLedgerOracle
         .Where(o => !VoidedPaymentIndexes(o).Contains(o.TipPaymentIndex ?? (o.Payments!.Count - 1)))
         .Sum(o => o.TipCents);
 
-    private sealed record Sale(decimal[] Rates, long Ttc, long Ht, long[] Vat, long[] HtByGroup, long TipCents);
+    private sealed record Sale(decimal[] Rates, long Ttc, long Ht, long[] Vat, long[] HtByGroup, long TipCents, long[] Covered);
 
     private static void Apply(DayOperation op, TerminalLedger t, bool withReceiptVoids)
     {
@@ -334,6 +339,7 @@ public static class DayLedgerOracle
         long fiscalPaidSoFar = 0;
         long activeTipCents = 0;
         var sales = new List<Sale>();
+        var cancelled = new HashSet<Sale>(ReferenceEqualityComparer.Instance);
         for (int p = 0; p < payments.Count; p++)
         {
             // Lignes en vigueur au moment du règlement p : après `reopened` si p > 0 sur commande rouverte, après `all_voided_reopened` si p > 1.
@@ -359,7 +365,7 @@ public static class DayLedgerOracle
             long fiscal = Math.Clamp(hasTip ? Math.Min(paid, Math.Max(0, total - fiscalPaidSoFar)) : paid, 0, total);
             long receiptTip = Math.Max(0, paid - fiscal);
             fiscalPaidSoFar += fiscal;
-            long[] shares = ReceiptShares(op, lines, rates, orderShares, fiscal); // fiscal == total rend orderShares tel quel
+            var (shares, covered) = ReceiptShares(op, lines, rates, orderShares, fiscal, sales.Where(x => !cancelled.Contains(x)).ToList());
             long ht = 0;
             var vat = new long[groups.Count];
             var htByGroup = new long[groups.Count];
@@ -371,7 +377,7 @@ public static class DayLedgerOracle
                 htByGroup[g] = baseHt;
             }
 
-            var sale = new Sale(rates, fiscal, ht, vat, htByGroup, receiptTip);
+            var sale = new Sale(rates, fiscal, ht, vat, htByGroup, receiptTip, covered);
             sales.Add(sale);
             AddReceipt(t, sale, +1);
             foreach (var tender in payments[p])
@@ -386,6 +392,7 @@ public static class DayLedgerOracle
                     Mirror(t, sale, payments[0]);
                 }
 
+                cancelled.Add(sale);
                 fiscalPaidSoFar -= sale.Ttc;
                 activeTipCents = Math.Max(0, activeTipCents - sale.TipCents);
             }
@@ -397,6 +404,7 @@ public static class DayLedgerOracle
                     Mirror(t, sales[rv.PaymentIndex], payments[rv.PaymentIndex]);
                 }
 
+                cancelled.Add(sales[rv.PaymentIndex]);
                 fiscalPaidSoFar -= sales[rv.PaymentIndex].Ttc;
                 activeTipCents = Math.Max(0, activeTipCents - sales[rv.PaymentIndex].TipCents);
             }
