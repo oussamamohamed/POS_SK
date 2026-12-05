@@ -13,6 +13,14 @@ enum FiscalHashing {
         sha256("\(previousHash)|\(terminalId)|\(sequence)|\(amountCents)|\(timestamp)|\(taxBreakdownJson)", lowercase: false)
     }
 
+    /// `FiscalHashing.ReceiptHash` (.NET), version 2 : hexadécimal majuscule.
+    static func receiptHashV2(_ receipt: ReceiptSignatureV2) -> String { sha256(receipt.canonical, lowercase: false) }
+
+    static func closureHashV2(_ closure: ClosureSignatureV2) -> String { sha256(closure.canonical, lowercase: false) }
+
+    /// Chaque champ s'écrit `longueur:valeur` (longueur en octets UTF-8), comme `FiscalHashing.Add` (.NET).
+    static func canonical(_ fields: [String]) -> String { fields.map { "\($0.utf8.count):\($0)" }.joined() }
+
     static func jetHash(previousHash: String, chainSequence: Int, eventType: String, timestamp: String, terminalId: String?, operatorId: UUID?, payloadJson: String) -> String {
         let operatorText = operatorId.map(guidText) ?? ""
         return sha256("\(previousHash)|\(chainSequence)|\(eventType)|\(timestamp)|\(terminalId ?? "")|\(operatorText)|\(payloadJson)", lowercase: true)
@@ -67,6 +75,92 @@ enum FiscalHashing {
         let fraction = Int(milliseconds - seconds * 1000)
         let base = Date(timeIntervalSince1970: Double(seconds)).formatted(Date.ISO8601FormatStyle()) // 2026-10-10T09:00:00Z
         return String(base.dropLast()) + String(format: ".%03d0000+00:00", fraction)
+    }
+}
+
+/// Champs signés d'un reçu version 2, dans l'ordre de `FiscalHashing.ReceiptCanonicalV2` (.NET).
+struct ReceiptSignatureV2 {
+    struct Tender { let method: Int; let amountCents: Int; let tenderedCents: Int; let changeCents: Int }
+
+    let previousHash: String
+    let terminalId: String
+    let sequence: Int
+    let receiptNumber: String
+    let orderId: UUID
+    let voidedReceiptId: UUID?
+    let ttcCents: Int
+    let htCents: Int
+    /// Format « O » (`FiscalHashing.timestampText`).
+    let timestamp: String
+    let taxBreakdownJson: String
+    let htBreakdownJson: String?
+    let contextJson: String?
+    let tenders: [Tender]
+    let lines: [ReceiptLineAmounts]
+
+    var canonical: String {
+        var fields = [
+            "2", previousHash, terminalId, "\(sequence)", receiptNumber, FiscalHashing.guidText(orderId),
+            voidedReceiptId.map(FiscalHashing.guidText) ?? "", "\(ttcCents)", "\(htCents)", timestamp, taxBreakdownJson,
+            htBreakdownJson ?? "", contextJson ?? "", "\(tenders.count)",
+        ]
+        for t in tenders.sorted(by: { ($0.method, $0.amountCents, $0.tenderedCents, $0.changeCents) < ($1.method, $1.amountCents, $1.tenderedCents, $1.changeCents) }) {
+            fields += ["\(t.method)", "\(t.amountCents)", "\(t.tenderedCents)", "\(t.changeCents)"]
+        }
+        fields.append("\(lines.count)")
+        for l in lines.sorted(by: { $0.lineNumber < $1.lineNumber }) {
+            fields += [
+                "\(l.lineNumber)", FiscalHashing.guidText(l.orderItemId), l.label, l.details, "\(l.quantity)", "\(l.unitPriceCents)",
+                "\(l.discountPercent)", l.isComp ? "1" : "0", "\(l.taxRatePercent)", "\(l.lineTtcCents)", "\(l.lineHtCents)",
+                "\(l.coveredTtcCents)", "\(l.coveredHtCents)",
+            ]
+        }
+        return FiscalHashing.canonical(fields)
+    }
+}
+
+/// Champs signés d'une clôture Z version 2 (`FiscalHashing.ClosureCanonicalV2`).
+struct ClosureSignatureV2 {
+    let previousHash: String
+    let terminalId: String
+    let sequence: Int
+    let periodStart: String
+    let periodEnd: String
+    let ttcCents: Int
+    let htCents: Int
+    let perpetualGrandTotalCents: Int
+    let taxesJson: String
+    let tendersJson: String
+    let sealedByUserId: UUID
+    let sealedByUserName: String
+
+    var canonical: String {
+        FiscalHashing.canonical([
+            "2", previousHash, terminalId, "\(sequence)", periodStart, periodEnd, "\(ttcCents)", "\(htCents)", "\(perpetualGrandTotalCents)",
+            taxesJson, tendersJson, FiscalHashing.guidText(sealedByUserId), sealedByUserName,
+        ])
+    }
+}
+
+/// En-tête figé d'un reçu (`ReceiptContext` .NET) ; l'ordre des champs fait partie du texte signé.
+struct ReceiptContext: Equatable {
+    let tableNumber: String
+    let destination: Int
+    let operatorName: String
+    let companyName: String
+    let addressLines: String
+    let siret: String
+    let vatNumber: String
+    let softwareVersion: String
+    let certificateNumber: String
+
+    var json: String {
+        FiscalJSON.object([
+            ("tableNumber", FiscalJSON.string(tableNumber)), ("destination", "\(destination)"), ("operatorName", FiscalJSON.string(operatorName)),
+            ("companyName", FiscalJSON.string(companyName)), ("addressLines", FiscalJSON.string(addressLines)), ("siret", FiscalJSON.string(siret)),
+            ("vatNumber", FiscalJSON.string(vatNumber)), ("softwareVersion", FiscalJSON.string(softwareVersion)),
+            ("certificateNumber", FiscalJSON.string(certificateNumber)),
+        ])
     }
 }
 

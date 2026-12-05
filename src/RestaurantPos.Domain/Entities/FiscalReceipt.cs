@@ -55,6 +55,33 @@ public class FiscalReceipt
     public Guid? VoidedReceiptId { get; set; }
 
     public List<PaymentTender> Tenders { get; init; } = [];
+
+    /// <summary>1 : ancienne signature (sans lignes) ; 2 : signature couvrant lignes, règlements, références et en-tête.</summary>
+    public int HashVersion { get; set; } = 1;
+
+    /// <summary>En-tête du ticket figé à l'encaissement (<see cref="ValueObjects.ReceiptContext"/>), signé en version 2.</summary>
+    public string? ContextJson { get; set; }
+    public List<FiscalReceiptLine> Lines { get; init; } = [];
+}
+
+/// <summary>Ligne figée d'un reçu, en insertion seule (<see cref="ValueObjects.ReceiptLineDraft"/>).</summary>
+public class FiscalReceiptLine
+{
+    public Guid Id { get; init; } = UuidV7.NewGuid();
+    public Guid ReceiptId { get; set; }
+    public int LineNumber { get; set; }
+    public Guid OrderItemId { get; set; }
+    public required string Label { get; set; }
+    public string Details { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public long UnitPriceCents { get; set; }
+    public decimal DiscountPercent { get; set; }
+    public bool IsComp { get; set; }
+    public decimal TaxRatePercent { get; set; }
+    public long LineTtcCents { get; set; }
+    public long LineHtCents { get; set; }
+    public long CoveredTtcCents { get; set; }
+    public long CoveredHtCents { get; set; }
 }
 
 public class DailyFiscalClosure
@@ -73,6 +100,9 @@ public class DailyFiscalClosure
     public string SignatureHash { get; set; } = string.Empty;
     public string SealedByUserName { get; set; } = string.Empty;
     public Guid SealedByUserId { get; set; }
+
+    /// <summary>1 : ancienne signature ; 2 : signature couvrant aussi HT, total perpétuel, règlements et opérateur.</summary>
+    public int HashVersion { get; set; } = 1;
 }
 
 public enum FiscalPeriodType

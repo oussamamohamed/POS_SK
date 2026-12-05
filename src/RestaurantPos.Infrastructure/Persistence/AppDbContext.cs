@@ -249,6 +249,10 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<FiscalReceipt>(entity =>
         {
             entity.HasKey(f => f.Id);
+            // Signature v2 : persistance dans la tâche suivante.
+            entity.Ignore(f => f.HashVersion);
+            entity.Ignore(f => f.ContextJson);
+            entity.Ignore(f => f.Lines);
             entity.Property(f => f.TerminalId).HasMaxLength(16).IsRequired();
             entity.Property(f => f.ReceiptNumber).HasMaxLength(32).IsRequired();
             entity.Property(f => f.PreviousSignatureHash).HasMaxLength(64).IsRequired();
@@ -276,6 +280,7 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<DailyFiscalClosure>(entity =>
         {
             entity.HasKey(c => c.Id);
+            entity.Ignore(c => c.HashVersion);
             entity.Property(c => c.TerminalId).HasMaxLength(16).IsRequired();
             entity.Property(c => c.PreviousSignatureHash).HasMaxLength(64).IsRequired();
             entity.Property(c => c.SignatureHash).HasMaxLength(64).IsRequired();

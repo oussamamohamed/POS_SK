@@ -620,5 +620,111 @@
         }
       ]
     }
-  ]
+  ],
+  "signatures": {
+    "receipt": {
+      "previousHash": "GENESIS_0000000000000000000000000000000000000000000000000000000000000000",
+      "terminalId": "T01",
+      "sequence": 7,
+      "receiptNumber": "T01-000007",
+      "orderId": "11111111-2222-3333-4444-55555555abcd",
+      "voidedReceiptId": "99999999-8888-7777-6666-55555555abcd",
+      "ttcCents": -1500,
+      "htCents": -1364,
+      "timestamp": "2026-12-05T12:30:45.1200000\u002B00:00",
+      "taxBreakdownJson": "{\u002210\u0022:-136}",
+      "htBreakdownJson": null,
+      "context": {
+        "tableNumber": "Terrasse|2",
+        "destination": 1,
+        "operatorName": "Zo\u00EB \u003CChef\u003E \u0026 \u0022Co\u0022",
+        "companyName": "Chez L\u0027\u00E9t\u00E9 SARL",
+        "addressLines": "1 rue A:B\n75001 Paris",
+        "siret": "123 456 789 00012",
+        "vatNumber": "FR12345678900",
+        "softwareVersion": "1.0.0",
+        "certificateNumber": ""
+      },
+      "contextJson": "{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB \\u003CChef\\u003E \\u0026 \\u0022Co\\u0022\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}",
+      "tenders": [
+        {
+          "method": 1,
+          "amountCents": -500,
+          "tenderedCents": -500,
+          "changeCents": 0
+        },
+        {
+          "method": 0,
+          "amountCents": -1000,
+          "tenderedCents": -2000,
+          "changeCents": -1000
+        }
+      ],
+      "lines": [
+        {
+          "lineNumber": 3,
+          "orderItemId": "aaaaaaaa-0000-0000-0000-000000000003",
+          "label": "\u0642\u0647\u0648\u0629 \uD83C\uDF55",
+          "details": "",
+          "quantity": -3,
+          "unitPriceCents": 500,
+          "discountPercent": "12.50",
+          "isComp": false,
+          "taxRatePercent": "5.50",
+          "lineTtcCents": -500,
+          "lineHtCents": -455,
+          "coveredTtcCents": -500,
+          "coveredHtCents": -455
+        },
+        {
+          "lineNumber": 2,
+          "orderItemId": "aaaaaaaa-0000-0000-0000-000000000002",
+          "label": "Cr\u00E8me br\u00FBl\u00E9e\nsans sucre",
+          "details": "\u00E9, \u0628",
+          "quantity": -2,
+          "unitPriceCents": 500,
+          "discountPercent": "0",
+          "isComp": false,
+          "taxRatePercent": "10.0",
+          "lineTtcCents": -500,
+          "lineHtCents": -455,
+          "coveredTtcCents": -500,
+          "coveredHtCents": -455
+        },
+        {
+          "lineNumber": 1,
+          "orderItemId": "aaaaaaaa-0000-0000-0000-000000000001",
+          "label": "A:B|C",
+          "details": "",
+          "quantity": -1,
+          "unitPriceCents": 500,
+          "discountPercent": "0",
+          "isComp": true,
+          "taxRatePercent": "10.0",
+          "lineTtcCents": -500,
+          "lineHtCents": -455,
+          "coveredTtcCents": -500,
+          "coveredHtCents": -455
+        }
+      ],
+      "canonical": "1:272:GENESIS_00000000000000000000000000000000000000000000000000000000000000003:T011:710:T01-00000736:11111111-2222-3333-4444-55555555abcd36:99999999-8888-7777-6666-55555555abcd5:-15005:-136433:2026-12-05T12:30:45.1200000\u002B00:0011:{\u002210\u0022:-136}0:301:{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB \\u003CChef\\u003E \\u0026 \\u0022Co\\u0022\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}1:21:05:-10005:-20005:-10001:14:-5004:-5001:01:31:136:aaaaaaaa-0000-0000-0000-0000000000015:A:B|C0:2:-13:5001:01:12:104:-5004:-4554:-5004:-4551:236:aaaaaaaa-0000-0000-0000-00000000000226:Cr\u00E8me br\u00FBl\u00E9e\nsans sucre6:\u00E9, \u06282:-23:5001:01:02:104:-5004:-4554:-5004:-4551:336:aaaaaaaa-0000-0000-0000-00000000000313:\u0642\u0647\u0648\u0629 \uD83C\uDF550:2:-33:5004:12.51:03:5.54:-5004:-4554:-5004:-455",
+      "hash": "3B15B48DDEB83A2622EBDE0079F8B179B9D152E272170D538D4D1162F30F9DC8"
+    },
+    "closure": {
+      "previousHash": "GENESIS_0000000000000000000000000000000000000000000000000000000000000000",
+      "terminalId": "T01",
+      "sequence": 3,
+      "periodStart": "2026-12-05T04:30:45.1200000\u002B00:00",
+      "periodEnd": "2026-12-05T12:30:45.1200000\u002B00:00",
+      "ttcCents": 4200,
+      "htCents": 3818,
+      "perpetualCents": 123456,
+      "taxesJson": "{\u002210\u0022:382}",
+      "tendersJson": "{\u0022Cash\u0022:4200}",
+      "userId": "0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9",
+      "userName": "Zo\u00EB | G\u00E9rant",
+      "canonical": "1:272:GENESIS_00000000000000000000000000000000000000000000000000000000000000003:T011:333:2026-12-05T04:30:45.1200000\u002B00:0033:2026-12-05T12:30:45.1200000\u002B00:004:42004:38186:12345610:{\u002210\u0022:382}13:{\u0022Cash\u0022:4200}36:0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f914:Zo\u00EB | G\u00E9rant",
+      "hash": "30AF71451B0752A06ED594F3B5F69AEEF970CD712A1F35B2953873074C04B686"
+    }
+  }
 }

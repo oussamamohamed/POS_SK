@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
+using RestaurantPos.Domain.Entities;
+using RestaurantPos.Domain.ValueObjects;
 using RestaurantPos.Infrastructure.Services;
 using Xunit;
 
@@ -63,5 +65,83 @@ public class FiscalHashingTests
 
         hash.Should().MatchRegex("^[0-9a-f]{64}$");
         hash.Should().Be(FiscalHashing.ComputeSha256(raw, lowerCase: false).ToLowerInvariant());
+    }
+
+    private static FiscalReceipt V2Receipt()
+    {
+        var receipt = new FiscalReceipt
+        {
+            TerminalId = "T01", ReceiptNumber = "T01-000001", OrderId = Guid.Parse("11111111-2222-3333-4444-555555555555"), SequenceNumber = 1,
+            TotalTtcAmount = Money.FromCents(1500), TotalHtAmount = Money.FromCents(1364), TaxBreakdownJson = "{\"10\":136}",
+            HtBreakdownJson = "{\"10\":1364}", PreviousSignatureHash = NF525FiscalAuditService.GenesisHash,
+            CreatedAtUtc = new DateTimeOffset(2026, 12, 5, 12, 0, 0, TimeSpan.Zero), HashVersion = 2, ContextJson = "{\"tableNumber\":\"T1\"}",
+        };
+        receipt.Tenders.Add(new PaymentTender { Method = PaymentMethod.Cash, Amount = Money.FromCents(1500), Tendered = Money.FromCents(2000), ChangeGiven = Money.FromCents(500) });
+        receipt.Lines.Add(new FiscalReceiptLine
+        {
+            LineNumber = 1, OrderItemId = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001"), Label = "é:|\n", Quantity = 1, UnitPriceCents = 1500,
+            TaxRatePercent = 10.0m, LineTtcCents = 1500, LineHtCents = 1364, CoveredTtcCents = 1500, CoveredHtCents = 1364,
+        });
+        return receipt;
+    }
+
+    [Fact]
+    public void Canonical_PrefixesUtf8ByteLength()
+    {
+        string canonical = FiscalHashing.ReceiptCanonicalV2(V2Receipt());
+        canonical.Should().StartWith("1:2");
+        canonical.Should().Contain("3:T01").And.Contain("5:é:|\n").And.Contain("2:10");
+    }
+
+    [Fact]
+    public void ReceiptHash_Version1_Unchanged()
+    {
+        var r = V2Receipt();
+        r.HashVersion = 1;
+        FiscalHashing.ReceiptHash(r).Should().Be(FiscalHashing.ComputeReceiptHash(
+            r.PreviousSignatureHash, r.TerminalId, r.SequenceNumber, 1500, r.CreatedAtUtc, r.TaxBreakdownJson));
+    }
+
+    [Theory]
+    [InlineData("tenderMethod")]
+    [InlineData("tenderAmount")]
+    [InlineData("label")]
+    [InlineData("quantity")]
+    [InlineData("covered")]
+    [InlineData("ht")]
+    [InlineData("number")]
+    [InlineData("order")]
+    [InlineData("context")]
+    public void EveryField_ChangesHash(string field)
+    {
+        string before = FiscalHashing.ReceiptHash(V2Receipt());
+        var r = V2Receipt();
+        switch (field)
+        {
+            case "tenderMethod": r.Tenders[0].Method = PaymentMethod.CreditCard; break;
+            case "tenderAmount": r.Tenders[0].Amount = Money.FromCents(1499); break;
+            case "label": r.Lines[0].Label = "autre"; break;
+            case "quantity": r.Lines[0].Quantity = 2; break;
+            case "covered": r.Lines[0].CoveredTtcCents = 1; break;
+            case "ht": r.TotalHtAmount = Money.FromCents(1); break;
+            case "number": r.ReceiptNumber += "-X"; break;
+            case "order": r.OrderId = Guid.Empty; break;
+            default: r.ContextJson = "{}"; break;
+        }
+
+        FiscalHashing.ReceiptHash(r).Should().NotBe(before);
+    }
+
+    [Fact]
+    public void ClosureHash_CoversPerpetualTotalAndTenders()
+    {
+        static DailyFiscalClosure Z() => new() { TerminalId = "T01", ClosureSequence = 1, PerpetualGrandTotalCents = 100, TenderTotalsJson = "{\"Cash\":100}", HashVersion = 2 };
+        string before = FiscalHashing.ClosureHash(Z());
+        var total = Z();
+        total.PerpetualGrandTotalCents = 1;
+        var tenders = Z();
+        tenders.TenderTotalsJson = "{}";
+        FiscalHashing.ClosureHash(total).Should().NotBe(before);
+        FiscalHashing.ClosureHash(tenders).Should().NotBe(before);
     }
 }
