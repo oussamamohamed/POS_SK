@@ -377,6 +377,7 @@ public class TableManagementService : ITableManagementService
                     table.OpenedAtUtc ??= DateTimeOffset.UtcNow;
                 }
 
+                var orderedAt = DateTimeOffset.UtcNow; // +1 tick par ligne : l'ordre de saisie reste celui des reçus
                 foreach (var input in items)
                 {
                     var product = await _dbContext.Products.FindAsync([input.ProductId], ct).ConfigureAwait(false);
@@ -440,7 +441,7 @@ public class TableManagementService : ITableManagementService
                             IsHappyHourApplied = input.IsHappyHourApplied,
                             OriginalUnitPrice = originalUnitPrice,
                             AppliedHappyHourScheduleId = input.AppliedHappyHourScheduleId,
-                            OrderedAtUtc = DateTimeOffset.UtcNow
+                            OrderedAtUtc = orderedAt = orderedAt.AddTicks(1)
                         };
                         _dbContext.OrderItems.Add(newItem);
                         order.Items.Add(newItem);

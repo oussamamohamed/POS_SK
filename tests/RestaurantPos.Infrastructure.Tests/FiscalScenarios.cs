@@ -53,10 +53,12 @@ internal static class FiscalScenarios
     public static Order BuildOrder(ScenarioSpec spec)
     {
         var order = new Order { TableNumber = "T01", Destination = spec.Destination, TipAmount = Money.FromCents(spec.TipCents) };
+        var orderedAt = new DateTimeOffset(2026, 10, 10, 8, 0, 0, TimeSpan.Zero);
         foreach (var l in spec.Lines)
         {
             order.Items.Add(new OrderItem
             {
+                OrderedAtUtc = orderedAt = orderedAt.AddSeconds(1), // ordre de saisie déterministe (comme l'iPad)
                 ProductName = "Produit",
                 Quantity = l.Quantity,
                 UnitPrice = Money.FromCents(l.UnitPriceCents),
