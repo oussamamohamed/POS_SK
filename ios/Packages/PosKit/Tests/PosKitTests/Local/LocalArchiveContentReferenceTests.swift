@@ -6,7 +6,7 @@ import Testing
 struct LocalArchiveContentReferenceTests {
     private static func text(_ data: Data) -> String { String(decoding: data, as: UTF8.self) }
 
-    @Test func eachArchiveOfTheFixtureHasTheSameFiveFiles() throws {
+    @Test func eachArchiveOfTheFixtureHasTheSameFiles() throws {
         let reference = try ArchiveReference.load()
         #expect(reference.archives.count == 2)
         let db = try SQLiteDatabase(path: ":memory:")
@@ -28,7 +28,8 @@ struct LocalArchiveContentReferenceTests {
             #expect(FiscalHashing.sha256Hex(content.journal) == expected.sha256.journal, context)
             #expect(maskedManifest(Self.text(content.manifest)) == expected.files.manifest, context)
             #expect(LocalFiscalRepository.archiveFileName(closure) == expected.fileName, context)
-            #expect(content.entries.map(\.name) == ["receipts.json", "closures.json", "period-closures.json", "journal.json", "manifest.json"])
+            #expect(content.entries.map(\.name) == ["receipts.json", "closures.json", "period-closures.json", "journal.json", "LISEZMOI.txt", "manifest.json"])
+            #expect(content.notice == Data(reference.notice.utf8), context)
         }
     }
 

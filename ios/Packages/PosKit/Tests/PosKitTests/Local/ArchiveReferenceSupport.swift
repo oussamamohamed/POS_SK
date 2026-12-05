@@ -11,6 +11,23 @@ struct ArchiveReference: Decodable {
         var changeGiven: Int
     }
 
+    struct Line: Decodable {
+        var id: UUID
+        var lineNumber: Int
+        var orderItemId: UUID
+        var label: String
+        var details: String
+        var quantity: Int
+        var unitPriceCents: Int
+        var discountPercent: String
+        var isComp: Bool
+        var taxRatePercent: String
+        var lineTtcCents: Int
+        var lineHtCents: Int
+        var coveredTtcCents: Int
+        var coveredHtCents: Int
+    }
+
     struct Receipt: Decodable {
         var id: UUID
         var terminalId: String
@@ -26,6 +43,9 @@ struct ArchiveReference: Decodable {
         var createdAtUtc: String
         var voidedReceiptId: UUID?
         var tenders: [Tender]
+        var hashVersion: Int
+        var contextJson: String?
+        var lines: [Line]?
     }
 
     struct Daily: Decodable {
@@ -100,6 +120,7 @@ struct ArchiveReference: Decodable {
     var periodClosures: [Period]
     var journalEntries: [Journal]
     var archives: [Archive]
+    var notice: String
 
     static func load() throws -> ArchiveReference {
         try JSONDecoder().decode(ArchiveReference.self, from: ContractDecodingTests.fixture("archive_reference"))
@@ -111,13 +132,25 @@ struct ArchiveReference: Decodable {
             try db.run(
                 """
                 INSERT INTO FiscalReceipts (Id, TerminalId, ReceiptNumber, OrderId, SequenceNumber, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson,
-                    HtBreakdownJson, PreviousSignatureHash, SignatureHash, CreatedAtUtc, VoidedReceiptId)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    HtBreakdownJson, PreviousSignatureHash, SignatureHash, CreatedAtUtc, VoidedReceiptId, HashVersion, ContextJson)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [.uuid(r.id), .text(r.terminalId), .text(r.receiptNumber), .uuid(r.orderId), .integer(r.sequenceNumber), .integer(r.ttcCents),
                  .integer(r.htCents), .text(r.taxBreakdownJson), .string(r.htBreakdownJson), .text(r.previousSignatureHash), .text(r.signatureHash),
-                 .text(r.createdAtUtc), .uuid(r.voidedReceiptId)]
+                 .text(r.createdAtUtc), .uuid(r.voidedReceiptId), .integer(r.hashVersion), .string(r.contextJson)]
             )
+            for l in r.lines ?? [] {
+                try db.run(
+                    """
+                    INSERT INTO FiscalReceiptLines (Id, ReceiptId, LineNumber, OrderItemId, Label, Details, Quantity, UnitPriceCents, DiscountPercent,
+                        IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    [.uuid(l.id), .uuid(r.id), .integer(l.lineNumber), .uuid(l.orderItemId), .text(l.label), .text(l.details), .integer(l.quantity),
+                     .integer(l.unitPriceCents), .text(l.discountPercent), .integer(l.isComp ? 1 : 0), .text(l.taxRatePercent), .integer(l.lineTtcCents),
+                     .integer(l.lineHtCents), .integer(l.coveredTtcCents), .integer(l.coveredHtCents)]
+                )
+            }
             for t in r.tenders {
                 try db.run(
                     "INSERT INTO PaymentTenders (Id, FiscalReceiptId, Method, Amount, Tendered, ChangeGiven) VALUES (?, ?, ?, ?, ?, ?)",

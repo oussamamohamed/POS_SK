@@ -1,17 +1,18 @@
 import Foundation
 
-/// Les cinq fichiers d'une archive fiscale, en UTF-8 sans BOM.
+/// Les fichiers d'une archive fiscale, en UTF-8 sans BOM.
 struct ArchiveContent {
     let receipts: Data
     let closures: Data
     let periodClosures: Data
     let journal: Data
+    let notice: Data
     let manifest: Data
 
     /// Entrées du ZIP, dans l'ordre du .NET.
     var entries: [(name: String, data: Data)] {
         [("receipts.json", receipts), ("closures.json", closures), ("period-closures.json", periodClosures),
-         ("journal.json", journal), ("manifest.json", manifest)]
+         ("journal.json", journal), ("LISEZMOI.txt", notice), ("manifest.json", manifest)]
     }
 }
 
@@ -34,7 +35,8 @@ extension LocalFiscalRepository {
             // .NET : PaymentTender.Id est un UuidV7 posé dans l'ordre de la requête, donc ordre d'Id = ordre d'insertion. L'iPad insère dans
             // l'ordre de la requête avec des UUID v4 : rowid est l'ordre équivalent (ORDER BY Id brouillerait les reçus multi-règlements).
             let tenders = try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ? ORDER BY rowid", [row["Id"]])
-            return Self.receiptJSON(row, tenders: tenders.map(Self.tenderJSON))
+            let lines = try db.query("SELECT * FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [row["Id"]])
+            return Self.receiptJSON(row, tenders: tenders.map(Self.tenderJSON), lines: lines.map(Self.lineJSON))
         }
         let closures = try db.query(
             "SELECT * FROM DailyFiscalClosures WHERE TerminalId = ? AND PeriodStartUtc >= ? AND PeriodStartUtc <= ? ORDER BY ClosureSequence",
@@ -57,6 +59,7 @@ extension LocalFiscalRepository {
         let closuresData = Data(IndentedJSON.array(closures).text.utf8)
         let periodsData = Data(IndentedJSON.array(periods).text.utf8)
         let journalData = Data(IndentedJSON.array(journal).text.utf8)
+        let noticeData = Data(LocalArchiveNotice.text.utf8)
 
         let counts: [(String, IndentedJSON)] = [
             ("receipts", .int(receipts.count)), ("closures", .int(closures.count)),
@@ -67,6 +70,7 @@ extension LocalFiscalRepository {
             ("closures.json", .string(FiscalHashing.sha256Hex(closuresData))),
             ("period-closures.json", .string(FiscalHashing.sha256Hex(periodsData))),
             ("journal.json", .string(FiscalHashing.sha256Hex(journalData))),
+            ("LISEZMOI.txt", .string(FiscalHashing.sha256Hex(noticeData))),
         ]
         let manifest: [(String, IndentedJSON)] = [
             ("archiveId", .guid(archiveId)),
@@ -82,6 +86,7 @@ extension LocalFiscalRepository {
         ]
         return ArchiveContent(
             receipts: receiptsData, closures: closuresData, periodClosures: periodsData, journal: journalData,
+            notice: noticeData,
             manifest: Data(IndentedJSON.object(manifest).text.utf8)
         )
     }
@@ -97,7 +102,7 @@ extension LocalFiscalRepository {
     // MARK: Entités .NET (ordre de déclaration des propriétés)
 
     /// `FiscalReceipt` (avec `IsVoid`, colonne historique toujours sérialisée par le .NET).
-    private static func receiptJSON(_ row: SQLRow, tenders: [IndentedJSON]) -> IndentedJSON {
+    private static func receiptJSON(_ row: SQLRow, tenders: [IndentedJSON], lines: [IndentedJSON]) -> IndentedJSON {
         let fields: [(String, IndentedJSON)] = [
             ("Id", .guid(row.uuid("Id"))),
             ("TerminalId", .string(row.string("TerminalId"))),
@@ -116,8 +121,29 @@ extension LocalFiscalRepository {
             ("Tenders", .array(tenders)),
             ("HashVersion", .int(row.int("HashVersion"))),
             ("ContextJson", .string(row.string("ContextJson"))),
-            // Les lignes entrent dans les archives avec la notice (tâche 10 du plan), comme côté .NET.
-            ("Lines", .array([])),
+            ("Lines", .array(lines)),
+        ]
+        return .object(fields)
+    }
+
+    /// `FiscalReceiptLine`. Taux et remise : le texte décimal stocké est déjà le nombre JSON.
+    private static func lineJSON(_ row: SQLRow) -> IndentedJSON {
+        let fields: [(String, IndentedJSON)] = [
+            ("Id", .guid(row.uuid("Id"))),
+            ("ReceiptId", .guid(row.uuid("ReceiptId"))),
+            ("LineNumber", .int(row.int("LineNumber"))),
+            ("OrderItemId", .guid(row.uuid("OrderItemId"))),
+            ("Label", .string(row.string("Label"))),
+            ("Details", .string(row.string("Details"))),
+            ("Quantity", .int(row.int("Quantity"))),
+            ("UnitPriceCents", .int(row.int("UnitPriceCents"))),
+            ("DiscountPercent", .scalar(row.string("DiscountPercent") ?? "0")),
+            ("IsComp", .bool(row.bool("IsComp"))),
+            ("TaxRatePercent", .scalar(row.string("TaxRatePercent") ?? "0")),
+            ("LineTtcCents", .int(row.int("LineTtcCents"))),
+            ("LineHtCents", .int(row.int("LineHtCents"))),
+            ("CoveredTtcCents", .int(row.int("CoveredTtcCents"))),
+            ("CoveredHtCents", .int(row.int("CoveredHtCents"))),
         ]
         return .object(fields)
     }

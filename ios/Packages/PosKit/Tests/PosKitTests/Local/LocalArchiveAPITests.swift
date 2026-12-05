@@ -51,7 +51,7 @@ struct LocalArchiveAPITests {
         let data = try Data(contentsOf: c.folder.appendingPathComponent(archive.fileName))
         #expect(FiscalHashing.sha256Hex(data) == archive.fileSha256)
         #expect(data.count == archive.fileSizeBytes)
-        #expect(ZipStoreReader.names(in: data) == ["receipts.json", "closures.json", "period-closures.json", "journal.json", "manifest.json"])
+        #expect(ZipStoreReader.names(in: data) == ["receipts.json", "closures.json", "period-closures.json", "journal.json", "LISEZMOI.txt", "manifest.json"])
         #expect(try await c.api.archives().map(\.id) == [archive.id])
     }
 
@@ -67,7 +67,7 @@ struct LocalArchiveAPITests {
         #expect(manifest["archiveId"] as? String == FiscalHashing.guidText(archive.id))
         #expect((manifest["counts"] as? [String: Int])?["receipts"] == 1)
         let files = try #require(manifest["files"] as? [String: String])
-        #expect(files.count == 4)
+        #expect(files.count == 5)
         for (name, sha) in files {
             #expect(FiscalHashing.sha256Hex(try runUnzip(["-p", path, name]).output) == sha, Comment(rawValue: name))
         }

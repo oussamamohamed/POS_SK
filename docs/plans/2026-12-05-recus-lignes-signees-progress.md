@@ -13,6 +13,7 @@ Plan : [2026-12-05-recus-lignes-signees](../superpowers/plans/2026-12-05-recus-l
 | 7. Tickets figés (serveur) | faite | 1227 | rouge attendu (parité, jusqu'à T8) | non rejoué | |
 | 8. Tickets figés (iPad) | faite | 1227 | 890 | non rejoué | |
 | 9. Archives et notice (serveur) | faite | 1230 | rouge attendu (parité, jusqu'à T10) | non rejoué | notice à relire par l'organisme certificateur |
+| 10. Archives et notice (iPad) | faite | 1230 | 890 | non rejoué | |
 
 ## Écarts au plan
 
