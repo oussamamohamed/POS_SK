@@ -1,0 +1,99 @@
+# Vérification de conformité du logiciel de caisse
+
+Date : 05/12/2026. Référence : [BOI-TVA-DECLA-30-10-30 du 25/03/2026](BOI-TVA-DECLA-30-10-30-20260325.md), § 50 à 420. Code vérifié : `main`, commit `2f44c7e`.
+
+Ce document aide au développement. Il ne vaut ni avis juridique, ni audit de certification, ni attestation.
+
+## Verdict
+
+**En l'état, les conditions d'inaltérabilité, de conservation et d'archivage ne sont pas remplies.** Le détail des ventes n'est ni figé, ni signé, ni conservé avec le reçu, et plusieurs altérations passent la vérification des chaînes.
+
+## Le référentiel NF525
+
+Il n'est pas copié dans ce dossier :
+
+- c'est le référentiel d'une certification privée (INFOCERT), pas un texte officiel ;
+- la page [infocert.org/nf525](https://infocert.org/nf525/) ne proposait que des brochures, avec la mention « tous droits réservés » ; l'accès passe par une [demande de certification](https://infocert.org/demande-de-certification/). Les pages lues n'indiquent pas de prix.
+
+Le texte qui fixe les obligations est la loi (CGI, art. 286, I-3° bis), commentée par le BOFiP, copié ici. Le BOFiP (§ 60) précise que le législateur n'a défini aucun cahier des charges ni solution technique.
+
+## Preuve de conformité (§ 270 à 390)
+
+Deux preuves existent : certificat d'un organisme accrédité, ou attestation individuelle de l'éditeur. **§ 375 :** l'éditeur qui atteste ne peut pas être l'assujetti à la TVA au nom duquel l'attestation est établie, sauf activité réelle et corroborée d'édition de logiciels. Un restaurant qui développe sa propre caisse doit obtenir un **certificat**. Une société d'édition qui fournit la caisse à des restaurants peut leur délivrer une attestation (modèle BOI-LETTRE-000242), nominative, avec nom, version, numéro de licence et date d'acquisition (§ 370, 375), à refaire à chaque version majeure (§ 380).
+
+Établir un faux document est un délit (§ 400) ; le défaut de justification expose à l'amende de l'article 1770 duodecies du CGI (§ 420). **Aucune attestation ne devrait être signée tant que les écarts ci-dessous subsistent.**
+
+## Écarts prouvés par exécution
+
+API du serveur (copie compilée à part), base SQLite jetable, données de démonstration. « Valides » = réponse de `POST /api/fiscal/verify`.
+
+| # | Altération | Résultat |
+|---|---|---|
+| A | **Parcours normal de l'application** : paiement partiel de T4 puis fusion de T4 dans T5 | la commande du reçu passe de 1 ligne à 0 ; valides |
+| 1 | Moyen de paiement des règlements changé en base | valides |
+| 2 | Montant des règlements changé | valides |
+| 3 | Libellé et prix des articles vendus changés | valides |
+| 4 | Toutes les lignes vendues supprimées | valides |
+| 5 | Total HT et numéro des reçus changés | valides |
+| 6 | Total perpétuel, total HT et règlements d'une clôture Z changés | valides |
+| 7 | Dernier reçu supprimé | valides |
+| 8 | Trois derniers reçus sur quatre supprimés, dont un déjà clôturé en Z | valides |
+| 9 | Témoin : TTC d'un reçu changé sans recalcul | **rupture détectée** |
+| 10 | TTC d'un reçu falsifié puis chaîne recalculée avec l'algorithme documenté, sans secret | valides |
+
+Aucun trigger SQL ne protège `FiscalReceipts`, `PaymentTenders`, `DailyFiscalClosures` ni `JournalEntries` côté serveur : `FiscalImmutabilityInterceptor` ne bloque que les écritures passant par EF Core.
+
+Les cas 1 à 10 supposent un accès au fichier de base. Le cas A n'en demande aucun.
+
+## Examen par exigence
+
+« Exécuté » renvoie au tableau ci-dessus ; « lu » = constaté dans le code seulement.
+
+| § | Exigence | État | Constat | Preuve |
+|---|---|---|---|---|
+| 50 | Détail ligne par ligne (libellé, quantité, prix unitaire, HT, taux) | **Non** | `FiscalReceipt` sans ligne ; détail relu dans `OrderItems` | exécuté (A, 3, 4) |
+| 80, 100 | Données inaltérables et sécurisées | **Non** | signature du reçu limitée à : précédent, terminal, numéro, date, TTC, TVA par taux | exécuté (1 à 5, 7, 8, 10) |
+| 90 | Corrections par opérations de sens contraire | Oui pour les reçus | annulation = nouveau reçu négatif signé | lu |
+| 90 | Idem pour les lignes de commande | **Partiel** | fusion de tables non gardée après paiement ; après annulation d'un reçu, les lignes redeviennent supprimables | A exécuté ; second point lu |
+| 130 | Justificatifs conformes aux données d'origine | **Non** | ticket et duplicata reconstruits depuis la commande et les réglages actuels (`TicketDocumentBuilder`, `PrintDispatcher`) | lu |
+| 150 | Mode école ou test identifié « factice » | **À traiter** | pas de mode école ; le TPE simulateur (`CardTerminal:Provider=Simulator`) produit des reçus ordinaires sans mention | lu |
+| 155, 180 | Conservation de toutes les données, 6 ans | **Non** | pas de copie figée des lignes | exécuté (A) |
+| 170 | Clôtures journalière, mensuelle, annuelle | Partiel | les trois existent ; la mensuelle exige des Z couvrant les reçus, l'annuelle les douze mois (ou les Z quotidiens si l'exercice ne débute pas le 1er) ; la journalière reste manuelle | lu |
+| 170 | Cumuls intègres et inaltérables | **Non** | signature du Z sans total perpétuel, total HT ni règlements ; aucun recoupement Z / reçus à la vérification | exécuté (6, 8) |
+| 170 | Grand total de la période comptable en cours | À confirmer | le Z porte le total de sa période et le total perpétuel, pas de cumul depuis l'ouverture de l'exercice | lu |
+| 220 | Archive figée, intègre, périodicité annuelle au plus | Partiel | ZIP avec empreintes, chaîne d'archives ; contenu incomplet (§ 50) | lu |
+| 230 | Format ouvert et **notice en français** jointe | **Non** | JSON ouvert ; aucune notice dans le ZIP | lu |
+| 240 | Traçabilité des archives | Oui | événements `ARCHIVE_CREATED`, `ARCHIVE_EXPORTED` au journal | lu |
+| 250, 260 | Archive complète avant purge | Sans objet aujourd'hui | aucune purge ; l'archive serait incomplète | lu |
+| 270 à 390 | Certificat ou attestation | **Absent** | voir plus haut | |
+
+## iPad autonome
+
+Non exécuté. Des triggers SQL d'immuabilité existent dans `Local/` (reçus, règlements, journal, clôtures, archives), ce qui protège mieux contre une modification que le serveur. Les reçus et les signatures suivant le serveur (mêmes tables, parité), les écarts § 50, 80, 130, 180 et 230 sont présumés identiques.
+
+## Écart dans la documentation du projet
+
+`docs/fiscal.md` affirme que le logiciel garantit les quatre conditions. Cette affirmation est à retirer ou nuancer.
+
+## Corrections à prévoir, par ordre
+
+1. **Lignes figées dans chaque reçu** : table de lignes en insertion seule, avec les champs du § 50.
+2. **Signature élargie** : lignes, règlements, HT, numéro, commande et reçu annulé ; total perpétuel, HT et règlements pour le Z. Nouveau format versionné.
+3. **Détection des suppressions** : un événement de journal par reçu, recoupement reçus / Z / journal à la vérification.
+4. **Protection en base** : triggers côté serveur, comme sur l'iPad. Une clé de signature hors de la base répondrait au cas 10.
+5. **Gardes métier** : fusion refusée après paiement.
+6. **Tickets et duplicatas** imprimés depuis les lignes figées.
+7. **Archives** : lignes et notice en français ; FEC à revoir.
+8. Clôture journalière imposée ou automatique, cumul de l'exercice, mention « simulation » avec le TPE simulateur.
+9. Certificat d'un organisme accrédité (ou attestation, selon le § 375).
+
+Aucun client n'étant en service, les points 1 et 2 peuvent changer le format sans reprise de données réelles.
+
+## Non vérifié
+
+- Référentiel NF525 : non consulté, ses exigences peuvent être plus strictes.
+- Contenu et format du FEC au regard de l'article A.47 A-1 du LPF.
+- Articles du CGI et du LPF sur Légifrance ; BOI-LETTRE-000242.
+- Écritures par `/api/sync/receipt` et facturation sur chambre : non rejouées.
+- Sauvegardes : ce ne sont pas des archives (§ 220) ; leur durée de conservation n'a pas été examinée.
+- Altération du journal technique en base : non rejouée.
