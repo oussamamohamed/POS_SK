@@ -187,6 +187,9 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
                             <button class="btn-action btn-split-bill" id="btnSplitBill" data-i18n-title="order.split_title" title="Partager la note">
                                 <span>➗</span> <span data-i18n="order.split_label">Split</span>
                             </button>
+                            <button class="btn-action btn-split-bill" id="btnPayByItem" data-i18n-title="payment.by_item.title" title="Payer par article">
+                                <span>🧾</span> <span data-i18n="payment.by_item.label">Par article</span>
+                            </button>
                             <button class="btn-action btn-pay" id="btnPayModal" data-i18n-title="order.pay_title" title="Régler l'addition">
                                 <span>💳</span> <span data-i18n="order.pay_label">Encaisser</span>
                             </button>
@@ -1827,6 +1830,21 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
                 </div>
                 <div class="split-partitions-list" id="splitPartitionsList"></div>
                 <button class="btn-primary btn-confirm-split" id="btnConfirmSplit" data-i18n="payment.pay_share">Encaisser la part</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="itemPayModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="itemPayTitle" data-i18n="payment.by_item.title">Paiement par article</h3>
+                <button class="btn-close-modal" id="btnCloseItemPay">✕</button>
+            </div>
+            <div class="split-body">
+                <div class="split-partitions-list" id="itemPayList"></div>
+                <p><span data-i18n="payment.by_item.person_total">Cette personne</span> : <strong id="itemPayTotal">0.00</strong></p>
+                <button class="btn-primary btn-confirm-split" id="btnItemPayCash" data-i18n="payment.by_item.pay_cash">Encaisser en espèces</button>
+                <button class="btn-primary btn-confirm-split" id="btnItemPayCard" data-i18n="payment.by_item.pay_card">Encaisser par carte</button>
             </div>
         </div>
     </div>

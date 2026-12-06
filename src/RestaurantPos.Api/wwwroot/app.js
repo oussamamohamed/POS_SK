@@ -2127,7 +2127,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             originalUnitPrice: line.originalUnitPrice || null,
             appliedHappyHourScheduleId: line.appliedHappyHourScheduleId || null,
             modifiers: line.modifiersSummary || [],
-            modifiersPriceExtra: Number(line.modifiersPriceExtra) || 0
+            modifiersPriceExtra: Number(line.modifiersPriceExtra) || 0,
+            netAmount: Number(line.netAmount) || 0,
+            paidAmount: Number(line.paidAmount) || 0
         };
     }
 
@@ -2859,6 +2861,115 @@ document.addEventListener('DOMContentLoaded', async () => {
                 showToast(t('payment.room_charge_network_error'), 'error');
             }
         });
+
+        // Paiement par article : sélection de lignes (quantité, « à n »), devis serveur, encaissement.
+        const itemPayModal = document.getElementById('itemPayModal');
+        const itemPayList = document.getElementById('itemPayList');
+        let itemPayQuote = null;
+
+        function itemPaySelection() {
+            return [...itemPayList.querySelectorAll('.item-pay-row')]
+                .filter(r => r.querySelector('.item-pay-check').checked)
+                .map(r => ({
+                    orderItemId: r.dataset.lineId,
+                    quantity: Number(r.querySelector('.item-pay-qty').value),
+                    sharedBy: Number(r.querySelector('.item-pay-shared').value)
+                }));
+        }
+
+        async function refreshItemPayQuote() {
+            const lines = itemPaySelection();
+            const total = document.getElementById('itemPayTotal');
+            itemPayQuote = null;
+            const canPay = lines.length > 0;
+            document.getElementById('btnItemPayCash').disabled = !canPay;
+            document.getElementById('btnItemPayCard').disabled = !canPay;
+            if (!canPay) { total.textContent = (0).toFixed(2); return; }
+            const res = await fetch('/api/checkout/lines-quote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.token}` },
+                body: JSON.stringify({ orderId: state.activeOrderId, lines })
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                showToast(err.message || err.Message || t('payment.pay_error_generic'), 'error');
+                return;
+            }
+            itemPayQuote = await res.json();
+            total.textContent = Number(itemPayQuote.amount).toFixed(2);
+        }
+
+        function renderItemPayRows() {
+            itemPayList.innerHTML = state.cart.filter(l => l.lineId).map(l => {
+                const left = Math.max(0, Math.round((l.netAmount - l.paidAmount) * 100) / 100);
+                const exhausted = left <= 0.001 && l.netAmount > 0;
+                const qty = Array.from({ length: l.quantity }, (_, i) => `<option value="${i + 1}"${i + 1 === l.quantity ? ' selected' : ''}>${i + 1}</option>`).join('');
+                const shared = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+                const note = exhausted ? t('payment.by_item.paid')
+                    : (l.paidAmount > 0.001 ? t('payment.by_item.remaining', { amount: left.toFixed(2) }) : '');
+                return `<div class="item-pay-row" data-line-id="${escapeHtml(l.lineId)}">
+                    <input type="checkbox" class="item-pay-check" aria-label="${escapeHtml(t('payment.by_item.pick'))}"${exhausted ? ' disabled' : ''}>
+                    <span class="item-pay-name">${escapeHtml(l.product.name)}</span>
+                    <select class="item-pay-qty"${exhausted ? ' disabled' : ''}>${qty}</select>
+                    <span>${escapeHtml(t('payment.by_item.shared_by'))}</span>
+                    <select class="item-pay-shared"${exhausted ? ' disabled' : ''}>${shared}</select>
+                    <small class="item-pay-note">${escapeHtml(note)}</small>
+                </div>`;
+            }).join('');
+            refreshItemPayQuote();
+        }
+
+        async function payByItem(method) {
+            if (!itemPayQuote) return;
+            const amount = Number(itemPayQuote.amount);
+            const payload = {
+                orderId: state.activeOrderId,
+                tableNumber: state.activeTable,
+                operatorId: state.operator?.id || '00000000-0000-0000-0000-000000000000',
+                tenders: [{ method, amount, tendered: amount, changeGiven: 0 }],
+                lines: itemPaySelection(),
+                tipAmount: 0,
+                requestReceiptPrint: false
+            };
+            const res = await fetch('/api/checkout/pay', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.token}`, 'Idempotency-Key': paymentKey(payload) },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                showToast(err.message || err.Message || t('payment.pay_error_generic'), 'error');
+                return;
+            }
+            paymentAttempt = null;
+            const data = await res.json();
+            showToast(t('payment.paid_toast', { receipt: data.receiptNumber || 'NF', change: '0.00' }), 'success');
+            itemPayModal.classList.remove('active');
+            if (data.remainingBalance > 0.001) {
+                const o = await fetch(`/api/tables/${encodeURIComponent(state.activeTable)}/order`);
+                if (o.ok) hydrateCartFromOrder(await o.json(), false);
+                renderCart();
+            } else {
+                state.amountPaid = 0; state.cart = []; state.activeOrderId = null; state.activeTable = null;
+                renderCart();
+                await loadFloorPlanData();
+                switchView('floorPlanView');
+            }
+        }
+
+        document.getElementById('btnPayByItem').addEventListener('click', async () => {
+            if (!(await saveActiveCartToServer())) return;
+            await ensureAuthToken();
+            const o = await fetch(`/api/tables/${encodeURIComponent(state.activeTable)}/order`);
+            if (!o.ok) { showToast(t('payment.split_bill_empty_error'), 'error'); return; }
+            hydrateCartFromOrder(await o.json(), false);
+            renderItemPayRows();
+            itemPayModal.classList.add('active');
+        });
+        document.getElementById('btnCloseItemPay').addEventListener('click', () => itemPayModal.classList.remove('active'));
+        itemPayList.addEventListener('change', refreshItemPayQuote);
+        document.getElementById('btnItemPayCash').addEventListener('click', () => payByItem(0));
+        document.getElementById('btnItemPayCard').addEventListener('click', () => payByItem(1));
 
         // Split Bill Modal
         elements.btnSplitBill.addEventListener('click', async () => {
