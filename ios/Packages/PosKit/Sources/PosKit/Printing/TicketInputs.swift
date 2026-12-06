@@ -54,6 +54,9 @@ struct TicketReceiptLine: Codable, Equatable, Sendable {
     var taxRatePercent: String
     var lineTtcCents: Int
     var coveredTtcCents: Int
+    /// Paiement par article (version 3) : unités choisies (0 sinon) et convives qui les partagent.
+    var paidQuantity = 0
+    var sharedBy = 1
 }
 
 struct TicketKitchenItem: Codable, Equatable, Sendable {

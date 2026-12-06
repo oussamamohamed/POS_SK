@@ -22,7 +22,8 @@ enum LocalTicketMapping {
                       hashVersion: r.hashVersion, contextJson: r.contextJson, lines: lines.map {
                           TicketReceiptLine(lineNumber: $0.lineNumber, label: $0.label, details: $0.details, quantity: $0.quantity,
                                             unitPriceCents: $0.unitPriceCents, taxRatePercent: $0.taxRatePercent.description,
-                                            lineTtcCents: $0.lineTtcCents, coveredTtcCents: $0.coveredTtcCents)
+                                            lineTtcCents: $0.lineTtcCents, coveredTtcCents: $0.coveredTtcCents,
+                                            paidQuantity: $0.paidQuantity, sharedBy: $0.sharedBy)
                       })
     }
 

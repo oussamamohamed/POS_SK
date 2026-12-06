@@ -716,7 +716,7 @@ struct LocalDaySimulationTests {
     }
 
     @Test(arguments: ["A", "B", "C"])
-    func lesReçusFigésDuPosteSontEnVersion2AvecLeursLignes(key: String) async throws {
+    func lesReçusFigésDuPosteSontEnVersion3AvecLeursLignes(key: String) async throws {
         let scenario = try Self.scenario()
         let replay = try await Self.replay(scenario, terminal: key)
         let db = try #require(replay.db)
@@ -737,7 +737,7 @@ struct LocalDaySimulationTests {
         var withLines = 0
         for r in receipts {
             let c = Comment(rawValue: "\(context.rawValue), \(r.string("ReceiptNumber") ?? "?")")
-            #expect(r.int("HashVersion") == 2, c)
+            #expect(r.int("HashVersion") == 3, c)
             #expect((r.string("ContextJson") ?? "").isEmpty == false, c)
             guard r.string("VoidedReceiptId") == nil, let id = r.uuid("Id") else { continue }
             let lines = try db.query("SELECT LineNumber, CoveredTtcCents, CoveredHtCents FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [.uuid(id)])

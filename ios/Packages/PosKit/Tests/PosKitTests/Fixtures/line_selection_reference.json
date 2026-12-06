@@ -1,0 +1,1145 @@
+{
+  "scenarios": [
+    {
+      "name": "bottle24_shared_3_2_1",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Bordeaux",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Salade",
+          "unitPriceCents": 1100,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 800,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 800
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 800,
+            "totalHtCents": 667,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:133}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:667}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2400,
+                "lineHtCents": 2000,
+                "coveredTtcCents": 800,
+                "coveredHtCents": 667,
+                "paidQuantity": 1,
+                "sharedBy": 3
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Salade",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1100,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 1100,
+                "lineHtCents": 1000,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 2
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 800,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 800
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 800,
+            "totalHtCents": 667,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:133}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:667}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2400,
+                "lineHtCents": 2000,
+                "coveredTtcCents": 800,
+                "coveredHtCents": 667,
+                "paidQuantity": 1,
+                "sharedBy": 2
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Salade",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1100,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 1100,
+                "lineHtCents": 1000,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 800,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 800
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 800,
+            "totalHtCents": 667,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:133}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:667}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2400,
+                "lineHtCents": 2000,
+                "coveredTtcCents": 800,
+                "coveredHtCents": 667,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Salade",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1100,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 1100,
+                "lineHtCents": 1000,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "bottle10_shared_3_2_1",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Bordeaux",
+          "unitPriceCents": 1000,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 334,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 334
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 334,
+            "totalHtCents": 278,
+            "taxBreakdownJson": "{\u002220\u0022:56}",
+            "htBreakdownJson": "{\u002220\u0022:278}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1000,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 1000,
+                "lineHtCents": 833,
+                "coveredTtcCents": 334,
+                "coveredHtCents": 278,
+                "paidQuantity": 1,
+                "sharedBy": 3
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 2
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 333,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 333
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 333,
+            "totalHtCents": 278,
+            "taxBreakdownJson": "{\u002220\u0022:55}",
+            "htBreakdownJson": "{\u002220\u0022:278}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1000,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 1000,
+                "lineHtCents": 833,
+                "coveredTtcCents": 333,
+                "coveredHtCents": 278,
+                "paidQuantity": 1,
+                "sharedBy": 2
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 333,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 333
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 333,
+            "totalHtCents": 278,
+            "taxBreakdownJson": "{\u002220\u0022:55}",
+            "htBreakdownJson": "{\u002220\u0022:278}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1000,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 1000,
+                "lineHtCents": 833,
+                "coveredTtcCents": 333,
+                "coveredHtCents": 278,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "two_rates_discount_mixed",
+      "globalDiscountType": 0,
+      "globalDiscountValue": "10",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Plat",
+          "unitPriceCents": 1500,
+          "quantity": 2,
+          "taxRatePercent": "10",
+          "isComp": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Vin",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 1,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 720,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "cents": 720
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 720,
+            "totalHtCents": 600,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:120}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:600}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Plat",
+                "details": "",
+                "quantity": 2,
+                "unitPriceCents": 1500,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 2700,
+                "lineHtCents": 2455,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Vin",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2160,
+                "lineHtCents": 1800,
+                "coveredTtcCents": 720,
+                "coveredHtCents": 600,
+                "paidQuantity": 1,
+                "sharedBy": 3
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 1350,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 1350
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 1350,
+            "totalHtCents": 1227,
+            "taxBreakdownJson": "{\u002210\u0022:123,\u002220\u0022:0}",
+            "htBreakdownJson": "{\u002210\u0022:1227,\u002220\u0022:0}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Plat",
+                "details": "",
+                "quantity": 2,
+                "unitPriceCents": 1500,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 2700,
+                "lineHtCents": 2455,
+                "coveredTtcCents": 1350,
+                "coveredHtCents": 1227,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Vin",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2160,
+                "lineHtCents": 1800,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": null,
+          "amountCents": 1000,
+          "error": null,
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": {
+            "totalTtcCents": 1000,
+            "totalHtCents": 870,
+            "taxBreakdownJson": "{\u002210\u0022:44,\u002220\u0022:86}",
+            "htBreakdownJson": "{\u002210\u0022:440,\u002220\u0022:430}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Plat",
+                "details": "",
+                "quantity": 2,
+                "unitPriceCents": 1500,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 2700,
+                "lineHtCents": 2455,
+                "coveredTtcCents": 484,
+                "coveredHtCents": 440,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Vin",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2160,
+                "lineHtCents": 1800,
+                "coveredTtcCents": 516,
+                "coveredHtCents": 430,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 1,
+              "quantity": 1,
+              "sharedBy": 2
+            },
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 1328,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 866
+            },
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "cents": 462
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 1328,
+            "totalHtCents": 1172,
+            "taxBreakdownJson": "{\u002210\u0022:79,\u002220\u0022:77}",
+            "htBreakdownJson": "{\u002210\u0022:787,\u002220\u0022:385}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Plat",
+                "details": "",
+                "quantity": 2,
+                "unitPriceCents": 1500,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 2700,
+                "lineHtCents": 2455,
+                "coveredTtcCents": 866,
+                "coveredHtCents": 787,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Vin",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2160,
+                "lineHtCents": 1800,
+                "coveredTtcCents": 462,
+                "coveredHtCents": 385,
+                "paidQuantity": 1,
+                "sharedBy": 2
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 1,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 462,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000002",
+              "cents": 462
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 462,
+            "totalHtCents": 385,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:77}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:385}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Plat",
+                "details": "",
+                "quantity": 2,
+                "unitPriceCents": 1500,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 2700,
+                "lineHtCents": 2455,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Vin",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2160,
+                "lineHtCents": 1800,
+                "coveredTtcCents": 462,
+                "coveredHtCents": 385,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quantity_two_of_three_then_capped",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Entrec\u00F4te",
+          "unitPriceCents": 1000,
+          "quantity": 3,
+          "taxRatePercent": "10",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": null,
+          "amountCents": 2500,
+          "error": null,
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": {
+            "totalTtcCents": 2500,
+            "totalHtCents": 2273,
+            "taxBreakdownJson": "{\u002210\u0022:227}",
+            "htBreakdownJson": "{\u002210\u0022:2273}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Entrec\u00F4te",
+                "details": "",
+                "quantity": 3,
+                "unitPriceCents": 1000,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 3000,
+                "lineHtCents": 2727,
+                "coveredTtcCents": 2500,
+                "coveredHtCents": 2273,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 2,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 500,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 500
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 500,
+            "totalHtCents": 455,
+            "taxBreakdownJson": "{\u002210\u0022:45}",
+            "htBreakdownJson": "{\u002210\u0022:455}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Entrec\u00F4te",
+                "details": "",
+                "quantity": 3,
+                "unitPriceCents": 1000,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 3000,
+                "lineHtCents": 2727,
+                "coveredTtcCents": 500,
+                "coveredHtCents": 455,
+                "paidQuantity": 2,
+                "sharedBy": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "exhausted_line",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Bordeaux",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Salade",
+          "unitPriceCents": 1100,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 2400,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 2400
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 2400,
+            "totalHtCents": 2000,
+            "taxBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:400}",
+            "htBreakdownJson": "{\u002210\u0022:0,\u002220\u0022:2000}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Bordeaux",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 2400,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 2400,
+                "lineHtCents": 2000,
+                "coveredTtcCents": 2400,
+                "coveredHtCents": 2000,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              },
+              {
+                "lineNumber": 2,
+                "orderItemId": "00000000-0000-0000-0000-000000000002",
+                "label": "Salade",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 1100,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 1100,
+                "lineHtCents": 1000,
+                "coveredTtcCents": 0,
+                "coveredHtCents": 0,
+                "paidQuantity": 0,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ],
+          "amountCents": null,
+          "error": "line_exhausted",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        }
+      ]
+    },
+    {
+      "name": "comp_line_refused",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Bordeaux",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-000000000002",
+          "name": "Offert",
+          "unitPriceCents": 500,
+          "quantity": 1,
+          "taxRatePercent": "10",
+          "isComp": true
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 1,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        }
+      ]
+    },
+    {
+      "name": "invalid_selections",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Bordeaux",
+          "unitPriceCents": 2400,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 13
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 0
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 2,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            },
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        },
+        {
+          "selection": [
+            {
+              "item": 5,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        },
+        {
+          "selection": [],
+          "amountCents": null,
+          "error": "invalid_selection",
+          "quoteTotalCents": null,
+          "amountByItem": null,
+          "receipt": null
+        }
+      ]
+    },
+    {
+      "name": "sharedBy_12",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Magnum",
+          "unitPriceCents": 9999,
+          "quantity": 1,
+          "taxRatePercent": "20",
+          "isComp": false
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 12
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 834,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 834
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 834,
+            "totalHtCents": 695,
+            "taxBreakdownJson": "{\u002220\u0022:139}",
+            "htBreakdownJson": "{\u002220\u0022:695}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Magnum",
+                "details": "",
+                "quantity": 1,
+                "unitPriceCents": 9999,
+                "discountPercent": "0",
+                "isComp": false,
+                "taxRatePercent": "20",
+                "lineTtcCents": 9999,
+                "lineHtCents": 8333,
+                "coveredTtcCents": 834,
+                "coveredHtCents": 695,
+                "paidQuantity": 1,
+                "sharedBy": 12
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "signature": {
+    "previousHash": "GENESIS_0000000000000000000000000000000000000000000000000000000000000000",
+    "terminalId": "T01",
+    "sequence": 9,
+    "receiptNumber": "T01-000009",
+    "orderId": "11111111-2222-3333-4444-55555555abcd",
+    "voidedReceiptId": "99999999-8888-7777-6666-55555555abcd",
+    "ttcCents": -833,
+    "htCents": -694,
+    "timestamp": "2026-12-06T12:30:45.1200000\u002B00:00",
+    "taxBreakdownJson": "{\u002220\u0022:-139}",
+    "htBreakdownJson": "{\u002220\u0022:-694}",
+    "contextJson": "{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}",
+    "tenders": [
+      {
+        "method": 0,
+        "amountCents": -833,
+        "tenderedCents": -1000,
+        "changeCents": -167
+      }
+    ],
+    "lines": [
+      {
+        "lineNumber": 3,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000003",
+        "label": "\u0642\u0647\u0648\u0629 \uD83C\uDF55",
+        "details": "",
+        "quantity": -3,
+        "unitPriceCents": 9999,
+        "discountPercent": "12.50",
+        "isComp": false,
+        "taxRatePercent": "5.50",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": 0,
+        "coveredHtCents": 0,
+        "paidQuantity": 0,
+        "sharedBy": 1
+      },
+      {
+        "lineNumber": 2,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000002",
+        "label": "Cr\u00E8me br\u00FBl\u00E9e\nsans sucre",
+        "details": "\u00E9, \u0628",
+        "quantity": -2,
+        "unitPriceCents": 9999,
+        "discountPercent": "0",
+        "isComp": false,
+        "taxRatePercent": "20.0",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": 0,
+        "coveredHtCents": 0,
+        "paidQuantity": 0,
+        "sharedBy": 1
+      },
+      {
+        "lineNumber": 1,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000001",
+        "label": "A:B|C",
+        "details": "",
+        "quantity": -1,
+        "unitPriceCents": 9999,
+        "discountPercent": "0",
+        "isComp": false,
+        "taxRatePercent": "20.0",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": -833,
+        "coveredHtCents": -694,
+        "paidQuantity": -1,
+        "sharedBy": 12
+      }
+    ],
+    "canonical": "1:372:GENESIS_00000000000000000000000000000000000000000000000000000000000000003:T011:910:T01-00000936:11111111-2222-3333-4444-55555555abcd36:99999999-8888-7777-6666-55555555abcd4:-8334:-69433:2026-12-06T12:30:45.1200000\u002B00:0011:{\u002220\u0022:-139}11:{\u002220\u0022:-694}262:{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}1:11:04:-8335:-10004:-1671:31:136:aaaaaaaa-0000-0000-0000-0000000000015:A:B|C0:2:-14:99991:01:02:205:-99995:-83334:-8334:-6942:-12:121:236:aaaaaaaa-0000-0000-0000-00000000000226:Cr\u00E8me br\u00FBl\u00E9e\nsans sucre6:\u00E9, \u06282:-24:99991:01:02:205:-99995:-83331:01:01:01:11:336:aaaaaaaa-0000-0000-0000-00000000000313:\u0642\u0647\u0648\u0629 \uD83C\uDF550:2:-34:99994:12.51:03:5.55:-99995:-83331:01:01:01:1",
+    "hash": "A575315A6E129469045D5F4B2783EEC8B6062D40F34725C9907559F5914DB92C"
+  }
+}

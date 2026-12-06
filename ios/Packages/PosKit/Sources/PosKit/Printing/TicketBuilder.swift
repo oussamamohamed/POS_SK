@@ -411,7 +411,16 @@ enum TicketBuilder {
     }
 
     private static func appendFrozenLines(_ lines: inout [TicketLine], _ lang: String, _ frozen: [TicketReceiptLine]) {
+        // Paiement par article : seules les lignes choisies figurent, avec la part payée (« 1/3 Bordeaux », « 2 x Entrecôte »).
+        let byItem = frozen.contains { $0.paidQuantity != 0 }
         for line in frozen.sorted(by: { $0.lineNumber < $1.lineNumber }) {
+            if byItem {
+                guard line.coveredTtcCents != 0 else { continue }
+                let share = line.sharedBy > 1 ? "\(line.paidQuantity)/\(line.sharedBy) " : "\(line.paidQuantity) x "
+                lines.append(.columns(label: share + line.label, value: TicketFormat.amount(line.coveredTtcCents)))
+                if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
+                continue
+            }
             lines.append(.columns(label: "\(line.quantity)x \(line.label)", value: TicketFormat.amount(line.lineTtcCents)))
             if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
             let rate = Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0

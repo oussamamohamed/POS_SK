@@ -144,6 +144,8 @@ extension LocalFiscalRepository {
             ("LineHtCents", .int(row.int("LineHtCents"))),
             ("CoveredTtcCents", .int(row.int("CoveredTtcCents"))),
             ("CoveredHtCents", .int(row.int("CoveredHtCents"))),
+            ("PaidQuantity", .int(row.int("PaidQuantity"))),
+            ("SharedBy", .int(row.int("SharedBy"))),
         ]
         return .object(fields)
     }

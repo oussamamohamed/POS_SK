@@ -154,14 +154,14 @@ struct LocalFiscalPaymentTests {
         try db.query("SELECT * FROM FiscalReceipts ORDER BY SequenceNumber")
     }
 
-    @Test func payingWritesAVersion2ReceiptWithLines() async throws {
+    @Test func payingWritesAVersion3ReceiptWithLines() async throws {
         let (api, db) = try await makeLocalAPIWithDatabase()
         let order = try await seatTwoBurgers(api)
         _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 1000)]))
         let row = try #require(try receipts(db).first)
         let repo = LocalFiscalRepository(db: db)
         let lines = try repo.lines(receiptId: try #require(row.uuid("Id")))
-        #expect(row.int("HashVersion") == 2 && row.string("ContextJson")?.contains("\"tableNumber\":\"T1\"") == true)
+        #expect(row.int("HashVersion") == 3 && row.string("ContextJson")?.contains("\"tableNumber\":\"T1\"") == true)
         #expect(lines.map(\.coveredTtcCents) == [500, 500] && lines.map(\.lineTtcCents) == [1950, 1950])
         #expect(lines.map(\.orderItemId) == order.lines.map(\.lineId))
         #expect(try repo.coveredByItem(orderId: order.orderId) == [order.lines[0].lineId: 500, order.lines[1].lineId: 500])
@@ -198,7 +198,7 @@ struct LocalFiscalPaymentTests {
         let repo = LocalFiscalRepository(db: db)
         let original = try repo.lines(receiptId: originalId)
         let mirror = try repo.lines(receiptId: try #require(rows.last?.uuid("Id")))
-        #expect(rows.count == 2 && rows[1].int("HashVersion") == 2 && rows[1].string("ContextJson") == rows[0].string("ContextJson"))
+        #expect(rows.count == 2 && rows[1].int("HashVersion") == 3 && rows[1].string("ContextJson") == rows[0].string("ContextJson"))
         #expect(mirror.map(\.quantity) == [-1, -1] && mirror.map(\.unitPriceCents) == original.map(\.unitPriceCents))
         #expect(mirror.map(\.lineTtcCents) == original.map { -$0.lineTtcCents } && mirror.map(\.lineHtCents) == original.map { -$0.lineHtCents })
         #expect(mirror.map(\.coveredTtcCents) == original.map { -$0.coveredTtcCents } && mirror.map(\.coveredHtCents) == original.map { -$0.coveredHtCents })

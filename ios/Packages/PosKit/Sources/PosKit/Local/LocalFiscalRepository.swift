@@ -93,7 +93,8 @@ struct LocalFiscalRepository {
                 discountPercent: Decimal(string: row.string("DiscountPercent") ?? "", locale: posix) ?? 0, isComp: row.bool("IsComp"),
                 taxRatePercent: Decimal(string: row.string("TaxRatePercent") ?? "", locale: posix) ?? 0,
                 lineTtcCents: row.int("LineTtcCents") ?? 0, lineHtCents: row.int("LineHtCents") ?? 0,
-                coveredTtcCents: row.int("CoveredTtcCents") ?? 0, coveredHtCents: row.int("CoveredHtCents") ?? 0
+                coveredTtcCents: row.int("CoveredTtcCents") ?? 0, coveredHtCents: row.int("CoveredHtCents") ?? 0,
+                paidQuantity: row.int("PaidQuantity") ?? 0, sharedBy: row.int("SharedBy") ?? 1
             )
         }
     }
@@ -185,7 +186,7 @@ struct LocalFiscalRepository {
         let timestamp = FiscalHashing.roundedToMilliseconds(now)
         let number = (voidedReceiptId == nil ? "\(terminalId)-" : "\(terminalId)-VOID-") + String(format: "%06d", sequence)
         let signature = FiscalHashing.receiptHashV2(ReceiptSignatureV2(
-            previousHash: previousHash, terminalId: terminalId, sequence: sequence, receiptNumber: number, orderId: orderId,
+            version: 3, previousHash: previousHash, terminalId: terminalId, sequence: sequence, receiptNumber: number, orderId: orderId,
             voidedReceiptId: voidedReceiptId, ttcCents: amounts.ttcCents, htCents: amounts.htCents,
             timestamp: FiscalHashing.timestampText(timestamp), taxBreakdownJson: amounts.taxBreakdownJson,
             htBreakdownJson: amounts.htBreakdownJson, contextJson: contextJson,
@@ -197,7 +198,7 @@ struct LocalFiscalRepository {
             """
             INSERT INTO FiscalReceipts (Id, TerminalId, ReceiptNumber, OrderId, SequenceNumber, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson,
                 PreviousSignatureHash, SignatureHash, CreatedAtUtc, IsVoid, VoidedReceiptId, HtBreakdownJson, HashVersion, ContextJson)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 2, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 3, ?)
             """,
             [.uuid(id), .text(terminalId), .text(number), .uuid(orderId), .integer(sequence), .integer(amounts.ttcCents), .integer(amounts.htCents),
              .text(amounts.taxBreakdownJson), .text(previousHash), .text(signature), .text(FiscalHashing.storedText(timestamp)), .uuid(voidedReceiptId),
@@ -207,13 +208,13 @@ struct LocalFiscalRepository {
             try db.run(
                 """
                 INSERT INTO FiscalReceiptLines (Id, ReceiptId, LineNumber, OrderItemId, Label, Details, Quantity, UnitPriceCents, DiscountPercent,
-                    IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents, PaidQuantity, SharedBy)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [.uuid(UUID()), .uuid(id), .integer(line.lineNumber), .uuid(line.orderItemId), .text(line.label), .text(line.details),
                  .integer(line.quantity), .integer(line.unitPriceCents), .text("\(line.discountPercent)"), .integer(line.isComp ? 1 : 0),
                  .text("\(line.taxRatePercent)"), .integer(line.lineTtcCents), .integer(line.lineHtCents), .integer(line.coveredTtcCents),
-                 .integer(line.coveredHtCents)]
+                 .integer(line.coveredHtCents), .integer(line.paidQuantity), .integer(line.sharedBy)]
             )
         }
         for tender in tenders {
@@ -225,7 +226,7 @@ struct LocalFiscalRepository {
         return FiscalReceiptRecord(
             id: id, orderId: orderId, terminalId: terminalId, receiptNumber: number, sequence: sequence, ttcCents: amounts.ttcCents,
             htCents: amounts.htCents, taxBreakdownJson: amounts.taxBreakdownJson, htBreakdownJson: amounts.htBreakdownJson, signature: signature,
-            createdAtUtc: timestamp, hashVersion: 2, contextJson: contextJson
+            createdAtUtc: timestamp, hashVersion: 3, contextJson: contextJson
         )
     }
 
@@ -566,7 +567,8 @@ struct LocalFiscalRepository {
             )
         }
         return FiscalHashing.receiptHashV2(ReceiptSignatureV2(
-            previousHash: previous, terminalId: terminal, sequence: sequence, receiptNumber: row.string("ReceiptNumber") ?? "", orderId: orderId,
+            version: min(3, row.int("HashVersion") ?? 2), previousHash: previous, terminalId: terminal, sequence: sequence,
+            receiptNumber: row.string("ReceiptNumber") ?? "", orderId: orderId,
             voidedReceiptId: row.uuid("VoidedReceiptId"), ttcCents: row.int("TotalTtcAmount") ?? 0, htCents: row.int("TotalHtAmount") ?? 0,
             timestamp: timestamp, taxBreakdownJson: tax, htBreakdownJson: row.string("HtBreakdownJson"), contextJson: row.string("ContextJson"),
             tenders: tenders, lines: try lines(receiptId: id)

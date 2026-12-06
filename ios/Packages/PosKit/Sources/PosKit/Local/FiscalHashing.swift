@@ -78,10 +78,13 @@ enum FiscalHashing {
     }
 }
 
-/// Champs signés d'un reçu version 2, dans l'ordre de `FiscalHashing.ReceiptCanonicalV2` (.NET).
+/// Champs signés d'un reçu version 2 ou 3, dans l'ordre de `FiscalHashing.ReceiptCanonical` (.NET). La version 3 ajoute à la fin de chaque ligne
+/// `PaidQuantity` puis `SharedBy`.
 struct ReceiptSignatureV2 {
     struct Tender { let method: Int; let amountCents: Int; let tenderedCents: Int; let changeCents: Int }
 
+    /// 2 ou 3 : premier champ signé.
+    var version = 2
     let previousHash: String
     let terminalId: String
     let sequence: Int
@@ -100,7 +103,7 @@ struct ReceiptSignatureV2 {
 
     var canonical: String {
         var fields = [
-            "2", previousHash, terminalId, "\(sequence)", receiptNumber, FiscalHashing.guidText(orderId),
+            "\(version)", previousHash, terminalId, "\(sequence)", receiptNumber, FiscalHashing.guidText(orderId),
             voidedReceiptId.map(FiscalHashing.guidText) ?? "", "\(ttcCents)", "\(htCents)", timestamp, taxBreakdownJson,
             htBreakdownJson ?? "", contextJson ?? "", "\(tenders.count)",
         ]
@@ -114,6 +117,7 @@ struct ReceiptSignatureV2 {
                 "\(l.discountPercent)", l.isComp ? "1" : "0", "\(l.taxRatePercent)", "\(l.lineTtcCents)", "\(l.lineHtCents)",
                 "\(l.coveredTtcCents)", "\(l.coveredHtCents)",
             ]
+            if version >= 3 { fields += ["\(l.paidQuantity)", "\(l.sharedBy)"] }
         }
         return FiscalHashing.canonical(fields)
     }
