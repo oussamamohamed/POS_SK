@@ -55,7 +55,17 @@ public sealed record DayOperation(
     IReadOnlyList<DayLineVoid>? LineVoids = null,
     int? TipPaymentIndex = null,
     IReadOnlyList<DayReceiptVoid>? ReceiptVoids = null,
-    IReadOnlyList<string>? LockAttempts = null);
+    IReadOnlyList<string>? LockAttempts = null,
+    IReadOnlyList<DayItemPayment>? ItemPayments = null);
+
+/// <summary>Ligne choisie d'un paiement par article : index dans <c>Lines</c>, unités payées, convives qui les partagent (1 à 12).</summary>
+public sealed record DayItemSelection(int Line, int Quantity, int SharedBy);
+
+/// <summary>
+/// Le règlement <c>PaymentIndex</c> de la commande est un paiement par article (<c>Items</c>) : ses <c>Payments[PaymentIndex]</c> portent le montant
+/// du devis (pourboire compris sur le règlement qui le porte). Les autres règlements sont libres (parts égales, solde).
+/// </summary>
+public sealed record DayItemPayment(int PaymentIndex, IReadOnlyList<DayItemSelection> Items);
 
 /// <summary>
 /// <c>LockAttempts</c> : modifications tentées juste après le premier règlement (reçu actif, lignes signées) parmi <c>discount</c>, <c>comp</c>,

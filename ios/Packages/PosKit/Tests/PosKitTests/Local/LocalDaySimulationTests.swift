@@ -112,7 +112,11 @@ struct LocalDaySimulationTests {
         var tipPaymentIndex: Int?
         var receiptVoids: [ReceiptVoidStep]?
         var lockAttempts: [String]?
+        var itemPayments: [ItemPayment]?
     }
+
+    private struct ItemSelection: Decodable { var line: Int; var quantity: Int; var sharedBy: Int }
+    private struct ItemPayment: Decodable { var paymentIndex: Int; var items: [ItemSelection] }
 
     private struct Expected: Decodable {
         var ttcCents: Int
@@ -496,9 +500,12 @@ struct LocalDaySimulationTests {
                         let extra = $0.extraTenderedCents ?? 0
                         return TenderInput(method: payment($0.method), amount: Money(cents: $0.amountCents), tendered: Money(cents: $0.amountCents + extra), changeGiven: Money(cents: extra))
                     }
+                    let selection = op.itemPayments?.first { $0.paymentIndex == p }?.items.map {
+                        LineSelection(orderItemId: ctx.lines[$0.line].lineId, quantity: $0.quantity, sharedBy: $0.sharedBy)
+                    }
                     let request = PaymentRequest(
                         orderId: order.orderId, tableNumber: table, operatorId: waiterId, terminalId: "T01", tenders: tenders,
-                        requestReceiptPrint: false, tipAmount: Money(cents: p == tipIndex ? (op.tipCents ?? 0) : 0)
+                        requestReceiptPrint: false, tipAmount: Money(cents: p == tipIndex ? (op.tipCents ?? 0) : 0), lines: selection
                     )
                     ctx.receipts.append(try #require(try await api.pay(request).receiptNumber))
                     try await afterPayment(ctx, p)
@@ -862,6 +869,27 @@ struct LocalDaySimulationTests {
             #expect(order.lines.isEmpty && (order.totalTtcAmount?.cents ?? 0) == 0, context)
             #expect(try db.query("SELECT Id FROM FiscalReceipts WHERE OrderId = ?", [.uuid(order.orderId)]).isEmpty, context)
             #expect(replay.zClosures.count == 1, context)
+        }
+        #expect(try await api.verifyChains().isValid, context)
+    }
+
+    /// Paiements par article (p0 à p5) : un reçu version 3 par paiement, parts par ligne cohérentes, chaînes valides (X, Z, FEC suivent par ailleurs le net).
+    @Test(arguments: ["A", "B", "C"])
+    func lesPaiementsParArticleSuiventLeNet(key: String) async throws {
+        let scenario = try Self.scenario()
+        let replay = try await Self.replay(scenario, terminal: key)
+        let api = try #require(replay.api)
+        let db = try #require(replay.db)
+        let context = Comment(rawValue: "graine \(scenario.seed), poste \(key)")
+        let expected = scenario.operations.filter { $0.terminal == key }.reduce(0) { $0 + ($1.itemPayments?.count ?? 0) }
+        let rows = try db.query("SELECT r.Id AS Id, r.TotalTtcAmount AS Total, r.HashVersion AS V FROM FiscalReceipts r WHERE r.VoidedReceiptId IS NULL AND EXISTS (SELECT 1 FROM FiscalReceiptLines l WHERE l.ReceiptId = r.Id AND l.PaidQuantity > 0)")
+        #expect(rows.count == expected, context)
+        for row in rows {
+            let id = try #require(row.uuid("Id"))
+            let lines = try db.query("SELECT CoveredTtcCents AS C, PaidQuantity AS Q, SharedBy AS S, Quantity AS N FROM FiscalReceiptLines WHERE ReceiptId = ?", [.uuid(id)])
+            #expect(row.int("V") == 3, context)
+            #expect(lines.reduce(0) { $0 + ($1.int("C") ?? 0) } == row.int("Total"), context)
+            for line in lines where (line.int("Q") ?? 0) > 0 { #expect((1...12).contains(line.int("S") ?? 0) && line.int("Q") ?? 0 <= line.int("N") ?? 0, context) }
         }
         #expect(try await api.verifyChains().isValid, context)
     }

@@ -3617,6 +3617,419 @@
       "type": "table_order",
       "terminal": "A",
       "waiter": "waiter1",
+      "table": "51",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Bouteille",
+          "quantity": 1,
+          "unitPriceCents": 3200,
+          "taxRatePercent": "20",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1067,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1067,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1066,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p0",
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ]
+        },
+        {
+          "paymentIndex": 1,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 2
+            }
+          ]
+        },
+        {
+          "paymentIndex": 2,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "B",
+      "waiter": "waiter2",
+      "table": "52",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Entrec\u00F4te",
+          "quantity": 3,
+          "unitPriceCents": 2000,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        },
+        {
+          "name": "Eau",
+          "quantity": 1,
+          "unitPriceCents": 300,
+          "taxRatePercent": "5.5",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 4000,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "Cash",
+            "amountCents": 2300,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p1",
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 2,
+              "sharedBy": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "C",
+      "waiter": "waiter3",
+      "table": "53",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Plat",
+          "quantity": 2,
+          "unitPriceCents": 1800,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        },
+        {
+          "name": "Vin",
+          "quantity": 1,
+          "unitPriceCents": 2400,
+          "taxRatePercent": "20",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1200,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1500,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 3300,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p2",
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 1,
+              "quantity": 1,
+              "sharedBy": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "A",
+      "waiter": "waiter4",
+      "table": "54",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Burger",
+          "quantity": 2,
+          "unitPriceCents": 1500,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1500,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1500,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1500,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p3",
+      "receiptVoids": [
+        {
+          "afterPayment": 0,
+          "paymentIndex": 0,
+          "by": "manager",
+          "expect": 200,
+          "stage": 0,
+          "voidSelf": false,
+          "occupyTable": false,
+          "zBlocked": false
+        }
+      ],
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ]
+        },
+        {
+          "paymentIndex": 1,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "B",
+      "waiter": "waiter1",
+      "table": "55",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Menu",
+          "quantity": 2,
+          "unitPriceCents": 1600,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1600,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 1600,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p4",
+      "lockAttempts": [
+        "discount",
+        "comp",
+        "destination"
+      ],
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "C",
+      "waiter": "waiter2",
+      "table": "56",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Plat",
+          "quantity": 2,
+          "unitPriceCents": 1850,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 150,
+          "comp": false
+        },
+        {
+          "name": "Verre",
+          "quantity": 3,
+          "unitPriceCents": 500,
+          "taxRatePercent": "20",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "discount": {
+        "type": "Percentage",
+        "value": "10"
+      },
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 150,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 900,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 3900,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p5",
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 1,
+              "quantity": 1,
+              "sharedBy": 3
+            }
+          ]
+        },
+        {
+          "paymentIndex": 1,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 1,
+              "sharedBy": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "A",
+      "waiter": "waiter1",
       "table": "21",
       "covers": 2,
       "destination": "EatIn",
@@ -5986,74 +6399,74 @@
   ],
   "expected": {
     "A": {
-      "ttcCents": 193014,
-      "htCents": 182754,
-      "receiptCount": 69,
+      "ttcCents": 199214,
+      "htCents": 188148,
+      "receiptCount": 76,
       "vatByRate": {
         "0": 0,
         "2.1": 888,
         "5.5": 1996,
-        "10": 4468,
-        "20": 2908
+        "10": 4740,
+        "20": 3442
       },
       "tenderByMethod": {
-        "Cash": 49644,
-        "CreditCard": 102550,
+        "Cash": 52211,
+        "CreditCard": 106183,
         "GiftCard": 34068,
         "MealVoucher": 8880
       }
     },
     "B": {
-      "ttcCents": 124180,
-      "htCents": 114572,
-      "receiptCount": 44,
+      "ttcCents": 133680,
+      "htCents": 123220,
+      "receiptCount": 48,
       "vatByRate": {
         "0": 0,
         "2.1": 134,
-        "5.5": 1695,
-        "10": 3757,
+        "5.5": 1711,
+        "10": 4593,
         "20": 4022
       },
       "tenderByMethod": {
-        "Cash": 18585,
-        "CreditCard": 91984,
+        "Cash": 20885,
+        "CreditCard": 99184,
         "GiftCard": 14039,
         "MealVoucher": 187
       }
     },
     "C": {
-      "ttcCents": 229373,
-      "htCents": 214161,
-      "receiptCount": 68,
+      "ttcCents": 240323,
+      "htCents": 223833,
+      "receiptCount": 74,
       "vatByRate": {
         "0": 0,
         "2.1": 868,
         "5.5": 2158,
-        "10": 5198,
-        "20": 6988
+        "10": 5852,
+        "20": 7612
       },
       "tenderByMethod": {
-        "Cash": 79196,
-        "CreditCard": 87347,
+        "Cash": 80546,
+        "CreditCard": 96947,
         "GiftCard": 55144,
         "MealVoucher": 7986
       }
     }
   },
   "total": {
-    "ttcCents": 546567,
-    "htCents": 511487,
-    "receiptCount": 181,
+    "ttcCents": 573217,
+    "htCents": 535201,
+    "receiptCount": 198,
     "vatByRate": {
       "0": 0,
       "2.1": 1890,
-      "5.5": 5849,
-      "10": 13423,
-      "20": 13918
+      "5.5": 5865,
+      "10": 15185,
+      "20": 15076
     },
     "tenderByMethod": {
-      "Cash": 147425,
-      "CreditCard": 281881,
+      "Cash": 153642,
+      "CreditCard": 302314,
       "GiftCard": 103251,
       "MealVoucher": 17053
     }

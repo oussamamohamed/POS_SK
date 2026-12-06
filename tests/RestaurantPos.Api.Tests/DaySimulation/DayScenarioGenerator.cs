@@ -7,7 +7,7 @@ namespace RestaurantPos.Api.Tests.DaySimulation;
 /// imposés par la spec (total nul, remise fixe supérieure au total, règlement de 1 centime, règlement fractionné en 5 avec reste).
 /// Toutes les commandes sont soldées (ou annulées) avant le premier <c>z_closure</c> ; les annulations de reçu des commandes sont toutes jouées
 /// avant la Z. La journée se termine par un X puis une Z par poste, un X de la nouvelle période (qui repart de zéro) et une tentative
-/// d'annulation tardive d'un reçu scellé (<c>void_receipt</c>, refusée par l'API). Juste avant le X final, onze commandes imposées
+/// d'annulation tardive d'un reçu scellé (<c>void_receipt</c>, refusée par l'API). Six commandes imposées (<c>p0</c> à <c>p5</c>) paient par article (<see cref="ItemPaymentCases"/>). Juste avant le X final, onze commandes imposées
 /// (<c>v0</c> à <c>v10</c>, sur les trois postes) annulent et corrigent des lignes (<see cref="LineVoidCases"/>).
 /// </summary>
 public static class DayScenarioGenerator
@@ -37,7 +37,8 @@ public static class DayScenarioGenerator
             }
         }
 
-        ops.AddRange(LineVoidCases()); // après les tirages aléatoires : les opérations aléatoires (index, références, valeurs) ne bougent pas
+        ops.AddRange(ItemPaymentCases()); // après les tirages aléatoires : les opérations aléatoires (index, références, valeurs) ne bougent pas
+        ops.AddRange(LineVoidCases());
         ops.AddRange(TerminalKeys.Select(k => new DayOperation("x_report", k)));
         ops.AddRange(TerminalKeys.Select(k => new DayOperation("z_closure", k)));
         ops.AddRange(TerminalKeys.Select(k => new DayOperation("x_report", k))); // nouvelle période : repart de zéro
@@ -93,6 +94,43 @@ public static class DayScenarioGenerator
             Order("m4", "B", "waiter1", "5", 2, [new("Menu midi", 1, 1500, 10m, 5.5m)], null, [[new("CreditCard", 1500)]], destination: null),
             // la même table passée explicitement à emporter : taux à emporter
             Order("m5", "C", "waiter2", "6", 2, [new("Menu midi", 1, 1500, 10m, 5.5m)], null, [[new("CreditCard", 1500)]], destination: "Takeaway"),
+        ];
+    }
+
+    /// <summary>
+    /// Paiements par article (<c>p0</c> à <c>p5</c>, tables 51 à 56) : bouteille à trois puis deux puis seule ; ligne entamée (2 unités sur 3) ;
+    /// mélange par article, parts égales et solde ; annulation d'un reçu par article puis re-paiement ; remise refusée après un paiement par
+    /// article ; deux taux, remise de commande et supplément. Les montants par article sont ceux du devis (l'oracle refuse un écart).
+    /// </summary>
+    private static List<DayOperation> ItemPaymentCases()
+    {
+        static DayOperation Order(string reference, string key, string waiter, string table, DayLine[] lines, DayTender[][] payments, DayItemPayment[] items,
+            DayOrderDiscount? discount = null) =>
+            new("table_order", key, waiter, table, 3, "EatIn", lines, discount, 0, payments.Select(p => (IReadOnlyList<DayTender>)p.ToList()).ToList(),
+                Ref: reference, ItemPayments: items);
+
+        static DayItemPayment Pick(int payment, int line, int quantity, int sharedBy) => new(payment, [new DayItemSelection(line, quantity, sharedBy)]);
+
+        return
+        [
+            // p0 : bouteille de 32,00 € payée à trois (10,67), puis à deux sur le reste (10,67), puis seule (10,66)
+            Order("p0", "A", "waiter1", "51", [new("Bouteille", 1, 3200, 20m)],
+                [[new("Cash", 1067)], [new("CreditCard", 1067)], [new("CreditCard", 1066)]], [Pick(0, 0, 1, 3), Pick(1, 0, 1, 2), Pick(2, 0, 1, 1)]),
+            // p1 : 2 unités sur 3 d'une ligne (40,00 €), puis le solde libre
+            Order("p1", "B", "waiter2", "52", [new("Entrecôte", 3, 2000, 10m), new("Eau", 1, 300, 5.5m)],
+                [[new("CreditCard", 4000)], [new("Cash", 2300)]], [Pick(0, 0, 2, 1)]),
+            // p2 : une ligne à deux convives, une part égale libre, puis le solde
+            Order("p2", "C", "waiter3", "53", [new("Plat", 2, 1800, 10m), new("Vin", 1, 2400, 20m)],
+                [[new("Cash", 1200)], [new("CreditCard", 1500)], [new("CreditCard", 3300)]], [Pick(0, 1, 1, 2)]),
+            // p3 : reçu par article annulé, la ligne redevient payable, re-paiement puis solde libre
+            Order("p3", "A", "waiter4", "54", [new("Burger", 2, 1500, 10m)],
+                [[new("Cash", 1500)], [new("Cash", 1500)], [new("CreditCard", 1500)]], [Pick(0, 0, 1, 1), Pick(1, 0, 1, 1)]) with { ReceiptVoids = [new DayReceiptVoid(0, 0)] },
+            // p4 : remise, offert et changement de mode refusés après un paiement par article (verrou), X inchangé
+            Order("p4", "B", "waiter1", "55", [new("Menu", 2, 1600, 10m)], [[new("CreditCard", 1600)], [new("CreditCard", 1600)]], [Pick(0, 0, 1, 1)])
+                with { LockAttempts = ["discount", "comp", "destination"] },
+            // p5 : deux taux, remise de 10 % et supplément ; une ligne à trois, une autre à deux, puis le solde
+            Order("p5", "C", "waiter2", "56", [new("Plat", 2, 1850, 10m, ModifiersExtraCents: 150), new("Verre", 3, 500, 20m)],
+                [[new("Cash", 150)], [new("CreditCard", 900)], [new("CreditCard", 3900)]], [Pick(0, 1, 1, 3), Pick(1, 0, 1, 2)], new DayOrderDiscount("Percentage", 10m)),
         ];
     }
 

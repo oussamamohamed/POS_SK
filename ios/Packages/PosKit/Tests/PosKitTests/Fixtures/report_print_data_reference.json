@@ -1580,6 +1580,16 @@
                   "totalTtcCents": 11231
                 },
                 {
+                  "productName": "Bouteille",
+                  "quantity": 1,
+                  "totalTtcCents": 3200
+                },
+                {
+                  "productName": "Burger",
+                  "quantity": 2,
+                  "totalTtcCents": 3000
+                },
+                {
                   "productName": "Café",
                   "quantity": 1,
                   "totalTtcCents": 250
@@ -1655,7 +1665,7 @@
                   "totalTtcCents": 1300
                 }
               ],
-              "subtotalTtcCents": 208839
+              "subtotalTtcCents": 215039
             }
           ],
           "tips": [
@@ -1677,8 +1687,8 @@
           "activity": {
             "discountsCents": 15825,
             "compsCents": 9498,
-            "voidCount": 8,
-            "voidCents": 27102
+            "voidCount": 9,
+            "voidCents": 28602
           },
           "cash": null
         }
@@ -1736,8 +1746,13 @@
                 },
                 {
                   "productName": "Eau",
-                  "quantity": 1,
-                  "totalTtcCents": 350
+                  "quantity": 2,
+                  "totalTtcCents": 650
+                },
+                {
+                  "productName": "Entrecôte",
+                  "quantity": 3,
+                  "totalTtcCents": 6000
                 },
                 {
                   "productName": "Entrée",
@@ -1751,8 +1766,8 @@
                 },
                 {
                   "productName": "Menu",
-                  "quantity": 2,
-                  "totalTtcCents": 3200
+                  "quantity": 4,
+                  "totalTtcCents": 6400
                 },
                 {
                   "productName": "Menu enfant",
@@ -1795,7 +1810,7 @@
                   "totalTtcCents": 2400
                 }
               ],
-              "subtotalTtcCents": 132838
+              "subtotalTtcCents": 142338
             }
           ],
           "tips": [
@@ -1886,6 +1901,11 @@
                   "totalTtcCents": 1000
                 },
                 {
+                  "productName": "Plat",
+                  "quantity": 4,
+                  "totalTtcCents": 7600
+                },
+                {
                   "productName": "Poisson",
                   "quantity": 1,
                   "totalTtcCents": 2200
@@ -1902,11 +1922,16 @@
                 },
                 {
                   "productName": "Verre",
+                  "quantity": 4,
+                  "totalTtcCents": 2200
+                },
+                {
+                  "productName": "Vin",
                   "quantity": 1,
-                  "totalTtcCents": 700
+                  "totalTtcCents": 2400
                 }
               ],
-              "subtotalTtcCents": 240298
+              "subtotalTtcCents": 251798
             }
           ],
           "tips": [
@@ -1918,7 +1943,7 @@
           "totalTipsCents": 300,
           "hasGlobalDiscount": true,
           "activity": {
-            "discountsCents": 10925,
+            "discountsCents": 11475,
             "compsCents": 8835,
             "voidCount": 9,
             "voidCents": 34574

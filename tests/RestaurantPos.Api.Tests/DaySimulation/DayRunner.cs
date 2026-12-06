@@ -327,11 +327,24 @@ public static class DayRunner
             int tipIndex = op.TipPaymentIndex ?? (payments.Count - 1);
             for (int p = 0; p < payments.Count; p++)
             {
+                var items = op.ItemPayments?.FirstOrDefault(ip => ip.PaymentIndex == p)?.Items;
+                var selection = items?.Select(i => new LineSelectionRequest(voids.Lines[i.Line].LineId, i.Quantity, i.SharedBy)).ToList();
+                if (selection is not null)
+                {
+                    // Le devis ne code rien et doit égaler les règlements, pourboire exclu.
+                    var quote = await SendAsync(client, HttpMethod.Post, "/api/checkout/lines-quote", new LineQuoteRequest(orderId, selection), waiter.Token);
+                    decimal expected = Euros(payments[p].Sum(t => t.AmountCents) - (p == tipIndex ? op.TipCents : 0));
+                    if (quote.GetProperty("amount").GetDecimal() != expected)
+                    {
+                        throw new InvalidOperationException($"{op.Ref} règlement {p} : devis {quote.GetProperty("amount").GetDecimal()} ≠ {expected}");
+                    }
+                }
+
                 var paid = await SendAsync(client, HttpMethod.Post, "/api/checkout/pay", new PaymentSettlementRequest(
                     orderId, table, waiter.Id,
                     payments[p].Select(t => new TenderItemRequest(Enum.Parse<PaymentMethod>(t.Method), Euros(t.AmountCents),
                         Euros(t.AmountCents + t.ExtraTenderedCents), Euros(t.ExtraTenderedCents))).ToList(),
-                    TipAmount: p == tipIndex ? Euros(op.TipCents) : 0m), waiter.Token);
+                    TipAmount: p == tipIndex ? Euros(op.TipCents) : 0m, Lines: selection), waiter.Token);
                 voids.Receipts.Add(await ReceiptAsync(paid));
                 await AfterPaymentAsync(voids, p);
             }
@@ -418,7 +431,7 @@ public static class DayRunner
                     new ApplyOrderDiscountRequest(Enum.Parse<DiscountType>(discount.Type), discount.Value, "Geste commercial", Manager.Id), Manager.Token);
             }
 
-            if (!lines.Any(x => x.Line.Comp) && op.LineVoids is not { Count: > 0 } && op.LockAttempts is not { Count: > 0 })
+            if (!lines.Any(x => x.Line.Comp) && op.LineVoids is not { Count: > 0 } && op.LockAttempts is not { Count: > 0 } && op.ItemPayments is not { Count: > 0 })
             {
                 return [];
             }

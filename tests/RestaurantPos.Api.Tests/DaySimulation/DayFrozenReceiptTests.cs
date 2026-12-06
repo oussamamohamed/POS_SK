@@ -17,7 +17,7 @@ public class DayFrozenReceiptTests(DayFixture day) : IClassFixture<DayFixture>
     public void AfterTheFirstReceipt_DiscountCompAndDestinationAreRefusedWithoutChangingTheX()
     {
         var expected = day.Scenario.Operations.Where(o => o.LockAttempts is { Count: > 0 }).SelectMany(o => o.LockAttempts!.Select(a => (Ref: o.Ref!, Action: a))).ToList();
-        expected.Should().HaveCount(5, "v29 : 3 tentatives, v30 : 2");
+        expected.Should().HaveCount(8, "v29 : 3 tentatives, v30 : 2, p4 : 3");
         day.Run.LockAttempts.Select(a => (a.Ref, a.Action)).Should().Equal(expected);
         foreach (var attempt in day.Run.LockAttempts)
         {

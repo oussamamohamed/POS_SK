@@ -269,7 +269,7 @@ public static class DayLedgerOracle
 
     /// <summary>Montant d'un reçu ventilé par groupe de taux, en passant par ce qui reste à couvrir de chaque ligne.</summary>
     private static (long[] ByRate, long[] ByLine) ReceiptShares(
-        DayOperation op, List<DayLine> lines, decimal[] rates, long[] orderShares, long fiscal, IReadOnlyList<Sale> active)
+        DayOperation op, List<DayLine> lines, decimal[] rates, long[] orderShares, long fiscal, IReadOnlyList<Sale> active, IReadOnlyList<DayItemSelection>? items = null)
     {
         var nets = new long[lines.Count];
         for (int g = 0; g < rates.Length; g++)
@@ -284,7 +284,26 @@ public static class DayLedgerOracle
 
         // Les lignes ne sont retirées que sans reçu actif : la position d'une ligne reste stable tant qu'elle est couverte.
         long[] remaining = nets.Select((n, i) => Math.Max(0, n - active.Sum(a => i < a.Covered.Length ? a.Covered[i] : 0))).ToArray();
-        long[] covered = Allocate(fiscal, remaining);
+        long[] covered;
+        if (items is not null)
+        {
+            // Paiement par article : valeur des unités choisies (parts égales du net de la ligne, plafonnée à son reste), puis première part entre les convives.
+            covered = new long[lines.Count];
+            foreach (var item in items)
+            {
+                long value = Math.Min(SplitEqually(nets[item.Line], lines[item.Line].Quantity).Take(item.Quantity).Sum(), remaining[item.Line]);
+                covered[item.Line] = SplitEqually(value, item.SharedBy)[0];
+            }
+
+            if (covered.Sum() != fiscal)
+            {
+                throw new InvalidOperationException($"{op.Ref} : le devis par article ({covered.Sum()}) diffère du règlement ({fiscal})");
+            }
+
+            return (rates.Select(r => Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == r).Sum(i => covered[i])).ToArray(), covered);
+        }
+
+        covered = Allocate(fiscal, remaining);
         long[] extra = Allocate(fiscal - covered.Sum(), nets);
         covered = covered.Select((c, i) => c + extra[i]).ToArray();
         return (rates.Select(r => Enumerable.Range(0, lines.Count).Where(i => Rate(op, lines[i]) == r).Sum(i => covered[i])).ToArray(), covered);
@@ -365,7 +384,8 @@ public static class DayLedgerOracle
             long fiscal = Math.Clamp(hasTip ? Math.Min(paid, Math.Max(0, total - fiscalPaidSoFar)) : paid, 0, total);
             long receiptTip = Math.Max(0, paid - fiscal);
             fiscalPaidSoFar += fiscal;
-            var (shares, covered) = ReceiptShares(op, lines, rates, orderShares, fiscal, sales.Where(x => !cancelled.Contains(x)).ToList());
+            var (shares, covered) = ReceiptShares(op, lines, rates, orderShares, fiscal, sales.Where(x => !cancelled.Contains(x)).ToList(),
+                op.ItemPayments?.FirstOrDefault(ip => ip.PaymentIndex == p)?.Items);
             long ht = 0;
             var vat = new long[groups.Count];
             var htByGroup = new long[groups.Count];
@@ -467,6 +487,9 @@ public static class DayLedgerOracle
         long ht = (long)Math.Round(ttc / (1m + (rate / 100m)), MidpointRounding.AwayFromZero);
         return (ht, ttc - ht);
     }
+
+    /// <summary>Parts égales d'un montant : le reste, un centime chacune, aux premières parts.</summary>
+    private static long[] SplitEqually(long total, int parts) => Enumerable.Range(0, parts).Select(i => (total / parts) + (i < total % parts ? 1 : 0)).ToArray();
 
     /// <summary>Plus fort reste avec des entiers exacts (BigInteger), ordre des groupes pour départager.</summary>
     private static long[] Allocate(long total, long[] weights)
