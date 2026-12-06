@@ -4029,6 +4029,107 @@
     {
       "type": "table_order",
       "terminal": "A",
+      "waiter": "waiter3",
+      "table": "57",
+      "covers": 3,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Entrec\u00F4te",
+          "quantity": 2,
+          "unitPriceCents": 2000,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        },
+        {
+          "name": "Eau",
+          "quantity": 1,
+          "unitPriceCents": 300,
+          "taxRatePercent": "5.5",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 4000,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "Cash",
+            "amountCents": 250,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 550,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "p6",
+      "lineVoids": [
+        {
+          "phase": "part_paid",
+          "line": 0,
+          "quantity": 1,
+          "reason": "Erreur de saisie",
+          "by": "manager",
+          "expect": 409,
+          "code": "order_has_receipts",
+          "reAdd": 0,
+          "legacy": false,
+          "unknownLine": false,
+          "unknownOrder": false,
+          "addDraft": {
+            "name": "Caf\u00E9",
+            "quantity": 2,
+            "unitPriceCents": 250,
+            "taxRatePercent": "20",
+            "modifiersExtraCents": 0,
+            "comp": false
+          }
+        }
+      ],
+      "lockAttempts": [
+        "exhausted"
+      ],
+      "itemPayments": [
+        {
+          "paymentIndex": 0,
+          "items": [
+            {
+              "line": 0,
+              "quantity": 2,
+              "sharedBy": 1
+            }
+          ]
+        },
+        {
+          "paymentIndex": 1,
+          "items": [
+            {
+              "line": 2,
+              "quantity": 2,
+              "sharedBy": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "A",
       "waiter": "waiter1",
       "table": "21",
       "covers": 2,
@@ -6399,19 +6500,19 @@
   ],
   "expected": {
     "A": {
-      "ttcCents": 199214,
-      "htCents": 188148,
-      "receiptCount": 76,
+      "ttcCents": 204014,
+      "htCents": 192484,
+      "receiptCount": 79,
       "vatByRate": {
         "0": 0,
         "2.1": 888,
-        "5.5": 1996,
-        "10": 4740,
-        "20": 3442
+        "5.5": 2012,
+        "10": 5104,
+        "20": 3526
       },
       "tenderByMethod": {
-        "Cash": 52211,
-        "CreditCard": 106183,
+        "Cash": 52461,
+        "CreditCard": 110733,
         "GiftCard": 34068,
         "MealVoucher": 8880
       }
@@ -6454,19 +6555,19 @@
     }
   },
   "total": {
-    "ttcCents": 573217,
-    "htCents": 535201,
-    "receiptCount": 198,
+    "ttcCents": 578017,
+    "htCents": 539537,
+    "receiptCount": 201,
     "vatByRate": {
       "0": 0,
       "2.1": 1890,
-      "5.5": 5865,
-      "10": 15185,
-      "20": 15076
+      "5.5": 5881,
+      "10": 15549,
+      "20": 15160
     },
     "tenderByMethod": {
-      "Cash": 153642,
-      "CreditCard": 302314,
+      "Cash": 153892,
+      "CreditCard": 306864,
       "GiftCard": 103251,
       "MealVoucher": 17053
     }
@@ -6810,6 +6911,9 @@
     }
   ],
   "expectedLineVoidTotals": {
+    "p6": [
+      null
+    ],
     "v0": [
       1300
     ],
@@ -6907,6 +7011,18 @@
     ]
   },
   "expectedTicketLines": {
+    "p6": [
+      {
+        "line": 0,
+        "sent": 2,
+        "cancelled": 0
+      },
+      {
+        "line": 1,
+        "sent": 1,
+        "cancelled": 0
+      }
+    ],
     "v0": [
       {
         "line": 0,

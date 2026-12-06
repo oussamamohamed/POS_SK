@@ -301,6 +301,13 @@ struct LocalDaySimulationTests {
                         try await api.applyDiscount(orderId: ctx.orderId, type: .percentage, value: 5, reason: "Tentative après reçu", operatorId: manager)
                     case "comp":
                         try await api.compItem(orderId: ctx.orderId, lineId: ctx.lines[0].lineId, reason: "Tentative après reçu", operatorId: manager)
+                    case "exhausted":
+                        // ligne déjà soldée par article : refus avant tout reçu (409 line_exhausted)
+                        let cash = TenderInput(method: .cash, amount: Money(cents: 4000), tendered: Money(cents: 4000), changeGiven: Money(cents: 0))
+                        let selection = [LineSelection(orderItemId: ctx.lines[0].lineId, quantity: 2, sharedBy: 1)]
+                        _ = try await api.pay(PaymentRequest(
+                            orderId: ctx.orderId, tableNumber: ctx.table, operatorId: manager, terminalId: "T01", tenders: [cash],
+                            requestReceiptPrint: false, tipAmount: Money(cents: 0), lines: selection))
                     default:
                         try await api.setDestination(orderId: ctx.orderId, destination: .takeaway)
                     }

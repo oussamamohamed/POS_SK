@@ -98,9 +98,10 @@ public static class DayScenarioGenerator
     }
 
     /// <summary>
-    /// Paiements par article (<c>p0</c> à <c>p5</c>, tables 51 à 56) : bouteille à trois puis deux puis seule ; ligne entamée (2 unités sur 3) ;
+    /// Paiements par article (<c>p0</c> à <c>p6</c>, tables 51 à 57) : bouteille à trois puis deux puis seule ; ligne entamée (2 unités sur 3) ;
     /// mélange par article, parts égales et solde ; annulation d'un reçu par article puis re-paiement ; remise refusée après un paiement par
-    /// article ; deux taux, remise de commande et supplément. Les montants par article sont ceux du devis (l'oracle refuse un écart).
+    /// article ; deux taux, remise de commande et supplément ; ligne soldée puis retentée (<c>line_exhausted</c>), article ajouté après le
+    /// premier règlement, payé par article, puis solde libre. Les montants par article sont ceux du devis (l'oracle refuse un écart).
     /// </summary>
     private static List<DayOperation> ItemPaymentCases()
     {
@@ -131,6 +132,14 @@ public static class DayScenarioGenerator
             // p5 : deux taux, remise de 10 % et supplément ; une ligne à trois, une autre à deux, puis le solde
             Order("p5", "C", "waiter2", "56", [new("Plat", 2, 1850, 10m, ModifiersExtraCents: 150), new("Verre", 3, 500, 20m)],
                 [[new("Cash", 150)], [new("CreditCard", 900)], [new("CreditCard", 3900)]], [Pick(0, 1, 1, 3), Pick(1, 0, 1, 2)], new DayOrderDiscount("Percentage", 10m)),
+            // p6 : entrecôtes soldées par article (ligne épuisée : une seconde tentative est refusée), café ajouté ensuite (ligne 2), payé à deux, puis le solde
+            Order("p6", "A", "waiter3", "57", [new("Entrecôte", 2, 2000, 10m), new("Eau", 1, 300, 5.5m)],
+                [[new("CreditCard", 4000)], [new("Cash", 250)], [new("CreditCard", 550)]], [Pick(0, 0, 2, 1), Pick(1, 2, 2, 2)])
+                with
+                {
+                    LockAttempts = ["exhausted"],
+                    LineVoids = [new("part_paid", 0, 1, Expect: 409, Code: "order_has_receipts", AddDraft: new DayLine("Café", 2, 250, 20m))],
+                },
         ];
     }
 

@@ -496,9 +496,12 @@ public static class DayRunner
                     "discount" => ($"/api/orders/{ctx.OrderId}/discount", new ApplyOrderDiscountRequest(DiscountType.Percentage, 5m, "Tentative après reçu", Manager.Id)),
                     "comp" => ($"/api/orders/{ctx.OrderId}/items/{ctx.Lines[0].LineId}/comp", new CompOrderItemRequest("Tentative après reçu", Manager.Id)),
                     "destination" => ($"/api/orders/{ctx.OrderId}/destination", new SwitchDestinationRequest(OrderDestination.Takeaway)),
+                    // ligne déjà soldée par article : refus avant tout reçu (409 line_exhausted)
+                    "exhausted" => ("/api/checkout/pay", new PaymentSettlementRequest(ctx.OrderId, ctx.Table, ctx.Waiter.Id,
+                        [new TenderItemRequest(PaymentMethod.Cash, 40m, 40m, 0m)], Lines: [new LineSelectionRequest(ctx.Lines[0].LineId, 2, 1)])),
                     _ => throw new NotSupportedException($"Tentative inconnue : {action}"),
                 };
-                var (status, body) = await TrySendAsync(ctx.Client, HttpMethod.Post, request.Url, request.Body, Manager.Token);
+                var (status, body) = await TrySendAsync(ctx.Client, HttpMethod.Post, request.Url, request.Body, action == "exhausted" ? ctx.Waiter.Token : Manager.Token);
                 var after = await SendAsync(ctx.Client, HttpMethod.Get, $"/api/fiscal/x-report?terminalId={TerminalIds[ctx.Key]}", null, Manager.Token);
                 string? code = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("code", out var c) ? c.GetString() : null;
                 LockAttempts.Add(new DayLockAttempt(ctx.Op.Ref!, action, status, code, before, after));

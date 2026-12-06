@@ -1591,8 +1591,8 @@
                 },
                 {
                   "productName": "Café",
-                  "quantity": 1,
-                  "totalTtcCents": 250
+                  "quantity": 3,
+                  "totalTtcCents": 750
                 },
                 {
                   "productName": "Champagne",
@@ -1603,6 +1603,16 @@
                   "productName": "Côte de bœuf",
                   "quantity": 1,
                   "totalTtcCents": 2800
+                },
+                {
+                  "productName": "Eau",
+                  "quantity": 1,
+                  "totalTtcCents": 300
+                },
+                {
+                  "productName": "Entrecôte",
+                  "quantity": 2,
+                  "totalTtcCents": 4000
                 },
                 {
                   "productName": "Menu",
@@ -1665,7 +1675,7 @@
                   "totalTtcCents": 1300
                 }
               ],
-              "subtotalTtcCents": 215039
+              "subtotalTtcCents": 219839
             }
           ],
           "tips": [
