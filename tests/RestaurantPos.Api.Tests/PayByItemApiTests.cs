@@ -122,6 +122,51 @@ public class PayByItemApiTests : IDisposable
     }
 
     [Fact]
+    public async Task ItemsAddedAfterAByItemPayment_WithOrderDiscount_NeverQuoteMoreThanTheBalance()
+    {
+        await StartAsync();
+        Guid orderId, a, c;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var order = new Order { TableNumber = "PI9", Status = OrderStatus.Open, Destination = OrderDestination.EatIn, GlobalDiscountType = DiscountType.Percentage, GlobalDiscountValue = 10m };
+            var start = DateTimeOffset.UtcNow;
+            OrderItem Item(string name, long cents, int tick) => new()
+            {
+                OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = name, Quantity = 1, UnitPrice = Money.FromCents(cents),
+                TaxRatePercent = 10m, OrderedAtUtc = start.AddTicks(tick),
+            };
+            var itemA = Item("A", 314, 0);
+            var itemC = Item("C", 500, 1);
+            order.Items.AddRange([itemA, itemC]);
+            db.Orders.Add(order);
+            db.DiningTables.Add(new DiningTable { TableNumber = "PI9", ActiveOrderId = order.Id, Status = TableStatus.Occupied, CoversCount = 2 });
+            await db.SaveChangesAsync();
+            (orderId, a, c) = (order.Id, itemA.Id, itemC.Id);
+        }
+
+        var seeded = new Seeded(orderId, "PI9", a, c, c);
+        var quoteA = await (await _client.PostAsJsonAsync("/api/checkout/lines-quote", new LineQuoteRequest(orderId, Pick(a)))).Content.ReadFromJsonAsync<JsonElement>();
+        (await PayAsync(seeded, quoteA.GetProperty("amount").GetDecimal(), Pick(a))).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        Guid b;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var itemB = new OrderItem { OrderId = orderId, ProductId = Guid.NewGuid(), ProductName = "B", Quantity = 1, UnitPrice = Money.FromCents(134), TaxRatePercent = 10m, OrderedAtUtc = DateTimeOffset.UtcNow.AddSeconds(1) };
+            db.OrderItems.Add(itemB);
+            await db.SaveChangesAsync();
+            b = itemB.Id;
+        }
+
+        var both = new List<LineSelectionRequest> { new(c, 1, 1), new(b, 1, 1) };
+        var quote = await (await _client.PostAsJsonAsync("/api/checkout/lines-quote", new LineQuoteRequest(orderId, both))).Content.ReadFromJsonAsync<JsonElement>();
+        var response = await PayAsync(seeded, quote.GetProperty("amount").GetDecimal(), both);
+        // Soit le paiement passe, soit il est refusé avant tout débit (montant incohérent), jamais un échec après le TPE.
+        if (response.StatusCode != HttpStatusCode.OK) await ShouldFailAsync(response, HttpStatusCode.BadRequest, "amount_mismatch");
+    }
+
+    [Fact]
     public async Task Quote_DoesNotWrite_AndMatchesPay()
     {
         await StartAsync();

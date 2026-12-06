@@ -180,6 +180,8 @@ public final class TicketStore {
     /// Encaissement pas encore réussi et sa clé d'idempotence : la même tant que la même demande échoue (réponse perdue, refus),
     /// renouvelée après un succès (deux parts identiques d'un partage sont deux encaissements) ou quand la demande change.
     @ObservationIgnored private var pendingPayment: (request: String, key: UUID)?
+    /// Paiement par article pas encore réussi : sélection, moyen, pourboire et montant du devis, rejoués à l'identique à la relance.
+    @ObservationIgnored private var pendingByItem: (selection: [LineSelection], method: PaymentMethod, tip: Money, base: Money)?
     /// Idem pour l'envoi des brouillons au serveur (`commitDrafts`) : oubliée dès que le serveur a répondu par un succès.
     @ObservationIgnored private var pendingItems: (request: String, key: UUID)?
 
@@ -492,7 +494,7 @@ public final class TicketStore {
         itemQuote = nil
     }
 
-    public func clearItemSelection() { itemSelection = []; itemQuote = nil }
+    public func clearItemSelection() { itemSelection = []; itemQuote = nil; pendingByItem = nil }
 
     /// Devis de la sélection (rien n'est écrit) ; un refus s'affiche et vide le devis.
     @discardableResult
@@ -511,10 +513,20 @@ public final class TicketStore {
 
     /// Encaisse la sélection : devis, puis règlement du montant du devis (+ pourboire). La sélection est vidée si le règlement passe.
     public func payByItem(method: PaymentMethod, tendered: Money? = nil, printReceipt: Bool = false, tip: Money = .zero) async -> CheckoutOutcome? {
-        guard let quote = await refreshItemQuote() else { return nil }
         let chosen = itemSelection
-        let amount = quote.amount + tip
+        // Relance après un échec (réponse perdue) : même sélection, même montant, donc même clé : le serveur rejoue le reçu déjà écrit.
+        // Un nouveau devis changerait le montant (le reste a baissé) et ferait payer deux fois.
+        let base: Money
+        if let pending = pendingByItem, pending.selection == chosen, pending.method == method, pending.tip == tip {
+            base = pending.base
+        } else {
+            guard let quote = await refreshItemQuote() else { return nil }
+            base = quote.amount
+            pendingByItem = (chosen, method, tip, base)
+        }
+        let amount = base + tip
         guard let outcome = await pay(method: method, amount: amount, tendered: tendered ?? amount, printReceipt: printReceipt, tip: tip, lines: chosen) else { return nil }
+        pendingByItem = nil
         for choice in chosen { lastSharedBy[choice.orderItemId] = choice.sharedBy }
         itemSelection = []
         itemQuote = nil

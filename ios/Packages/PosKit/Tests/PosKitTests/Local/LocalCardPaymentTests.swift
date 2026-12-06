@@ -56,6 +56,17 @@ struct LocalCardPaymentTests {
         #expect(await terminal.amounts == [Money(cents: 1950), Money(cents: 1950)])
     }
 
+    @Test func byItemSelectionMismatch_RefusedBeforeTheTerminalIsCharged() async throws {
+        let api = try await makeLocalAPI()
+        let terminal = ScriptedTerminal(.approved)
+        await api.setCardTerminal(terminal)
+        let order = try await seat(api)
+        var request = localPayment(order, table: "T1", tenders: [localTender(.creditCard, 700)])
+        request.lines = [LineSelection(orderItemId: order.lines[0].lineId, quantity: 1, sharedBy: 3)]
+        await #expect(throws: APIError.server(status: 400, message: "Les règlements ne correspondent pas aux articles choisis.")) { try await api.pay(request) }
+        #expect(await terminal.amounts.isEmpty)
+    }
+
     @Test func unavailableTerminalWritesNothing() async throws {
         let api = try await makeLocalAPI()
         await api.setCardTerminal(ScriptedTerminal(.unavailable))

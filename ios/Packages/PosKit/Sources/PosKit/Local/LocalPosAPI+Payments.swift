@@ -96,6 +96,7 @@ extension LocalPosAPI {
         guard request.tipAmount >= .zero else { throw APIError.server(status: 400, message: "Montant de pourboire invalide.") }
         // TPE : le montant part au terminal avant toute écriture ; refus ou délai = rien n'est soldé, l'opérateur relance.
         let orderId = try request.orderId ?? floorRepository.table(request.tableNumber)?.activeOrderId
+        try checkSelectionBeforeCharge(request, orderId: orderId)
         let card = try await chargeCard(request.tenders.map { ($0.method, $0.amount) }, orderId: orderId) { $0 + request.tipAmount }
         do {
             return try await recordPayment(request)
@@ -103,6 +104,18 @@ extension LocalPosAPI {
             logCardNotRecorded(card, orderId: orderId)
             throw error
         }
+    }
+
+    /// Comme le .NET : une sélection invalide ou un montant qui ne correspond pas est refusé avant tout débit du TPE.
+    private func checkSelectionBeforeCharge(_ request: PaymentRequest, orderId: UUID?) throws {
+        guard let lines = request.lines, let orderId, let order = try orderRepository.order(id: orderId) else { return }
+        do {
+            let quote = try FiscalReceiptMath.quote(order: order, selection: lines, coveredByItem: try fiscalRepository.coveredByItem(orderId: orderId))
+            let offered = request.tenders.reduce(0) { $0 + $1.amount.cents }
+            let (total, tip, paid) = try balance(of: order)
+            // Parts arrondies après un ajout d'articles : jamais plus que le reste dû (le .NET refuse de même avant le TPE).
+            guard offered - request.tipAmount.cents == quote.totalCents, quote.totalCents <= max(0, (total + tip - paid).cents) else { throw LineSelectionError.amountMismatch }
+        } catch let error as LineSelectionError { throw error.apiError }
     }
 
     private func recordPayment(_ request: PaymentRequest) async throws -> PaymentResult {

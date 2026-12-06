@@ -111,6 +111,7 @@ public static class CheckoutEndpoints
             // Paiement par article : le serveur recalcule le montant ; tout refus tombe avant le pourboire, le TPE et l'écriture.
             var selection = req.Lines?.Select(l => new ReceiptLineSelection(l.OrderItemId, l.Quantity, l.SharedBy)).ToList();
             LineQuote? lineQuote = null;
+            using var orderGate = selection is not null ? await OrderPaymentGate.EnterAsync(orderId, http.RequestAborted) : null;
             if (selection is not null)
             {
                 try
@@ -123,6 +124,13 @@ public static class CheckoutEndpoints
                 }
 
                 if (tenderRequests.Sum(t => t.AmountInCents) - Math.Max(0, (long)Math.Round(req.TipAmount * 100)) != lineQuote.TotalCents)
+                {
+                    return LineSelectionFailure(new LineSelectionException("amount_mismatch"));
+                }
+
+                // Ajout d'articles après un paiement par article : les parts arrondies peuvent dépasser le reste ; refusé avant le TPE, jamais après.
+                var dueOrder = await db.Orders.Include(o => o.Items).FirstAsync(o => o.Id == orderId, http.RequestAborted);
+                if (lineQuote.TotalCents > PaymentSettlementRules.DueCents(dueOrder, await PaymentSettlementRules.PaidCentsAsync(db, orderId)))
                 {
                     return LineSelectionFailure(new LineSelectionException("amount_mismatch"));
                 }
