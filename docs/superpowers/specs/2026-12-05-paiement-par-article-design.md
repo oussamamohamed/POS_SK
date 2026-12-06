@@ -1,6 +1,6 @@
 # Paiement par article : conception
 
-Date : 2026-12-05, révisée le 2026-12-06 sur les [reçus à lignes figées](2026-12-05-recus-lignes-signees-design.md) (livrés). Statut : à valider.
+Date : 2026-12-05, révisée le 2026-12-06 sur les [reçus à lignes figées](2026-12-05-recus-lignes-signees-design.md) (livrés). Statut : livré.
 
 ## Intention
 

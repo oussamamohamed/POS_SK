@@ -122,3 +122,7 @@ La formule de signature version 2, réécrite d'après la notice jointe aux arch
 Exigences : § 50 (détail ligne par ligne), § 130 (justificatifs issus des données d'origine) et § 230 (notice en français) sont traités par le code ; à faire confirmer par un certificateur. § 80, 100, 155, 170 et 180 restent partiels : points 3, 4 et 8 de la liste ci-dessus non faits. § 270 à 390 : toujours aucun certificat ni attestation. **Le logiciel n'est pas déclaré conforme.**
 
 iPad autonome : mêmes règles, parité vérifiée par fixtures et tests ; altérations non rejouées sur une base iPad.
+
+## Paiement par article (reçus version 3)
+
+Branche `feature/paiement-par-article`, 06/12/2026. Les lignes figées portent `PaidQuantity` et `SharedBy`, signés en version 3 (`FiscalHashingTests`: toute modification de l'un ou de l'autre change la signature ; la version 2 les ignore). Les chaînes, X, Z, FEC et archives sont comparées entre .NET et iPad par la journée simulée (cas bouteille à 3/2/1, ligne entamée, annulation d'un reçu par article, remise refusée après paiement par article). Non rejoué : altération directe en base de `PaidQuantity` / `SharedBy` sur une copie (couverte seulement au niveau du calcul de signature). La notice jointe aux archives est à faire relire par l'organisme certificateur.
