@@ -17,12 +17,19 @@ struct PaymentSheet: View {
     @State private var result: TicketStore.CheckoutOutcome?
     @State private var showsRoomCharge = false
     @State private var isPaying = false
+    @State private var byItem = false
 
     private var isCounter: Bool { model.ticket.isCounter }
 
+    /// Par article : montant du devis de la sélection ; le pourboire n'est proposé que si la sélection solde la note.
+    private var itemAmount: Money { model.ticket.itemQuote?.amount ?? .zero }
+    private var itemSettles: Bool { byItem && itemAmount.cents > 0 && itemAmount >= model.ticket.amountDue }
+    private var tipAmount: Money { byItem && !itemSettles ? .zero : plan.tipAmount }
+    private var collectAmount: Money { byItem ? itemAmount + tipAmount : plan.amountToCollect }
+
     private var tendered: Money {
         if method == .cash || method == .mealVoucher, let value = Money.parse(tenderedText) { return value }
-        return plan.amountToCollect
+        return collectAmount
     }
 
     var body: some View {
@@ -35,6 +42,7 @@ struct PaymentSheet: View {
         }
         .padding(28)
         .presentationDetents([.large])
+        .wideSheet()
         .interactiveDismissDisabled(isPaying)
         .onAppear { plan = PaymentPlan(due: model.ticket.amountDue, splitGuests: splitGuests) }
         .sheet(isPresented: $showsRoomCharge) {
@@ -54,20 +62,21 @@ struct PaymentSheet: View {
                 SheetHeader(title: String(localized: "payment.sheet_title"), subtitle: model.ticket.title) { dismiss() }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(plan.partLabel ?? String(localized: "payment.to_collect_label")).font(.headline).foregroundStyle(Theme.inkMuted)
-                    Text(plan.amountToCollect.formatted)
+                    Text(byItem ? String(localized: "payment.this_person") : (plan.partLabel ?? String(localized: "payment.to_collect_label"))).font(.headline).foregroundStyle(Theme.inkMuted)
+                    Text(collectAmount.formatted)
                         .font(Font.posMono(56, .bold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .environment(\.layoutDirection, .leftToRight)
                         .accessibilityIdentifier("payment.amount")
-                    if plan.tipAmount.cents > 0 {
-                        Text("payment.tip_included \(plan.tipAmount.formatted)").font(.subheadline).foregroundStyle(Theme.inkMuted)
+                    if tipAmount.cents > 0 {
+                        Text("payment.tip_included \(tipAmount.formatted)").font(.subheadline).foregroundStyle(Theme.inkMuted)
                     }
                 }
 
                 splitSection
-                if !plan.isSplit { tipSection }
+                if byItem { ItemSelectionView() }
+                if !plan.isSplit && (!byItem || itemSettles) { tipSection }
                 if isCounter { counterOptions } else { printReceiptToggle }
                 Spacer(minLength: 0)
             }
@@ -92,7 +101,7 @@ struct PaymentSheet: View {
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("payment.method.\(m)")
                     }
-                    if !isCounter && !plan.isSplit {
+                    if !isCounter && !plan.isSplit && !byItem {
                         Button { showsRoomCharge = true } label: {
                             Label("payment.room_charge_label", systemImage: "bed.double")
                                 .font(.headline)
@@ -113,7 +122,7 @@ struct PaymentSheet: View {
                 ActionButton(title: validateTitle, systemImage: "checkmark.seal.fill", isLoading: isPaying, kind: .primary) {
                     Task { await pay() }
                 }
-                .disabled(plan.amountToCollect.cents <= 0)
+                .disabled(collectAmount.cents <= 0)
                 .accessibilityIdentifier("payment.validate")
             }
             .frame(width: 380)
@@ -123,17 +132,26 @@ struct PaymentSheet: View {
     private var availableMethods: [PaymentMethod] { [.creditCard, .cash, .mealVoucher] }
 
     private var validateTitle: String {
-        if method == .cash, tendered > plan.amountToCollect {
-            return String(localized: "payment.validate_with_change \(OrderMath.change(tendered: tendered, due: plan.amountToCollect).formatted)")
+        if method == .cash, tendered > collectAmount {
+            return String(localized: "payment.validate_with_change \(OrderMath.change(tendered: tendered, due: collectAmount).formatted)")
         }
         return String(localized: "payment.validate_method \(method.label.lowercased())")
     }
 
     private var splitSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("payment.split_mode_label", selection: Binding(get: { plan.isSplit }, set: { plan.setGuests($0 ? 2 : nil) })) {
-                Text("payment.split_full_bill").tag(false)
-                Text("payment.split_equal_parts").tag(true)
+            Picker("payment.split_mode_label", selection: Binding(
+                get: { byItem ? 2 : plan.isSplit ? 1 : 0 },
+                set: { mode in
+                    byItem = mode == 2
+                    plan.setGuests(mode == 1 ? 2 : nil)
+                    model.ticket.clearItemSelection()
+                    if byItem { Task { _ = try? await model.ticket.commitDrafts() } } // les lignes doivent exister côté serveur pour être choisies
+                }
+            )) {
+                Text("payment.split_full_bill").tag(0)
+                Text("payment.split_equal_parts").tag(1)
+                if !isCounter { Text("payment.split_by_item").tag(2) }
             }
             .pickerStyle(.segmented)
             .disabled(plan.paidParts > 0)
@@ -222,21 +240,21 @@ struct PaymentSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(method == .cash ? "payment.cash_tendered_label" : "payment.voucher_face_value_label").font(.subheadline.weight(.semibold))
             HStack(spacing: 8) {
-                ForEach(OrderMath.suggestedCashAmounts(for: plan.amountToCollect), id: \.self) { amount in
-                    Button(amount == plan.amountToCollect ? String(localized: "order.exact_amount") : amount.formatted) { tenderedText = amount.plain }
+                ForEach(OrderMath.suggestedCashAmounts(for: collectAmount), id: \.self) { amount in
+                    Button(amount == collectAmount ? String(localized: "order.exact_amount") : amount.formatted) { tenderedText = amount.plain }
                         .buttonStyle(.bordered)
                         .environment(\.layoutDirection, .leftToRight)
-                        .accessibilityIdentifier(amount == plan.amountToCollect ? "payment.cash.exact" : "payment.cash.\(amount.cents / 100)")
+                        .accessibilityIdentifier(amount == collectAmount ? "payment.cash.exact" : "payment.cash.\(amount.cents / 100)")
                 }
             }
             HStack {
-                Text(tenderedText.isEmpty ? plan.amountToCollect.formatted : (Money.parse(tenderedText)?.formatted ?? tenderedText))
+                Text(tenderedText.isEmpty ? collectAmount.formatted : (Money.parse(tenderedText)?.formatted ?? tenderedText))
                     .font(.title2.monospacedDigit().weight(.semibold))
                     .environment(\.layoutDirection, .leftToRight)
                     .accessibilityIdentifier("payment.tendered")
                 Spacer()
                 if method == .cash {
-                    Text("payment.change_due \(OrderMath.change(tendered: tendered, due: plan.amountToCollect).formatted)")
+                    Text("payment.change_due \(OrderMath.change(tendered: tendered, due: collectAmount).formatted)")
                         .font(.headline)
                         .foregroundStyle(Theme.success)
                         .accessibilityIdentifier("payment.change")
@@ -255,9 +273,11 @@ struct PaymentSheet: View {
     private func pay() async {
         isPaying = true
         defer { isPaying = false }
-        let amount = plan.amountToCollect
+        let amount = collectAmount
         let outcome: TicketStore.CheckoutOutcome?
-        if isCounter {
+        if byItem {
+            outcome = await model.ticket.payByItem(method: method, tendered: tendered, printReceipt: printReceipt, tip: tipAmount)
+        } else if isCounter {
             outcome = await model.ticket.counterCheckout(method: method, amount: amount, tendered: tendered, tip: plan.tipAmount, buzzer: buzzer, printReceipt: printReceipt, policy: model.settings.mealVoucherPolicy)
         } else {
             outcome = await model.ticket.pay(method: method, amount: amount, tendered: tendered, printReceipt: printReceipt, tip: plan.tipAmount)

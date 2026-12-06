@@ -26,7 +26,14 @@ extension LocalPosAPI {
         let (total, tip, paid) = try balance(of: order)
         order.amountPaidTtc = paid
         order.amountDueTtc = (total + tip - paid).clampedAtZero()
-        return decorate(order)
+        var decorated = decorate(order)
+        let nets = FiscalReceiptMath.netByLine(order: order), covered = try fiscalRepository.coveredByItem(orderId: id)
+        for index in decorated.lines.indices {
+            let lineId = decorated.lines[index].lineId
+            decorated.lines[index].netAmount = Money(cents: nets[lineId] ?? 0)
+            decorated.lines[index].paidAmount = Money(cents: covered[lineId] ?? 0)
+        }
+        return decorated
     }
 
     public func openTable(number: String, covers: Int, operatorId: UUID?, waiterName: String?) async throws {

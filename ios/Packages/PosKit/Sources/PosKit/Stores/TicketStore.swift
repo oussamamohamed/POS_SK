@@ -17,6 +17,13 @@ public final class TicketStore {
     public private(set) var isBusy = false
     public private(set) var heldOrders: [HeldOrder] = []
 
+    // Paiement par article : net et part déjà couverte de chaque ligne du serveur, sélection en cours et son devis.
+    public private(set) var lineNet: [UUID: Money] = [:]
+    public private(set) var linePaid: [UUID: Money] = [:]
+    public private(set) var itemSelection: [LineSelection] = []
+    public private(set) var itemQuote: LinesQuote?
+    private var lastSharedBy: [UUID: Int] = [:]
+
     private let api: PosAPI
     private let notifier: Notifier
     private let happyHour: HappyHourStore
@@ -100,6 +107,9 @@ public final class TicketStore {
         destination = order.destination
         discount = order.globalDiscount
         lines = order.lines.map(CartLine.init(serverLine:)) + drafts
+        lineNet = Dictionary(order.lines.compactMap { l in l.netAmount.map { (l.lineId, $0) } }, uniquingKeysWith: { $1 })
+        linePaid = Dictionary(order.lines.compactMap { l in l.paidAmount.map { (l.lineId, $0) } }, uniquingKeysWith: { $1 })
+        itemSelection.removeAll { choice in !order.lines.contains { $0.lineId == choice.orderItemId } }
         // Commande en partie réglée (note partagée, part annulée) : le serveur fait foi pour le reste dû.
         if let paid = order.amountPaidTtc, let due = order.amountDueTtc { remainingBalance = paid.cents > 0 ? due : nil }
     }
@@ -107,6 +117,7 @@ public final class TicketStore {
     private func reset(keepingTable: Bool) {
         orderId = nil
         lines = []
+        lineNet = [:]; linePaid = [:]; itemSelection = []; itemQuote = nil; lastSharedBy = [:]
         discount = nil
         remainingBalance = nil
         if !keepingTable { tableNumber = DiningTable.counterNumber }
@@ -430,7 +441,7 @@ public final class TicketStore {
     }
 
     /// Encaisse `amount` (part de split ou totalité + pourboire) avec le moyen `method`.
-    public func pay(method: PaymentMethod, amount: Money, tendered: Money, printReceipt: Bool = false, tip: Money = .zero) async -> CheckoutOutcome? {
+    public func pay(method: PaymentMethod, amount: Money, tendered: Money, printReceipt: Bool = false, tip: Money = .zero, lines selection: [LineSelection]? = nil) async -> CheckoutOutcome? {
         guard amount.cents > 0 else { notifier.warning(L10n.string("payment.zero_amount")); return nil }
         guard tendered >= amount || method != .cash else {
             notifier.warning(String(format: L10n.string("payment.insufficient_tendered"), tendered.formatted, amount.formatted))
@@ -445,7 +456,8 @@ public final class TicketStore {
                 terminalId: terminalId(),
                 tenders: [TenderInput(method: method, amount: amount, tendered: max(tendered, amount), changeGiven: change)],
                 requestReceiptPrint: printReceipt,
-                tipAmount: tip
+                tipAmount: tip,
+                lines: selection
             )
             let result = try await api.pay(request, idempotencyKey: paymentKey(for: request))
             pendingPayment = nil
@@ -460,6 +472,53 @@ public final class TicketStore {
             remainingBalance = outcome.remaining
             notifier.info(String(format: L10n.string("payment.remaining_due"), outcome.remaining.formatted))
         }
+        return outcome
+    }
+
+    // MARK: - Paiement par article
+
+    /// Reste à payer d'une ligne du serveur (net − part couverte) ; nil si le serveur ne le communique pas.
+    public func lineRemaining(_ lineId: UUID) -> Money? {
+        lineNet[lineId].map { ($0 - (linePaid[lineId] ?? .zero)).clampedAtZero() }
+    }
+
+    /// Convives proposés pour la prochaine part d'une ligne : le précédent moins un (les autres se partagent le reste).
+    public func suggestedSharedBy(for lineId: UUID) -> Int { lastSharedBy[lineId].map(PaymentPlan.nextSharedBy(after:)) ?? 1 }
+
+    /// Choisit `quantity` unités de la ligne partagées entre `sharedBy` convives ; `quantity` 0 retire la ligne de la sélection.
+    public func selectItem(_ lineId: UUID, quantity: Int, sharedBy: Int) {
+        itemSelection.removeAll { $0.orderItemId == lineId }
+        if quantity > 0 { itemSelection.append(LineSelection(orderItemId: lineId, quantity: quantity, sharedBy: min(max(sharedBy, 1), LineSelection.maxSharedBy))) }
+        itemQuote = nil
+    }
+
+    public func clearItemSelection() { itemSelection = []; itemQuote = nil }
+
+    /// Devis de la sélection (rien n'est écrit) ; un refus s'affiche et vide le devis.
+    @discardableResult
+    public func refreshItemQuote() async -> LinesQuote? {
+        guard let orderId, !itemSelection.isEmpty else { itemQuote = nil; return nil }
+        do {
+            itemQuote = try await api.quoteLines(orderId: orderId, lines: itemSelection)
+        } catch APIError.unauthorized {
+            session.handleUnauthorized()
+        } catch {
+            itemQuote = nil
+            notifier.error(error)
+        }
+        return itemQuote
+    }
+
+    /// Encaisse la sélection : devis, puis règlement du montant du devis (+ pourboire). La sélection est vidée si le règlement passe.
+    public func payByItem(method: PaymentMethod, tendered: Money? = nil, printReceipt: Bool = false, tip: Money = .zero) async -> CheckoutOutcome? {
+        guard let quote = await refreshItemQuote() else { return nil }
+        let chosen = itemSelection
+        let amount = quote.amount + tip
+        guard let outcome = await pay(method: method, amount: amount, tendered: tendered ?? amount, printReceipt: printReceipt, tip: tip, lines: chosen) else { return nil }
+        for choice in chosen { lastSharedBy[choice.orderItemId] = choice.sharedBy }
+        itemSelection = []
+        itemQuote = nil
+        if !outcome.isComplete { await load(table: tableNumber) } // parts couvertes et reste dû à jour
         return outcome
     }
 

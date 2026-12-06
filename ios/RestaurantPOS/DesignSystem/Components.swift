@@ -388,6 +388,13 @@ struct ToastOverlay: View {
 
 // MARK: - En-têtes de section
 
+extension View {
+    /// Feuille pleine largeur de page (iPadOS 18+) : l'encaissement a deux colonnes, la feuille « formulaire » par défaut les tronque.
+    @ViewBuilder func wideSheet() -> some View {
+        if #available(iOS 18.0, *) { presentationSizing(.page) } else { self }
+    }
+}
+
 struct SheetHeader: View {
     let title: String
     var subtitle: String?

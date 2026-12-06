@@ -798,6 +798,12 @@ public actor InMemoryPosAPI: PosAPI {
         let paid = record?.paidCents ?? 0
         order.amountPaidTtc = Money(cents: paid)
         order.amountDueTtc = Money(cents: max(0, total.cents + (record?.tipCents ?? 0) - paid))
+        let nets = FiscalReceiptMath.netByLine(order: order)
+        for index in order.lines.indices {
+            let lineId = order.lines[index].lineId
+            order.lines[index].netAmount = Money(cents: nets[lineId] ?? 0)
+            order.lines[index].paidAmount = Money(cents: record?.coveredByItem[lineId] ?? 0)
+        }
         return order
     }
 

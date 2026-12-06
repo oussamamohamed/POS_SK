@@ -67,6 +67,12 @@ enum FiscalReceiptMath {
         return Layout(cart: cart, rates: rates, totals: totals, byRate: byRate, nets: nets)
     }
 
+    /// Net de chaque ligne (remises comprises), tel que le reçu le fige : base du reste à payer par article.
+    static func netByLine(order: ActiveOrder) -> [UUID: Int] {
+        let nets = layout(order).nets
+        return Dictionary(uniqueKeysWithValues: order.lines.indices.map { (order.lines[$0].lineId, nets[$0]) })
+    }
+
     /// Montant de chaque ligne choisie (`ReceiptTaxCalculator.QuoteSelection` .NET) : valeur des unités (parts égales du net de la ligne,
     /// plafonnée à son reste), puis première part de cette valeur divisée entre les convives. Refuse avant tout calcul.
     static func quote(order: ActiveOrder, selection: [LineSelection], coveredByItem: [UUID: Int] = [:]) throws -> SelectionQuote {
