@@ -2642,6 +2642,36 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     .admin-split { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Caisse en paysage : le ticket monte jusqu'en haut de l'écran, la barre supérieure ne couvre que le catalogue.
+   Grille sur .app-shell, les conteneurs intermédiaires disparaissent (display: contents). Colonnes en sens de lecture :
+   droitier = ticket | catalogue | navigation, gaucher = l'inverse, et le RTL inverse encore une fois. */
+@media (orientation: landscape) and (min-width: 900px) {
+    html[data-hand] .app-shell:has(#posView.active) {
+        display: grid;
+        grid-template-rows: 60px auto minmax(0, 1fr);
+        grid-template-columns: 380px minmax(0, 1fr) var(--side-w);
+        grid-template-areas: "cart head side" "cart banner side" "cart catalog side";
+    }
+    html[data-hand="left"]:not([dir="rtl"]) .app-shell:has(#posView.active),
+    html[data-hand="right"][dir="rtl"] .app-shell:has(#posView.active) {
+        grid-template-columns: var(--side-w) minmax(0, 1fr) 380px;
+        grid-template-areas: "side head cart" "side banner cart" "side catalog cart";
+    }
+    html[data-hand] .app-shell:has(#posView.active) :is(.main-col, .workspace, #posView, .pos-layout) { display: contents; }
+    html[data-hand] .app-shell:has(#posView.active) .side { grid-area: side; }
+    html[data-hand] .app-shell:has(#posView.active) .app-header { grid-area: head; min-width: 0; padding: 0 12px; gap: 8px; }
+    html[data-hand] .app-shell:has(#posView.active) .happy-hour-banner { grid-area: banner; min-width: 0; }
+    html[data-hand] .app-shell:has(#posView.active) .brand-section { min-width: 0; flex: 1 1 0; }
+    html[data-hand] .app-shell:has(#posView.active) .status-badge { min-width: 0; max-width: 100%; }
+    html[data-hand] .app-shell:has(#posView.active) :is(.status-text, .operator-name, .operator-role, .needs-btn) { white-space: nowrap; }
+    html[data-hand] .app-shell:has(#posView.active) :is(.status-text, .operator-name, .operator-role) { overflow: hidden; text-overflow: ellipsis; }
+    html[data-hand] .app-shell:has(#posView.active) .user-section { flex: none; gap: 8px; }
+    html[data-hand] .app-shell:has(#posView.active) .operator-details { max-width: 130px; }
+    html[data-hand] .app-shell:has(#posView.active) .operator-pill { padding: 4px 10px; }
+    html[data-hand] .app-shell:has(#posView.active) .pos-cart-panel { grid-area: cart; width: auto; min-width: 0; height: auto; min-height: 0; }
+    html[data-hand] .app-shell:has(#posView.active) .pos-catalog-panel { grid-area: catalog; min-width: 0; min-height: 0; }
+}
+
 @media print {
     body > *:not(#dailySummaryModal) { display: none !important; }
     #dailySummaryModal { position: static; background: none; }
