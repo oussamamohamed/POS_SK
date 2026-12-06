@@ -150,6 +150,14 @@ struct ContractDecodingTests {
         #expect(layout.slots.contains { $0.productId != nil })
     }
 
+    @Test func linesQuoteAndOrderAmounts() throws {
+        let quote = try decode(LinesQuote.self, "lines_quote")
+        #expect(quote.amount == Money(cents: 800) && quote.vatByRate["20"] == Money(cents: 133) && quote.lines.first?.amount == Money(cents: 800))
+        let order = try decode(ActiveOrder.self, "active_order_by_item")
+        #expect(order.lines.first?.netAmount == Money(cents: 2200) && order.lines.first?.paidAmount == Money(cents: 800))
+        #expect(try decode(ActiveOrder.self, "table_order").lines.first?.netAmount == nil)
+    }
+
     @Test func tablesAndOrders() throws {
         let tables = try decode([DiningTable].self, "tables")
         #expect(tables.count >= 8)

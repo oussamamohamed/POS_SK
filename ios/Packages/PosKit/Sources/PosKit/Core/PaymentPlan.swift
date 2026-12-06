@@ -55,6 +55,9 @@ public struct PaymentPlan: Hashable, Sendable {
         return String(format: L10n.string("payment.part_label"), min(paidParts + 1, guests), guests)
     }
 
+    /// Paiement par article : après une part à `sharedBy` convives, les autres se partagent le reste (précédent − 1, jamais sous 1).
+    public static func nextSharedBy(after sharedBy: Int) -> Int { max(1, sharedBy - 1) }
+
     public mutating func markPartPaid() { paidParts += 1 }
 
     public mutating func setGuests(_ count: Int?) {

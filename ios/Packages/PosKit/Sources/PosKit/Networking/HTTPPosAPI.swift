@@ -482,6 +482,9 @@ public actor HTTPPosAPI: PosAPI {
     public func pay(_ request: PaymentRequest, idempotencyKey: UUID?) async throws -> PaymentResult {
         try await call("POST", "checkout/pay", body: request, timeout: Self.cardPaymentTimeout, idempotencyKey: idempotencyKey)
     }
+    public func quoteLines(orderId: UUID, lines: [LineSelection]) async throws -> LinesQuote {
+        try await call("POST", "checkout/lines-quote", body: LineQuoteRequest(orderId: orderId, lines: lines))
+    }
     public func hotelRooms() async throws -> [HotelRoom] { try await call("GET", "hotel/rooms") }
     public func chargeRoom(_ request: RoomChargeRequest) async throws -> OperationResult { try await call("POST", "hotel/room-charge", body: request) }
 

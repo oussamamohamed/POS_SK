@@ -128,6 +128,8 @@ public protocol PosAPI: Sendable {
     /// `idempotencyKey` (en-tête `Idempotency-Key`) : une par encaissement voulu, réutilisée telle quelle sur une nouvelle tentative ; le serveur
     /// rend alors le premier succès sans nouveau reçu ni débit TPE (409 si la même clé porte une autre demande). Ignorée en mode autonome.
     func pay(_ request: PaymentRequest, idempotencyKey: UUID?) async throws -> PaymentResult
+    /// Montant d'une sélection d'articles (paiement par article), sans rien écrire. Refus : 400 `invalid_selection`, 409 `line_exhausted`.
+    func quoteLines(orderId: UUID, lines: [LineSelection]) async throws -> LinesQuote
     func hotelRooms() async throws -> [HotelRoom]
     func chargeRoom(_ request: RoomChargeRequest) async throws -> OperationResult
 

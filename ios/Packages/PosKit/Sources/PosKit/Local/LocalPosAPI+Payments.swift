@@ -8,6 +8,17 @@ struct LocalSettlement {
     let remaining: Money
 }
 
+extension LineSelectionError {
+    /// Même statut et même message que l'API .NET (`errors.invalid_selection`, `errors.line_exhausted`, `errors.amount_mismatch`).
+    var apiError: APIError {
+        switch self {
+        case .invalidSelection: .server(status: 400, message: "Sélection d'articles invalide.")
+        case .lineExhausted: .server(status: 409, message: "Un article de la sélection est déjà payé en totalité.")
+        case .amountMismatch: .server(status: 400, message: "Les règlements ne correspondent pas aux articles choisis.")
+        }
+    }
+}
+
 extension LocalPosAPI {
     static let paymentFailed = APIError.server(status: 400, message: "Échec de l'encaissement.")
 
@@ -41,7 +52,7 @@ extension LocalPosAPI {
     /// Enregistre des règlements sur une commande et écrit le reçu fiscal (chaîne `T01`). Refuse (sans rien écrire) un montant ≤ 0,
     /// un total supérieur au solde dû ou une commande déjà réglée ou annulée. Une liste de règlements vide n'est acceptée que pour une
     /// commande à total nul (offerte ou remisée à 100 %) : elle est clôturée avec un reçu à zéro. À appeler dans une transaction.
-    func settle(order: ActiveOrder, tenders: [(method: PaymentMethod, amount: Money, tendered: Money)], terminalId: String) throws -> LocalSettlement {
+    func settle(order: ActiveOrder, tenders: [(method: PaymentMethod, amount: Money, tendered: Money)], terminalId: String, lines: [LineSelection]? = nil) throws -> LocalSettlement {
         let (total, tip, paid) = try balance(of: order)
         let isFreeOrder = tenders.isEmpty && total + tip == .zero && !order.lines.isEmpty
         guard isFreeOrder || (!tenders.isEmpty && tenders.allSatisfy({ $0.amount > .zero && $0.tendered >= .zero })),
@@ -53,10 +64,16 @@ extension LocalPosAPI {
 
         let terminal = normalizedTerminal(terminalId)
         let fiscal = fiscalRepository
-        let amounts = FiscalReceiptMath.amounts(
-            order: order, totalPaidCents: totalPaid.cents, tipCents: tip.cents, priorFiscalTtcCents: try fiscal.priorFiscalTtcCents(orderId: order.orderId),
-            coveredByItem: try fiscal.coveredByItem(orderId: order.orderId)
-        )
+        let prior = try fiscal.priorFiscalTtcCents(orderId: order.orderId), covered = try fiscal.coveredByItem(orderId: order.orderId)
+        let amounts: FiscalReceiptAmounts
+        if let lines {
+            do {
+                amounts = try FiscalReceiptMath.amounts(order: order, totalPaidCents: totalPaid.cents, tipCents: tip.cents, priorFiscalTtcCents: prior,
+                                                        coveredByItem: covered, selection: lines)
+            } catch let error as LineSelectionError { throw error.apiError }
+        } else {
+            amounts = FiscalReceiptMath.amounts(order: order, totalPaidCents: totalPaid.cents, tipCents: tip.cents, priorFiscalTtcCents: prior, coveredByItem: covered)
+        }
         // Seules les espèces rendent la monnaie : jamais la valeur faciale d'un titre-restaurant ni une carte sur-saisie.
         var change = Money.zero
         var inputs: [FiscalTenderInput] = []
@@ -109,16 +126,29 @@ extension LocalPosAPI {
                 }
                 try orders.setTip(orderId: orderId, cents: tip.cents + request.tipAmount.cents)
             }
-            let settlement = try settle(order: order, tenders: tenders, terminalId: request.terminalId)
+            let settlement = try settle(order: order, tenders: tenders, terminalId: request.terminalId, lines: request.lines)
             return (orderId, PaymentResult(
                 receiptNumber: settlement.receiptNumber, totalPaid: settlement.totalPaid, changeGiven: settlement.changeGiven,
                 remainingBalance: settlement.remaining, fiscalSignature: settlement.fiscalSignature, printQueued: false
             ))
         }
-        // Après la validation : ticket seulement s'il est demandé et que la note est soldée.
-        guard request.requestReceiptPrint, result.remainingBalance == .zero, let number = result.receiptNumber else { return result }
+        // Après la validation : ticket seulement s'il est demandé et que la note est soldée (un reçu par article s'imprime toujours).
+        guard request.requestReceiptPrint, result.remainingBalance == .zero || request.lines != nil, let number = result.receiptNumber else { return result }
         var printed = result
         printed.printQueued = queueTableReceipt(orderId: paidOrderId, receiptNumber: number, hasCash: request.tenders.contains { $0.method == .cash })
         return printed
+    }
+
+    /// Devis d'une sélection d'articles : n'écrit rien. Les refus portent le statut et le message de l'API .NET.
+    public func quoteLines(orderId: UUID, lines: [LineSelection]) async throws -> LinesQuote {
+        try requireAuth()
+        guard let order = try orderRepository.order(id: orderId) else { throw APIError.server(status: 400, message: "Commande introuvable pour ce règlement.") }
+        do {
+            let quote = try FiscalReceiptMath.quote(order: order, selection: lines, coveredByItem: try fiscalRepository.coveredByItem(orderId: orderId))
+            return LinesQuote(
+                amount: Money(cents: quote.totalCents), vatByRate: [:], mealVoucherEligibleAmount: .zero,
+                lines: order.lines.compactMap { line in quote.amountByItem[line.lineId].map { LinesQuote.Line(orderItemId: line.lineId, amount: Money(cents: $0)) } }
+            )
+        } catch let error as LineSelectionError { throw error.apiError }
     }
 }

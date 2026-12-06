@@ -65,10 +65,13 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
     public var isHappyHourApplied: Bool
     public var originalUnitPrice: Money?
     public var appliedHappyHourScheduleId: UUID?
+    /// Net de la ligne (remises comprises) et part déjà couverte par les reçus actifs ; nil pour un serveur antérieur.
+    public var netAmount: Money?
+    public var paidAmount: Money?
 
     public var id: UUID { lineId }
 
-    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil) {
+    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil, netAmount: Money? = nil, paidAmount: Money? = nil) {
         self.lineId = lineId
         self.productId = productId
         self.productName = productName
@@ -86,6 +89,8 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         self.isHappyHourApplied = isHappyHourApplied
         self.originalUnitPrice = originalUnitPrice
         self.appliedHappyHourScheduleId = appliedHappyHourScheduleId
+        self.netAmount = netAmount
+        self.paidAmount = paidAmount
     }
 
     public init(from decoder: Decoder) throws {
@@ -108,6 +113,8 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         isHappyHourApplied = try c.decodeIfPresent(Bool.self, forKey: .isHappyHourApplied) ?? false
         originalUnitPrice = try c.decodeIfPresent(Money.self, forKey: .originalUnitPrice)
         appliedHappyHourScheduleId = try c.decodeIfPresent(UUID.self, forKey: .appliedHappyHourScheduleId)
+        netAmount = try c.decodeIfPresent(Money.self, forKey: .netAmount)
+        paidAmount = try c.decodeIfPresent(Money.self, forKey: .paidAmount)
     }
 }
 
@@ -250,8 +257,10 @@ public struct PaymentRequest: Codable, Hashable, Sendable {
     public var requestReceiptPrint: Bool
     /// Pourboire à table : accepté seulement si ce paiement solde la commande. Inclus dans les montants remis.
     public var tipAmount: Money
+    /// Paiement par article : lignes choisies ; nil = paiement libre. Les règlements doivent égaler le montant du devis (hors pourboire).
+    public var lines: [LineSelection]?
 
-    public init(orderId: UUID?, tableNumber: String, operatorId: UUID?, terminalId: String, tenders: [TenderInput], requestReceiptPrint: Bool = false, tipAmount: Money = .zero) {
+    public init(orderId: UUID?, tableNumber: String, operatorId: UUID?, terminalId: String, tenders: [TenderInput], requestReceiptPrint: Bool = false, tipAmount: Money = .zero, lines: [LineSelection]? = nil) {
         self.orderId = orderId
         self.tableNumber = tableNumber
         self.operatorId = operatorId
@@ -259,7 +268,25 @@ public struct PaymentRequest: Codable, Hashable, Sendable {
         self.tenders = tenders
         self.requestReceiptPrint = requestReceiptPrint
         self.tipAmount = tipAmount
+        self.lines = lines
     }
+}
+
+public struct LineQuoteRequest: Codable, Hashable, Sendable {
+    public var orderId: UUID
+    public var lines: [LineSelection]
+}
+
+/// Devis d'un paiement par article (`POST /api/checkout/lines-quote`) : n'écrit rien.
+public struct LinesQuote: Codable, Hashable, Sendable {
+    public struct Line: Codable, Hashable, Sendable {
+        public var orderItemId: UUID
+        public var amount: Money
+    }
+    public var amount: Money
+    public var vatByRate: [String: Money]
+    public var mealVoucherEligibleAmount: Money
+    public var lines: [Line]
 }
 
 public struct PaymentResult: Codable, Hashable, Sendable {

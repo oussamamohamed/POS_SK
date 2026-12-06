@@ -14,6 +14,8 @@ public actor InMemoryPosAPI: PosAPI {
         var paidCents = 0
         /// TTC fiscal déjà couvert par les reçus de la commande (hors pourboire), pour borner le reçu suivant.
         var fiscalTtcCents = 0
+        /// TTC déjà couvert par ligne de commande (paiement par article).
+        var coveredByItem: [UUID: Int] = [:]
     }
 
     private var staffRecords: [StaffRecord]
@@ -955,17 +957,25 @@ public actor InMemoryPosAPI: PosAPI {
     // MARK: Encaissement
 
     /// Même règle que le mode autonome et le .NET : `FiscalReceiptMath.amounts` (plus fort reste par taux, pourboire exclu du reçu).
-    private func record(receiptFor record: OrderRecord, terminal: String, paidCents: Int, method: PaymentMethod) -> (number: String, ttcCents: Int) {
+    private func record(receiptFor record: OrderRecord, terminal: String, paidCents: Int, method: PaymentMethod, lines: [LineSelection]? = nil) throws -> (number: String, ttcCents: Int) {
+        let amounts: FiscalReceiptAmounts
+        if let lines {
+            do {
+                amounts = try FiscalReceiptMath.amounts(order: record.order, totalPaidCents: paidCents, tipCents: record.tipCents, priorFiscalTtcCents: record.fiscalTtcCents,
+                                                        coveredByItem: record.coveredByItem, selection: lines)
+            } catch let error as LineSelectionError { throw error.apiError }
+        } else {
+            amounts = FiscalReceiptMath.amounts(
+                order: record.order, totalPaidCents: paidCents, tipCents: record.tipCents, priorFiscalTtcCents: record.fiscalTtcCents, coveredByItem: record.coveredByItem
+            )
+        }
         receiptCounter += 1
-        let amounts = FiscalReceiptMath.amounts(
-            order: record.order, totalPaidCents: paidCents, tipCents: record.tipCents, priorFiscalTtcCents: record.fiscalTtcCents
-        )
         let vat = (try? JSONSerialization.jsonObject(with: Data(amounts.taxBreakdownJson.utf8)) as? [String: Int]) ?? [:]
         receipts.append((terminal, amounts.ttcCents, amounts.htCents, vat, method))
         return ("\(terminal)-\(String(format: "%06d", receiptCounter))", amounts.ttcCents)
     }
 
-    private func settle(orderId: UUID, terminal: String, tenders: [(PaymentMethod, Int, Int)]) throws -> (receipt: String, paid: Int, change: Int, remaining: Int) {
+    private func settle(orderId: UUID, terminal: String, tenders: [(PaymentMethod, Int, Int)], lines: [LineSelection]? = nil) throws -> (receipt: String, paid: Int, change: Int, remaining: Int) {
         guard var record = orders[orderId] else { throw APIError.server(status: 400, message: "Commande introuvable pour ce règlement.") }
         let due = totals(of: record.order).totalTtc.cents + record.tipCents
         let paid = tenders.reduce(0) { $0 + $1.1 }
@@ -973,7 +983,10 @@ public actor InMemoryPosAPI: PosAPI {
         let remainingBefore = max(0, due - record.paidCents)
         let change = max(0, tendered - remainingBefore)
         let remaining = max(0, due - (record.paidCents + paid))
-        let receipt = self.record(receiptFor: record, terminal: terminal, paidCents: paid, method: tenders.first?.0 ?? .cash)
+        let receipt = try self.record(receiptFor: record, terminal: terminal, paidCents: paid, method: tenders.first?.0 ?? .cash, lines: lines)
+        if let lines, let quote = try? FiscalReceiptMath.quote(order: record.order, selection: lines, coveredByItem: record.coveredByItem) {
+            for (item, cents) in quote.amountByItem { record.coveredByItem[item, default: 0] += cents }
+        }
         record.paidCents += paid
         record.fiscalTtcCents += receipt.ttcCents
         orders[orderId] = record
@@ -1017,11 +1030,30 @@ public actor InMemoryPosAPI: PosAPI {
         var id = request.orderId
         if id == nil || orders[id!] == nil, let i = tableIndex(request.tableNumber) { id = tablesStore[i].activeOrderId }
         guard let orderId = id else { throw APIError.server(status: 400, message: "Commande introuvable pour ce règlement.") }
+        let tipBefore = orders[orderId]?.tipCents ?? 0
         orders[orderId]?.tipCents += request.tipAmount.cents
-        let result = try settle(orderId: orderId, terminal: request.terminalId, tenders: request.tenders.map { ($0.method, $0.amount.cents, $0.tendered.cents) })
-        let paid = PaymentResult(receiptNumber: result.receipt, totalPaid: Money(cents: result.paid), changeGiven: Money(cents: result.change), remainingBalance: Money(cents: result.remaining), fiscalSignature: String(repeating: "A", count: 64), printQueued: request.requestReceiptPrint && result.remaining == 0 && hasReceiptPrinter)
+        let result: (receipt: String, paid: Int, change: Int, remaining: Int)
+        do {
+            result = try settle(orderId: orderId, terminal: request.terminalId, tenders: request.tenders.map { ($0.method, $0.amount.cents, $0.tendered.cents) }, lines: request.lines)
+        } catch {
+            orders[orderId]?.tipCents = tipBefore // refus : rien n'est écrit, pourboire compris
+            throw error
+        }
+        let paid = PaymentResult(receiptNumber: result.receipt, totalPaid: Money(cents: result.paid), changeGiven: Money(cents: result.change), remainingBalance: Money(cents: result.remaining), fiscalSignature: String(repeating: "A", count: 64), printQueued: request.requestReceiptPrint && (result.remaining == 0 || request.lines != nil) && hasReceiptPrinter)
         try rememberPayment(idempotencyKey, fingerprint, paid)
         return paid
+    }
+
+    public func quoteLines(orderId: UUID, lines: [LineSelection]) async throws -> LinesQuote {
+        try await step("quoteLines"); try requireAuth()
+        guard let record = orders[orderId] else { throw APIError.server(status: 400, message: "Commande introuvable pour ce règlement.") }
+        do {
+            let quote = try FiscalReceiptMath.quote(order: record.order, selection: lines, coveredByItem: record.coveredByItem)
+            return LinesQuote(
+                amount: Money(cents: quote.totalCents), vatByRate: [:], mealVoucherEligibleAmount: .zero,
+                lines: record.order.lines.compactMap { line in quote.amountByItem[line.lineId].map { LinesQuote.Line(orderItemId: line.lineId, amount: Money(cents: $0)) } }
+            )
+        } catch let error as LineSelectionError { throw error.apiError }
     }
 
     public func hotelRooms() async throws -> [HotelRoom] { try await step("hotelRooms"); return rooms }
