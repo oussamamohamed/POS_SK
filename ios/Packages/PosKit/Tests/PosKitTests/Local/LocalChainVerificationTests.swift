@@ -223,6 +223,44 @@ struct LocalChainVerificationTests {
         #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#1: signature_mismatch"])
     }
 
+    /// Un reçu signé version 3 (paiement par article : burger partagé à trois).
+    private func byItemContext() async throws -> Context {
+        let c = try await makeContext()
+        let burger = try await localProduct(c.api, "Burger Gourmet Rossini")
+        try await seatTable(c.api, "T1", items: [localInput(burger)])
+        let order = try #require(try await c.api.activeOrder(table: "T1"))
+        var request = localPayment(order, table: "T1", tenders: [localTender(.cash, 650)])
+        request.lines = [LineSelection(orderItemId: order.lines[0].lineId, quantity: 1, sharedBy: 3)]
+        _ = try await c.api.pay(request)
+        return c
+    }
+
+    @Test(arguments: [
+        "UPDATE FiscalReceiptLines SET PaidQuantity = PaidQuantity + 1",
+        "UPDATE FiscalReceiptLines SET SharedBy = 2",
+    ])
+    func aTamperedByItemReceiptBreaksTheSignature(sql: String) async throws {
+        let copy = try await unlockedCopy(try await byItemContext(), tampering: sql)
+        #expect(try status(copy, "receipts")?.break?.kind == "signature_mismatch")
+        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#1: signature_mismatch"])
+    }
+
+    @Test(arguments: [
+        "UPDATE FiscalReceiptLines SET PaidQuantity = PaidQuantity + 1",
+        "UPDATE FiscalReceiptLines SET SharedBy = 2",
+    ])
+    func theTriggerRefusesToEditPaidQuantityOrSharedBy(sql: String) async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        try await seatTable(api, "T1", items: [localInput(burger)])
+        let order = try #require(try await api.activeOrder(table: "T1"))
+        var request = localPayment(order, table: "T1", tenders: [localTender(.cash, 650)])
+        request.lines = [LineSelection(orderItemId: order.lines[0].lineId, quantity: 1, sharedBy: 3)]
+        _ = try await api.pay(request)
+        #expect(throws: (any Error).self) { try db.run(sql) }
+        #expect(try await api.verifyChains().isValid)
+    }
+
     @Test(arguments: [
         "UPDATE DailyFiscalClosures SET PerpetualGrandTotalCents = 1",
         "UPDATE DailyFiscalClosures SET TenderTotalsJson = '{}'",
