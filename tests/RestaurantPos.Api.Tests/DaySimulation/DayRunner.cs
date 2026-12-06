@@ -83,7 +83,11 @@ public sealed record DayRunResult(
     DayManager Admin,
     IReadOnlyList<DayReceiptVoidAttempt> ReceiptVoidAttempts,
     IReadOnlyList<DayZBlockedAttempt> ZBlockedAttempts,
-    IReadOnlyList<DayTableCheck> TableChecks);
+    IReadOnlyList<DayTableCheck> TableChecks,
+    IReadOnlyList<DayLockAttempt> LockAttempts);
+
+/// <summary>Modification tentée après un reçu (<see cref="DayOperation.LockAttempts"/>) : statut, code de l'API, X du poste avant et après.</summary>
+public sealed record DayLockAttempt(string Ref, string Action, int Status, string? Code, JsonElement XBefore, JsonElement XAfter);
 
 /// <summary>Z tentée juste après une annulation <see cref="DayReceiptVoid.ZBlocked"/> : statut et corps de la réponse (refus attendu).</summary>
 public sealed record DayZBlockedAttempt(string Key, string Ref, int Step, int Status, JsonElement Body);
@@ -162,7 +166,7 @@ public static class DayRunner
         return new DayRunResult(run.TerminalIds, run.XReports, run.ZClosures, run.LatestClosures, run.Receipts,
             run.XReportOpIndexes, run.ZClosureOpIndexes, run.VoidAttempts, run.Clients,
             new DayManager(run.Manager.Id, run.Manager.Name, run.Manager.Token), run.LineVoidAttempts, run.LineIds,
-            new DayManager(run.Admin.Id, run.Admin.Name, run.Admin.Token), run.ReceiptVoidAttempts, run.ZBlockedAttempts, run.TableChecks);
+            new DayManager(run.Admin.Id, run.Admin.Name, run.Admin.Token), run.ReceiptVoidAttempts, run.ZBlockedAttempts, run.TableChecks, run.LockAttempts);
     }
 
     /// <summary>Contexte d'échec commun à tous les messages : graine, index d'opération et terminal.</summary>
@@ -251,6 +255,7 @@ public static class DayRunner
         public List<DayReceiptVoidAttempt> ReceiptVoidAttempts { get; } = [];
         public List<DayZBlockedAttempt> ZBlockedAttempts { get; } = [];
         public List<DayTableCheck> TableChecks { get; } = [];
+        public List<DayLockAttempt> LockAttempts { get; } = [];
         public Dictionary<string, List<Guid>> LineIds { get; } = [];
         public Operator Manager { get; set; } = null!;
         public Operator Admin { get; set; } = null!;
@@ -413,7 +418,7 @@ public static class DayRunner
                     new ApplyOrderDiscountRequest(Enum.Parse<DiscountType>(discount.Type), discount.Value, "Geste commercial", Manager.Id), Manager.Token);
             }
 
-            if (!lines.Any(x => x.Line.Comp) && op.LineVoids is not { Count: > 0 })
+            if (!lines.Any(x => x.Line.Comp) && op.LineVoids is not { Count: > 0 } && op.LockAttempts is not { Count: > 0 })
             {
                 return [];
             }
@@ -446,6 +451,7 @@ public static class DayRunner
 
             if (payment == 0)
             {
+                await LockAttemptsAsync(ctx);
                 await StepsAsync(ctx, "part_paid");
             }
             else if (payment == 1)
@@ -463,6 +469,26 @@ public static class DayRunner
             if (payment == 1)
             {
                 await StepsAsync(ctx, "all_voided_reopened");
+            }
+        }
+
+        /// <summary>Remise, offert et changement de mode refusés une fois un reçu actif : 409 <c>order_locked_by_receipt</c>, X inchangé.</summary>
+        private async Task LockAttemptsAsync(LineVoidContext ctx)
+        {
+            foreach (string action in ctx.Op.LockAttempts ?? [])
+            {
+                var before = await SendAsync(ctx.Client, HttpMethod.Get, $"/api/fiscal/x-report?terminalId={TerminalIds[ctx.Key]}", null, Manager.Token);
+                (string Url, object Body) request = action switch
+                {
+                    "discount" => ($"/api/orders/{ctx.OrderId}/discount", new ApplyOrderDiscountRequest(DiscountType.Percentage, 5m, "Tentative après reçu", Manager.Id)),
+                    "comp" => ($"/api/orders/{ctx.OrderId}/items/{ctx.Lines[0].LineId}/comp", new CompOrderItemRequest("Tentative après reçu", Manager.Id)),
+                    "destination" => ($"/api/orders/{ctx.OrderId}/destination", new SwitchDestinationRequest(OrderDestination.Takeaway)),
+                    _ => throw new NotSupportedException($"Tentative inconnue : {action}"),
+                };
+                var (status, body) = await TrySendAsync(ctx.Client, HttpMethod.Post, request.Url, request.Body, Manager.Token);
+                var after = await SendAsync(ctx.Client, HttpMethod.Get, $"/api/fiscal/x-report?terminalId={TerminalIds[ctx.Key]}", null, Manager.Token);
+                string? code = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("code", out var c) ? c.GetString() : null;
+                LockAttempts.Add(new DayLockAttempt(ctx.Op.Ref!, action, status, code, before, after));
             }
         }
 

@@ -110,6 +110,10 @@ public static class DayScenarioGenerator
 
         static IReadOnlyList<IReadOnlyList<DayTender>> Pay(string method, long cents, long extra = 0) => [[new DayTender(method, cents, extra)]];
 
+        // Trois parts : 10 € et 5 € en espèces, le reste du total en carte.
+        static DayOperation WithRemainder(DayOperation op) =>
+            op with { Payments = [[new DayTender("Cash", 1000)], [new DayTender("Cash", 500)], [new DayTender("CreditCard", DayLedgerOracle.OrderTotalCents(op) - 1500)]] };
+
         var cases = new List<DayOperation>
         {
             // annulation complète d'une ligne envoyée
@@ -280,6 +284,15 @@ public static class DayScenarioGenerator
             new("table_order", "C", "waiter3", "45", 2, "EatIn", [new("Assiette", 1, 1800, 10m), new("Verre", 1, 700, 20m)], null, 300,
                 [[new DayTender("Cash", 1000)], [new DayTender("CreditCard", 1800)], [new DayTender("CreditCard", 1500), new DayTender("Cash", 1000)]],
                 Ref: "v28", TipPaymentIndex: 1, ReceiptVoids: [new DayReceiptVoid(1, 0, Stage: 0), new DayReceiptVoid(1, 1, Stage: 1, ZBlocked: true)]),
+
+            // v29 : remise, offert et changement de mode tentés après le premier règlement d'une note partagée : refusés (verrou), X inchangé
+            Table("v29", "A", "waiter1", "46", [new("Menu", 2, 1600, 10m)], [])
+                with { Payments = [[new DayTender("Cash", 1000)], [new DayTender("CreditCard", 2200)]], LockAttempts = ["discount", "comp", "destination"] },
+
+            // v30 : trois parts sur une note à remise de 10 %, deux taux et un supplément (répartition par ligne) ; remise et mode refusés après la 1re part
+            WithRemainder(Table("v30", "B", "waiter2", "47",
+                [new("Entrée", 2, 800, 5.5m), new("Plat", 2, 1500, 10m, ModifiersExtraCents: 100), new("Vin", 1, 2400, 20m)], [],
+                new DayOrderDiscount("Percentage", 10m)) with { LockAttempts = ["discount", "destination"] }),
 
             // v19 : dernière commande comptoir (EatIn) vidée entièrement par annulations de ligne -> reste à 0 € sans reçu et ne bloque pas la Z
             new("counter_order", "B", "waiter3", null, 0, "EatIn", [new("Croque", 1, 750, 10m), new("Café", 1, 250, 20m)],

@@ -54,9 +54,12 @@ public sealed record DayOperation(
     string? Ref = null,
     IReadOnlyList<DayLineVoid>? LineVoids = null,
     int? TipPaymentIndex = null,
-    IReadOnlyList<DayReceiptVoid>? ReceiptVoids = null);
+    IReadOnlyList<DayReceiptVoid>? ReceiptVoids = null,
+    IReadOnlyList<string>? LockAttempts = null);
 
 /// <summary>
+/// <c>LockAttempts</c> : modifications tentées juste après le premier règlement (reçu actif, lignes signées) parmi <c>discount</c>, <c>comp</c>,
+/// <c>destination</c> ; chacune doit être refusée (409 <c>order_locked_by_receipt</c>) sans changer le X du poste.
 /// Annulation (ou tentative d'annulation) d'un reçu fiscal (<c>POST /api/checkout/void/{id}</c>) pendant ou après les règlements d'une
 /// commande. <c>AfterPayment</c> = index du règlement après lequel l'appel est joué (<c>null</c> = après tous les règlements) ;
 /// <c>Stage</c> = 0 (avant <c>part_voided_still_has_receipt</c>) ou 1 (après, avant <c>all_voided_reopened</c>) ;

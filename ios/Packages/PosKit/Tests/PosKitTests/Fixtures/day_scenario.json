@@ -5712,6 +5712,120 @@
       ]
     },
     {
+      "type": "table_order",
+      "terminal": "A",
+      "waiter": "waiter1",
+      "table": "46",
+      "covers": 2,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Menu",
+          "quantity": 2,
+          "unitPriceCents": 1600,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1000,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 2200,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "v29",
+      "lineVoids": [],
+      "lockAttempts": [
+        "discount",
+        "comp",
+        "destination"
+      ]
+    },
+    {
+      "type": "table_order",
+      "terminal": "B",
+      "waiter": "waiter2",
+      "table": "47",
+      "covers": 2,
+      "destination": "EatIn",
+      "lines": [
+        {
+          "name": "Entr\u00E9e",
+          "quantity": 2,
+          "unitPriceCents": 800,
+          "taxRatePercent": "5.5",
+          "modifiersExtraCents": 0,
+          "comp": false
+        },
+        {
+          "name": "Plat",
+          "quantity": 2,
+          "unitPriceCents": 1500,
+          "taxRatePercent": "10",
+          "modifiersExtraCents": 100,
+          "comp": false
+        },
+        {
+          "name": "Vin",
+          "quantity": 1,
+          "unitPriceCents": 2400,
+          "taxRatePercent": "20",
+          "modifiersExtraCents": 0,
+          "comp": false
+        }
+      ],
+      "discount": {
+        "type": "Percentage",
+        "value": "10"
+      },
+      "tipCents": 0,
+      "payments": [
+        [
+          {
+            "method": "Cash",
+            "amountCents": 1000,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "Cash",
+            "amountCents": 500,
+            "extraTenderedCents": 0
+          }
+        ],
+        [
+          {
+            "method": "CreditCard",
+            "amountCents": 4980,
+            "extraTenderedCents": 0
+          }
+        ]
+      ],
+      "reprint": false,
+      "holdAndRecall": false,
+      "ref": "v30",
+      "lineVoids": [],
+      "lockAttempts": [
+        "discount",
+        "destination"
+      ]
+    },
+    {
       "type": "counter_order",
       "terminal": "B",
       "waiter": "waiter3",
@@ -5872,37 +5986,37 @@
   ],
   "expected": {
     "A": {
-      "ttcCents": 189814,
-      "htCents": 179845,
-      "receiptCount": 67,
+      "ttcCents": 193014,
+      "htCents": 182754,
+      "receiptCount": 69,
       "vatByRate": {
         "0": 0,
         "2.1": 888,
         "5.5": 1996,
-        "10": 4177,
+        "10": 4468,
         "20": 2908
       },
       "tenderByMethod": {
-        "Cash": 48644,
-        "CreditCard": 100350,
+        "Cash": 49644,
+        "CreditCard": 102550,
         "GiftCard": 34068,
         "MealVoucher": 8880
       }
     },
     "B": {
-      "ttcCents": 117700,
-      "htCents": 108789,
-      "receiptCount": 41,
+      "ttcCents": 124180,
+      "htCents": 114572,
+      "receiptCount": 44,
       "vatByRate": {
         "0": 0,
         "2.1": 134,
-        "5.5": 1619,
-        "10": 3496,
-        "20": 3662
+        "5.5": 1695,
+        "10": 3757,
+        "20": 4022
       },
       "tenderByMethod": {
-        "Cash": 17085,
-        "CreditCard": 87004,
+        "Cash": 18585,
+        "CreditCard": 91984,
         "GiftCard": 14039,
         "MealVoucher": 187
       }
@@ -5927,19 +6041,19 @@
     }
   },
   "total": {
-    "ttcCents": 536887,
-    "htCents": 502795,
-    "receiptCount": 176,
+    "ttcCents": 546567,
+    "htCents": 511487,
+    "receiptCount": 181,
     "vatByRate": {
       "0": 0,
       "2.1": 1890,
-      "5.5": 5773,
-      "10": 12871,
-      "20": 13558
+      "5.5": 5849,
+      "10": 13423,
+      "20": 13918
     },
     "tenderByMethod": {
-      "Cash": 144925,
-      "CreditCard": 274701,
+      "Cash": 147425,
+      "CreditCard": 281881,
       "GiftCard": 103251,
       "MealVoucher": 17053
     }

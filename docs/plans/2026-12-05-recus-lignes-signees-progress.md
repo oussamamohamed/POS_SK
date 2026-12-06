@@ -46,3 +46,7 @@ Aucun défaut critique ni important relevé ; la phrase contradictoire de `docs/
 - Ticket figé sans mention de remise ni d'offert.
 - Reçu à 0 € (pourboire) imprimé avec la mention de paiement partiel.
 - Aucun test automatisé .NET ne relit une signature version 2 après un aller-retour SQLite.
+
+## Journée simulée
+
+Enrichie après la fusion : `v29` et `v30` (verrou après reçu, trois parts avec remise et deux taux), contrôle de tous les reçus du jour (version 2, lignes, Σ part payée, signature recalculée au .NET). `day_scenario.json` et `report_print_data_reference.json` régénérées ; .NET 1232 (90 + 568 + 574), PosKit 891 (un test de délai réseau instable sous charge, passe seul).

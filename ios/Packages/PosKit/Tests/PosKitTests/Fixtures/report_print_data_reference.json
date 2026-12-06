@@ -1595,6 +1595,11 @@
                   "totalTtcCents": 2800
                 },
                 {
+                  "productName": "Menu",
+                  "quantity": 2,
+                  "totalTtcCents": 3200
+                },
+                {
                   "productName": "Menu dégustation",
                   "quantity": 2,
                   "totalTtcCents": 4000
@@ -1650,7 +1655,7 @@
                   "totalTtcCents": 1300
                 }
               ],
-              "subtotalTtcCents": 205639
+              "subtotalTtcCents": 208839
             }
           ],
           "tips": [
@@ -1735,6 +1740,11 @@
                   "totalTtcCents": 350
                 },
                 {
+                  "productName": "Entrée",
+                  "quantity": 2,
+                  "totalTtcCents": 1600
+                },
+                {
                   "productName": "Frites",
                   "quantity": 1,
                   "totalTtcCents": 500
@@ -1760,6 +1770,11 @@
                   "totalTtcCents": 1350
                 },
                 {
+                  "productName": "Plat",
+                  "quantity": 2,
+                  "totalTtcCents": 3200
+                },
+                {
                   "productName": "Plat du jour",
                   "quantity": 2,
                   "totalTtcCents": 3780
@@ -1773,9 +1788,14 @@
                   "productName": "Tarte",
                   "quantity": 1,
                   "totalTtcCents": 650
+                },
+                {
+                  "productName": "Vin",
+                  "quantity": 1,
+                  "totalTtcCents": 2400
                 }
               ],
-              "subtotalTtcCents": 125638
+              "subtotalTtcCents": 132838
             }
           ],
           "tips": [
@@ -1791,7 +1811,7 @@
           "totalTipsCents": 615,
           "hasGlobalDiscount": true,
           "activity": {
-            "discountsCents": 7938,
+            "discountsCents": 8658,
             "compsCents": 2329,
             "voidCount": 3,
             "voidCents": 6200

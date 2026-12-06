@@ -111,6 +111,7 @@ struct LocalDaySimulationTests {
         var lineVoids: [LineVoid]?
         var tipPaymentIndex: Int?
         var receiptVoids: [ReceiptVoidStep]?
+        var lockAttempts: [String]?
     }
 
     private struct Expected: Decodable {
@@ -135,6 +136,7 @@ struct LocalDaySimulationTests {
         var voidRefusals: [(op: Int, status: Int?)] = []
         var lineVoids: [LineVoidAttempt] = []
         var receiptVoidAttempts: [ReceiptVoidAttempt] = []
+        var lockAttempts: [LockAttempt] = []
         /// Z tentées juste après une annulation `zBlocked` (`ref:étape`) : statut et message (refus attendu).
         var zBlocked: [String: (status: Int, message: String?)] = [:]
         /// Commande active de la table d'une commande rouverte `occupyTable` (`ref:after_void` / `ref:after_paid`) : celle du client suivant ?
@@ -146,6 +148,15 @@ struct LocalDaySimulationTests {
         var printerId = UUID()
         var api: LocalPosAPI?
         var db: SQLiteDatabase?
+    }
+
+    /// Remise, offert ou changement de mode tentés après le premier reçu : statut et X avant / après.
+    private struct LockAttempt {
+        var ref: String
+        var action: String
+        var status: Int
+        var xBefore: FiscalReport
+        var xAfter: FiscalReport
     }
 
     private struct ReceiptVoidAttempt {
@@ -270,6 +281,30 @@ struct LocalDaySimulationTests {
             case "admin": _ = try await api.login(pin: adminPin)
             case "kitchen": _ = try await api.login(pin: kitchenPin)
             default: _ = try await api.login(pin: managerPin)
+            }
+        }
+
+        /// Remise, offert et changement de mode refusés une fois un reçu actif (`LockAttempts` du .NET) ; le X ne doit pas bouger.
+        func lockAttempts(_ ctx: VoidContext) async throws {
+            guard let ref = ctx.op.ref else { return }
+            for action in ctx.op.lockAttempts ?? [] {
+                _ = try await api.login(pin: managerPin)
+                let before = try await api.xReport(terminalId: "T01")
+                var code = 200
+                do {
+                    switch action {
+                    case "discount":
+                        try await api.applyDiscount(orderId: ctx.orderId, type: .percentage, value: 5, reason: "Tentative après reçu", operatorId: manager)
+                    case "comp":
+                        try await api.compItem(orderId: ctx.orderId, lineId: ctx.lines[0].lineId, reason: "Tentative après reçu", operatorId: manager)
+                    default:
+                        try await api.setDestination(orderId: ctx.orderId, destination: .takeaway)
+                    }
+                } catch {
+                    code = status(of: error).0
+                }
+                let after = try await api.xReport(terminalId: "T01")
+                replay.lockAttempts.append(LockAttempt(ref: ref, action: action, status: code, xBefore: before, xAfter: after))
             }
         }
 
@@ -418,6 +453,7 @@ struct LocalDaySimulationTests {
                 try await steps(ctx, "reopened")
             }
             if payment == 0 {
+                try await lockAttempts(ctx)
                 try await steps(ctx, "part_paid")
             } else if payment == 1 {
                 try await steps(ctx, "part_paid_two")
@@ -677,6 +713,40 @@ struct LocalDaySimulationTests {
     /// Une annulation telle que la ligne `OrderLineVoids` (ou le JET) la porte, sans la référence de commande (absente des deux).
     private static func key(_ v: ExpectedLineVoid) -> String {
         "\(v.table)|\(v.productName)|\(v.quantity)|\(v.unitPriceCents)|\(v.reason)|\(v.serverName)|\(v.hasTicket)"
+    }
+
+    @Test(arguments: ["A", "B", "C"])
+    func lesReçusFigésDuPosteSontEnVersion2AvecLeursLignes(key: String) async throws {
+        let scenario = try Self.scenario()
+        let replay = try await Self.replay(scenario, terminal: key)
+        let db = try #require(replay.db)
+        let context = Comment(rawValue: "graine \(scenario.seed), poste \(key)")
+
+        // Remise, offert et changement de mode refusés (409), X inchangé.
+        let expected = scenario.operations.filter { $0.terminal == key }.flatMap { op in (op.lockAttempts ?? []).map { (op.ref ?? "", $0) } }
+        #expect(replay.lockAttempts.map { "\($0.ref)|\($0.action)" } == expected.map { "\($0.0)|\($0.1)" }, context)
+        for attempt in replay.lockAttempts {
+            let c = Comment(rawValue: "\(context.rawValue), \(attempt.ref) \(attempt.action)")
+            #expect(attempt.status == 409, c)
+            #expect(Self.sameMoney(attempt.xBefore, attempt.xAfter), c)
+        }
+
+        // Tous les reçus : version 2, en-tête figé, Σ part payée = total du reçu (hors annulations).
+        let receipts = try db.query("SELECT Id, ReceiptNumber, HashVersion, ContextJson, TotalTtcAmount, TotalHtAmount, VoidedReceiptId FROM FiscalReceipts")
+        #expect(!receipts.isEmpty, context)
+        var withLines = 0
+        for r in receipts {
+            let c = Comment(rawValue: "\(context.rawValue), \(r.string("ReceiptNumber") ?? "?")")
+            #expect(r.int("HashVersion") == 2, c)
+            #expect((r.string("ContextJson") ?? "").isEmpty == false, c)
+            guard r.string("VoidedReceiptId") == nil, let id = r.uuid("Id") else { continue }
+            let lines = try db.query("SELECT LineNumber, CoveredTtcCents, CoveredHtCents FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [.uuid(id)])
+            #expect(lines.reduce(0) { $0 + ($1.int("CoveredTtcCents") ?? 0) } == r.int("TotalTtcAmount"), c)
+            #expect(lines.reduce(0) { $0 + ($1.int("CoveredHtCents") ?? 0) } == r.int("TotalHtAmount"), c)
+            #expect(lines.compactMap { $0.int("LineNumber") } == Array(1...max(lines.count, 1)).prefix(lines.count).map { $0 }, c)
+            if !lines.isEmpty { withLines += 1 }
+        }
+        #expect(withLines > 5, context)
     }
 
     @Test(arguments: ["A", "B", "C"])
