@@ -929,6 +929,7 @@
   "payment.by_item.remaining": "المتبقي {amount}",
   "payment.by_item.paid": "مدفوع",
   "payment.by_item.pick": "اختيار",
+  "payment.by_item.qty": "الكمية",
   "payment.split_part_amount": "{amount} (الحصة {index}/{total})",
   "payment.tender_card": "💳 بطاقة بنكية",
   "payment.tender_cash": "💶 نقدًا",

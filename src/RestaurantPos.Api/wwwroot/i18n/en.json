@@ -929,6 +929,7 @@
   "payment.by_item.remaining": "{amount} left",
   "payment.by_item.paid": "paid",
   "payment.by_item.pick": "Select",
+  "payment.by_item.qty": "Quantity",
   "payment.split_part_amount": "{amount} (Part {index}/{total})",
   "payment.tender_card": "💳 Credit Card",
   "payment.tender_cash": "💶 Cash",

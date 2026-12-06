@@ -2170,6 +2170,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function renderCart() {
         elements.cartItemsList.innerHTML = '';
+        document.getElementById('btnPayByItem').style.display = state.activeTable === 'Comptoir' ? 'none' : '';
         let totalHt = 0;
         let totalVat = 0;
         if (state.cart.length === 0) {
@@ -2866,6 +2867,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const itemPayModal = document.getElementById('itemPayModal');
         const itemPayList = document.getElementById('itemPayList');
         let itemPayQuote = null;
+        let itemPayQuoteSeq = 0;
 
         function itemPaySelection() {
             return [...itemPayList.querySelectorAll('.item-pay-row')]
@@ -2881,22 +2883,29 @@ document.addEventListener('DOMContentLoaded', async () => {
             const lines = itemPaySelection();
             const total = document.getElementById('itemPayTotal');
             itemPayQuote = null;
-            const canPay = lines.length > 0;
-            document.getElementById('btnItemPayCash').disabled = !canPay;
-            document.getElementById('btnItemPayCard').disabled = !canPay;
-            if (!canPay) { total.textContent = (0).toFixed(2); return; }
+            const seq = ++itemPayQuoteSeq;
+            const setPayable = ok => {
+                document.getElementById('btnItemPayCash').disabled = !ok;
+                document.getElementById('btnItemPayCard').disabled = !ok;
+            };
+            setPayable(false);
+            if (lines.length === 0) { total.textContent = (0).toFixed(2); return; }
             const res = await fetch('/api/checkout/lines-quote', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${state.token}` },
                 body: JSON.stringify({ orderId: state.activeOrderId, lines })
             });
+            if (seq !== itemPayQuoteSeq) return; // un devis plus récent est en route
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
                 showToast(err.message || err.Message || t('payment.pay_error_generic'), 'error');
                 return;
             }
-            itemPayQuote = await res.json();
-            total.textContent = Number(itemPayQuote.amount).toFixed(2);
+            const quote = await res.json();
+            if (seq !== itemPayQuoteSeq) return;
+            itemPayQuote = quote;
+            total.textContent = Number(quote.amount).toFixed(2);
+            setPayable(true);
         }
 
         function renderItemPayRows() {
@@ -2910,9 +2919,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 return `<div class="item-pay-row" data-line-id="${escapeHtml(l.lineId)}">
                     <input type="checkbox" class="item-pay-check" aria-label="${escapeHtml(t('payment.by_item.pick'))}"${exhausted ? ' disabled' : ''}>
                     <span class="item-pay-name">${escapeHtml(l.product.name)}</span>
-                    <select class="item-pay-qty"${exhausted ? ' disabled' : ''}>${qty}</select>
+                    <select class="item-pay-qty" aria-label="${escapeHtml(t('payment.by_item.qty'))}"${exhausted ? ' disabled' : ''}>${qty}</select>
                     <span>${escapeHtml(t('payment.by_item.shared_by'))}</span>
-                    <select class="item-pay-shared"${exhausted ? ' disabled' : ''}>${shared}</select>
+                    <select class="item-pay-shared" aria-label="${escapeHtml(t('payment.by_item.shared_by'))}"${exhausted ? ' disabled' : ''}>${shared}</select>
                     <small class="item-pay-note">${escapeHtml(note)}</small>
                 </div>`;
             }).join('');

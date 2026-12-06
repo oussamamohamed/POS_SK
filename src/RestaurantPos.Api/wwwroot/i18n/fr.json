@@ -929,6 +929,7 @@
   "payment.by_item.remaining": "reste {amount}",
   "payment.by_item.paid": "payé",
   "payment.by_item.pick": "Choisir",
+  "payment.by_item.qty": "Quantité",
   "payment.split_part_amount": "{amount} (Part {index}/{total})",
   "payment.tender_card": "💳 Carte Bancaire",
   "payment.tender_cash": "💶 Espèces",

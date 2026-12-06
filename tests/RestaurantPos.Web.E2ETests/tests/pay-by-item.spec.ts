@@ -94,3 +94,15 @@ test('arabic digits and RTL', async ({ page, request }) => {
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('#itemPayTitle')).toHaveText(/[^\x00-\x7F]/);
 });
+
+test('pay buttons wait for a quote and selects are labelled', async ({ page, request }) => {
+  await openTable(page, request, [{ quantity: 2 }]);
+  await page.click('#btnPayByItem');
+  await expect(page.locator('#btnItemPayCash')).toBeDisabled();
+  await expect(page.locator('#btnItemPayCard')).toBeDisabled();
+  const row = page.locator('#itemPayList .item-pay-row').first();
+  await expect(row.locator('.item-pay-qty')).toHaveAttribute('aria-label', /.+/);
+  await expect(row.locator('.item-pay-shared')).toHaveAttribute('aria-label', /.+/);
+  await row.locator('.item-pay-check').check();
+  await expect(page.locator('#btnItemPayCash')).toBeEnabled();
+});
