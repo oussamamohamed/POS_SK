@@ -70,9 +70,9 @@ public class PayByItemApiTests : IDisposable
 
     private static List<LineSelectionRequest> Pick(Guid item, int quantity = 1, int sharedBy = 1) => [new(item, quantity, sharedBy)];
 
-    private Task<HttpResponseMessage> PayAsync(Seeded s, decimal amount, List<LineSelectionRequest>? lines, PaymentMethod method = PaymentMethod.Cash, decimal tip = 0m) =>
+    private Task<HttpResponseMessage> PayAsync(Seeded s, decimal amount, List<LineSelectionRequest>? lines, PaymentMethod method = PaymentMethod.Cash, decimal tip = 0m, bool print = false) =>
         _client.PostAsJsonAsync("/api/checkout/pay",
-            new PaymentSettlementRequest(s.OrderId, s.Table, Guid.NewGuid(), [new TenderItemRequest(method, amount, amount, 0m)], null, false, tip, lines));
+            new PaymentSettlementRequest(s.OrderId, s.Table, Guid.NewGuid(), [new TenderItemRequest(method, amount, amount, 0m)], null, print, tip, lines));
 
     private async Task<List<FiscalReceipt>> ReceiptsAsync(Guid orderId)
     {
@@ -222,6 +222,25 @@ public class PayByItemApiTests : IDisposable
         (await PayAsync(s, 5m, Pick(s.Bottle, 1, 4), PaymentMethod.MealVoucher)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await ReceiptsAsync(s.OrderId)).Should().BeEmpty();
         (await PayAsync(s, 11m, Pick(s.Salad), PaymentMethod.MealVoucher)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task ByItemReceipt_PrintsOnRequestEvenWhenOrderIsNotSettled()
+    {
+        await StartAsync();
+        var s = await SeedAsync("PI10");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.PrinterConfigurations.Add(new PrinterConfiguration { Name = "Caisse", IpAddress = "10.0.0.1", AssignedStationIds = ["RECEIPT"] });
+            await db.SaveChangesAsync();
+        }
+
+        (await (await PayAsync(s, 8m, Pick(s.Bottle, 1, 3), print: true)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("printQueued").GetBoolean().Should().BeTrue();
+        // Paiement partiel classique : pas d'impression avant le solde (règle inchangée).
+        (await (await PayAsync(s, 5m, null, print: true)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("printQueued").GetBoolean().Should().BeFalse();
+        using var check = _factory.Services.CreateScope();
+        check.ServiceProvider.GetRequiredService<AppDbContext>().PrintJobs.AsNoTracking().Should().ContainSingle().Which.Kind.Should().Be(PrintJobKind.Receipt);
     }
 
     [Fact]

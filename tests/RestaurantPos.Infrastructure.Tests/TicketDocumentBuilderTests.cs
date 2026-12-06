@@ -302,6 +302,59 @@ public class TicketDocumentBuilderTests
         return receipt;
     }
 
+    private static FiscalReceipt ByItemReceipt(int sign = 1)
+    {
+        var receipt = FrozenReceipt(sign * 800, 0);
+        receipt.HashVersion = 3;
+        receipt.Lines[0].Label = "Café figé";
+        receipt.Lines[1].Label = "Bordeaux";
+        receipt.Lines[1].Details = "";
+        (receipt.Lines[1].PaidQuantity, receipt.Lines[1].SharedBy) = (sign, 3);
+        receipt.Lines[0].CoveredTtcCents = sign * 200;
+        (receipt.Lines[0].PaidQuantity, receipt.Lines[0].SharedBy) = (sign, 1);
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 3, Label = "Salade", Quantity = 1, UnitPriceCents = 1100, TaxRatePercent = 10m, LineTtcCents = 1100, LineHtCents = 1000 });
+        return receipt;
+    }
+
+    [Fact]
+    public void PartialByItemTicket_ListsOnlyChosenLines_WithShareFraction()
+    {
+        var text = AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(), SampleOrder(), "fr"));
+        text.Should().Contain("1/3 Bordeaux | 8.00").And.Contain("1 x Café figé | 2.00")
+            .And.NotContain("Salade").And.NotContain("12.50 x 2").And.Contain("PAIEMENT PARTIEL\nMontant couvert par ce reçu | 10.00");
+    }
+
+    [Fact]
+    public void Duplicate_IsIdenticalExceptTheDuplicateMention()
+    {
+        var original = AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(), SampleOrder(), "fr"));
+        var duplicate = AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(), SampleOrder(), "fr", null, 2));
+        duplicate.Should().StartWith("DUPLICATA n°2");
+        duplicate.Should().EndWith(original.Substring(original.IndexOf("Maison Figée", StringComparison.Ordinal)).TrimStart());
+    }
+
+    [Fact]
+    public void ClassicReceipt_PrintsAsBefore()
+    {
+        var receipt = FrozenReceipt();
+        receipt.HashVersion = 3;
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("2x Burger figé | 25.00\nBleu\n12.50 x 2, 5.5 %");
+    }
+
+    [Fact]
+    public void VoidOfByItemReceipt_ShowsNegativeShare()
+    {
+        AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(-1), SampleOrder(), "fr")).Should().Contain("-1/3 Bordeaux | -8.00");
+    }
+
+    [Theory]
+    [InlineData("en", "PARTIAL PAYMENT")]
+    [InlineData("ar", "دفع جزئي")]
+    public void Arabic_And_English_Labels(string language, string mention)
+    {
+        AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(), SampleOrder(), language)).Should().Contain(mention).And.Contain("1/3 Bordeaux");
+    }
+
     [Fact]
     public void Receipt_Full_NoPartialMention()
     {

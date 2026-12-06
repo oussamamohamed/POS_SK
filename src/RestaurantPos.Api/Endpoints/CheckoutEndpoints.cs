@@ -230,7 +230,7 @@ public static class CheckoutEndpoints
             }
 
             var hasCash = (req.Tenders ?? []).Any(t => t.Method == PaymentMethod.Cash);
-            var printQueued = req.RequestReceiptPrint && result.RemainingBalanceCents == 0
+            var printQueued = req.RequestReceiptPrint && (result.RemainingBalanceCents == 0 || selection is not null)
                 && await printing.QueueTableReceiptAsync(orderId, terminalId, result.ReceiptNumber, hasCash);
 
             // Une table soldée termine la réservation installée dessus : les écrans de réservations se rechargent.

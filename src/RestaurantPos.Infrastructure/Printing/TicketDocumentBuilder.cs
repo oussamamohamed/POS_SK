@@ -308,8 +308,19 @@ public static class TicketDocumentBuilder
 
     private static void AppendFrozenLines(List<TicketLine> lines, CultureInfo c, FiscalReceipt receipt)
     {
+        // Paiement par article : seules les lignes choisies figurent, avec la part payée (« 1/3 Bordeaux », « 2 x Entrecôte »).
+        bool byItem = receipt.Lines.Any(l => l.PaidQuantity != 0);
         foreach (var line in receipt.Lines.OrderBy(l => l.LineNumber))
         {
+            if (byItem)
+            {
+                if (line.CoveredTtcCents == 0) continue;
+                string share = line.SharedBy > 1 ? $"{line.PaidQuantity}/{line.SharedBy} " : $"{line.PaidQuantity} x ";
+                lines.Add(new TicketColumns(share + line.Label, Amount(line.CoveredTtcCents)));
+                if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
+                continue;
+            }
+
             lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", Amount(line.LineTtcCents)));
             if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
             lines.Add(new TicketText($"{Amount(line.UnitPriceCents)} x {line.Quantity}, {line.TaxRatePercent.ToString("0.##", CultureInfo.InvariantCulture)} %"));
