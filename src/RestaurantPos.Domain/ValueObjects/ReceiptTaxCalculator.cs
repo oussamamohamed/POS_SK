@@ -48,6 +48,14 @@ public static class ReceiptTaxCalculator
         return new Layout(items, breakdown, byRate, nets);
     }
 
+    /// <summary>Net TTC de chaque ligne de la commande (remises réparties), identique à <c>LineTtcCents</c> des reçus.</summary>
+    public static IReadOnlyDictionary<Guid, long> NetByItem(Order order)
+    {
+        ArgumentNullException.ThrowIfNull(order);
+        var layout = LayoutOf(order);
+        return layout.Items.Select((item, i) => (item.Id, layout.Nets[i])).ToDictionary(t => t.Id, t => t.Item2);
+    }
+
     /// <summary>
     /// Montant de chaque ligne choisie : valeur des unités (parts égales du net de la ligne, plafonnée à son reste), puis première part de cette
     /// valeur divisée entre les convives. Refuse (<see cref="LineSelectionException"/>) avant tout calcul une sélection invalide ou une ligne épuisée.

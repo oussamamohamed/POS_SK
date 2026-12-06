@@ -270,6 +270,8 @@ public class TableManagementService : ITableManagementService
             return null;
         }
 
+        var netByItem = ReceiptTaxCalculator.NetByItem(order);
+        var coveredByItem = await LineSelectionQuoting.CoveredByItemAsync(_dbContext, order.Id, cancellationToken).ConfigureAwait(false);
         var linesDto = order.Items.Select(item => new ActiveOrderLineDto(
             item.Id,
             item.ProductId,
@@ -289,7 +291,9 @@ public class TableManagementService : ITableManagementService
             item.IsFoodVoucherEligible,
             item.IsHappyHourApplied,
             item.OriginalUnitPrice?.ToDecimal(),
-            item.AppliedHappyHourScheduleId
+            item.AppliedHappyHourScheduleId,
+            Money.FromCents(netByItem[item.Id]).ToDecimal(),
+            Money.FromCents(coveredByItem.GetValueOrDefault(item.Id)).ToDecimal()
         )).ToList();
 
         decimal totalTtc = order.TotalTtc.ToDecimal();

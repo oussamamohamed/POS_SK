@@ -67,6 +67,15 @@
   <data name="errors.order_locked_by_receipt" xml:space="preserve">
     <value>Un reçu existe déjà sur cette commande : fusion, remise, gratuité et changement sur place / à emporter sont impossibles.</value>
   </data>
+  <data name="errors.invalid_selection" xml:space="preserve">
+    <value>Sélection d'articles invalide.</value>
+  </data>
+  <data name="errors.line_exhausted" xml:space="preserve">
+    <value>Un article de la sélection est déjà payé en totalité.</value>
+  </data>
+  <data name="errors.amount_mismatch" xml:space="preserve">
+    <value>Les règlements ne correspondent pas aux articles choisis.</value>
+  </data>
   <data name="errors.device_not_paired" xml:space="preserve">
     <value>Ce poste n'est pas appairé au serveur.</value>
   </data>

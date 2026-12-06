@@ -50,6 +50,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
         Guid orderId,
         string terminalId,
         IReadOnlyList<PaymentTenderRequest> tenders,
+        IReadOnlyList<ReceiptLineSelection>? lines = null,
         CancellationToken cancellationToken = default)
     {
         // SERIALIZABLE ensures no two concurrent checkouts can claim the same NF525 sequence number.
@@ -126,7 +127,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                 // Une seule source de calcul : la ventilation de la commande (taux effectif, remise), répartie sur le reçu.
                 var coveredByItem = priorReceipts.SelectMany(r => r.Lines).GroupBy(l => l.OrderItemId)
                     .ToDictionary(g => g.Key, g => g.Sum(l => l.CoveredTtcCents));
-                var receiptTax = ReceiptTaxCalculator.Compute(order, fiscalPaidCents, coveredByItem);
+                var receiptTax = ReceiptTaxCalculator.Compute(order, fiscalPaidCents, coveredByItem, lines);
                 string taxJson = ReceiptTaxCalculator.ToJson(receiptTax.VatByRate);
                 long receiptTtcCents = receiptTax.TtcCents;
                 long receiptHtCents = receiptTax.HtCents;

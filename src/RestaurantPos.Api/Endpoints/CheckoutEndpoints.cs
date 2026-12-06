@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Builder;
@@ -62,7 +63,7 @@ public static class CheckoutEndpoints
             {
                 long totalTendersCents = req.Tenders != null ? (long)Math.Round(req.Tenders.Sum(t => t.Amount) * 100) : 0;
                 // Commande créée à la volée : règlements tous > 0 et total > 0 (comme sync/receipt), sinon rien n'est créé.
-                if (totalTendersCents > 0 && (req.Tenders ?? []).All(t => t.Amount > 0))
+                if (req.Lines is null && totalTendersCents > 0 && (req.Tenders ?? []).All(t => t.Amount > 0))
                 {
                     // Tout refus se décide avant la création : un pourboire est toujours refusé ici (somme des règlements < reste + pourboire).
                     var flyTenders = req.Tenders!.Select(t => new PaymentTenderRequest(t.Method, (long)Math.Round(t.Amount * 100), (long)Math.Round(t.Tendered * 100))).ToList();
@@ -107,6 +108,26 @@ public static class CheckoutEndpoints
                 (long)Math.Round(t.Tendered * 100)
             )).ToList();
 
+            // Paiement par article : le serveur recalcule le montant ; tout refus tombe avant le pourboire, le TPE et l'écriture.
+            var selection = req.Lines?.Select(l => new ReceiptLineSelection(l.OrderItemId, l.Quantity, l.SharedBy)).ToList();
+            LineQuote? lineQuote = null;
+            if (selection is not null)
+            {
+                try
+                {
+                    lineQuote = await LineSelectionQuoting.QuoteAsync(db, orderId, selection, http.RequestAborted);
+                }
+                catch (LineSelectionException ex)
+                {
+                    return LineSelectionFailure(ex);
+                }
+
+                if (tenderRequests.Sum(t => t.AmountInCents) - Math.Max(0, (long)Math.Round(req.TipAmount * 100)) != lineQuote.TotalCents)
+                {
+                    return LineSelectionFailure(new LineSelectionException("amount_mismatch"));
+                }
+            }
+
             var voucherTender = (req.Tenders ?? []).FirstOrDefault(t => t.Method == PaymentMethod.MealVoucher);
             if (voucherTender != null)
             {
@@ -118,6 +139,18 @@ public static class CheckoutEndpoints
                     {
                         return Results.BadRequest(new { Message = voucherValidation.ErrorMessage });
                     }
+                }
+
+                // Plafond propre à la sélection : seuls ses articles éligibles comptent.
+                long voucherCap = lineQuote is null ? long.MaxValue : Math.Min(lineQuote.MealVoucherEligibleCents, 2500);
+                if ((long)Math.Round(voucherTender.Amount * 100) > voucherCap)
+                {
+                    return Results.BadRequest(new
+                    {
+                        Message = Texts.T("errors.meal_voucher_above_legal_cap",
+                            ("amount", voucherTender.Amount.ToString("0.00", CultureInfo.InvariantCulture)),
+                            ("max", (voucherCap / 100m).ToString("0.00", CultureInfo.InvariantCulture)))
+                    });
                 }
             }
 
@@ -159,7 +192,20 @@ public static class CheckoutEndpoints
             CheckoutResult result;
             try
             {
-                result = await checkout.ProcessPaymentTendersAsync(orderId, terminalId, tenderRequests);
+                result = await checkout.ProcessPaymentTendersAsync(orderId, terminalId, tenderRequests, lines: selection);
+            }
+            catch (LineSelectionException ex)
+            {
+                // Course perdue entre le devis et l'écriture : rien n'est soldé, le client relance.
+                if (card.Reference is not null) cardTerminal.LogApprovedButNotRecorded(orderId, card.Reference);
+                if (tippedOrder is not null)
+                {
+                    db.ChangeTracker.Clear();
+                    var order = await db.Orders.FirstAsync(o => o.Id == orderId);
+                    order.TipAmount = Money.FromCents(order.TipAmount.AmountInCents - tipCents);
+                    await db.SaveChangesAsync();
+                }
+                return LineSelectionFailure(ex);
             }
             catch when (tippedOrder is not null)
             {
@@ -201,6 +247,27 @@ public static class CheckoutEndpoints
                 PrintQueued = printQueued
             });
         }).RequirePairedDevice().AddEndpointFilter<IdempotencyFilter<PaymentSettlementRequest>>();
+
+        // Devis d'un paiement par article : n'écrit rien.
+        group.MapPost("/lines-quote", async (LineQuoteRequest req, AppDbContext db, HttpContext http) =>
+        {
+            try
+            {
+                var selection = (req.Lines ?? []).Select(l => new ReceiptLineSelection(l.OrderItemId, l.Quantity, l.SharedBy)).ToList();
+                var quote = await LineSelectionQuoting.QuoteAsync(db, req.OrderId, selection, http.RequestAborted);
+                return Results.Ok(new
+                {
+                    Amount = quote.TotalCents / 100m,
+                    VatByRate = quote.VatByRate.ToDictionary(v => v.Key.ToString(CultureInfo.InvariantCulture), v => v.Value / 100m),
+                    MealVoucherEligibleAmount = quote.MealVoucherEligibleCents / 100m,
+                    Lines = quote.AmountByItem.Select(a => new { OrderItemId = a.Key, Amount = a.Value / 100m })
+                });
+            }
+            catch (LineSelectionException ex)
+            {
+                return LineSelectionFailure(ex);
+            }
+        }).RequirePairedDevice();
 
         // Void receipt endpoint
         group.MapPost("/void/{receiptId:guid}", async (Guid receiptId, VoidReceiptRequest req, ICheckoutPaymentService checkout, AppDbContext db, INF525FiscalAuditService fiscal, HttpContext http, ClaimsPrincipal user) =>
@@ -273,6 +340,9 @@ public static class CheckoutEndpoints
             return Results.Ok(new { printQueued, duplicateNumber });
         }).RequireAuthorization("RequireManagerOrAdmin");
     }
+
+    private static IResult LineSelectionFailure(LineSelectionException ex) =>
+        Results.Json(new { Success = false, ex.Code, Message = Texts.T($"errors.{ex.Code}") }, statusCode: ex.Code == "line_exhausted" ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest);
 
     private static string? NormalizeAltTableNumber(string tableNumber)
     {

@@ -1102,7 +1102,9 @@ public record ZClosureRequest(string TerminalId, Guid ManagerId, string ManagerN
 public record AddOrderItemsRequest(List<OrderItemInputDto> Items);
 public record SetAvailabilityRequest(bool IsAvailable);
 public record SetAllergensRequest(bool Declared, int Mask, bool Overridden);
-public record PaymentSettlementRequest(Guid OrderId, string? TableNumber, Guid? OperatorId, List<TenderItemRequest> Tenders, string? TerminalId = null, bool RequestReceiptPrint = false, decimal TipAmount = 0m);
+public record PaymentSettlementRequest(Guid OrderId, string? TableNumber, Guid? OperatorId, List<TenderItemRequest> Tenders, string? TerminalId = null, bool RequestReceiptPrint = false, decimal TipAmount = 0m, List<LineSelectionRequest>? Lines = null);
+public record LineSelectionRequest(Guid OrderItemId, int Quantity, int SharedBy);
+public record LineQuoteRequest(Guid OrderId, List<LineSelectionRequest>? Lines);
 public record TenderItemRequest(PaymentMethod Method, decimal Amount, decimal Tendered, decimal ChangeGiven);
 public record TransferTableRequest(string TargetTableNumber);
 public record MergeTablesRequest(string TargetTableNumber);

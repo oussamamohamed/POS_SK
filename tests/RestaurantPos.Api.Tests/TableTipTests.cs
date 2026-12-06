@@ -143,7 +143,7 @@ public class TableTipTests
     /// <summary>Service de paiement qui salit le suivi EF puis lève, comme un échec d'écriture en cours de transaction.</summary>
     private sealed class ThrowingCheckoutService(AppDbContext db) : ICheckoutPaymentService
     {
-        public async Task<CheckoutResult> ProcessPaymentTendersAsync(Guid orderId, string terminalId, IReadOnlyList<PaymentTenderRequest> tenders, CancellationToken cancellationToken = default)
+        public async Task<CheckoutResult> ProcessPaymentTendersAsync(Guid orderId, string terminalId, IReadOnlyList<PaymentTenderRequest> tenders, IReadOnlyList<RestaurantPos.Domain.ValueObjects.ReceiptLineSelection>? lines = null, CancellationToken cancellationToken = default)
         {
             (await db.Orders.FirstAsync(o => o.Id == orderId, cancellationToken)).Status = OrderStatus.Paid;
             throw new InvalidOperationException("échec simulé");

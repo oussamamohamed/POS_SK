@@ -67,6 +67,15 @@
   <data name="errors.order_locked_by_receipt" xml:space="preserve">
     <value>A receipt already exists for this order: merging, discounts, comps and eat-in/takeaway changes are not allowed.</value>
   </data>
+  <data name="errors.invalid_selection" xml:space="preserve">
+    <value>Invalid item selection.</value>
+  </data>
+  <data name="errors.line_exhausted" xml:space="preserve">
+    <value>An item on the selection is already fully paid.</value>
+  </data>
+  <data name="errors.amount_mismatch" xml:space="preserve">
+    <value>The amounts paid do not match the selected items.</value>
+  </data>
   <data name="errors.device_not_paired" xml:space="preserve">
     <value>This device is not paired with the server.</value>
   </data>

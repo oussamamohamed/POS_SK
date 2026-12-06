@@ -272,7 +272,7 @@ public class PaymentGuardApiTests : IClassFixture<PosApiApplicationFactory>
 
     private sealed class ThrowingCheckout : RestaurantPos.Application.Common.Interfaces.ICheckoutPaymentService
     {
-        public Task<RestaurantPos.Application.Common.Interfaces.CheckoutResult> ProcessPaymentTendersAsync(Guid orderId, string terminalId, IReadOnlyList<RestaurantPos.Application.Common.Interfaces.PaymentTenderRequest> tenders, CancellationToken cancellationToken = default)
+        public Task<RestaurantPos.Application.Common.Interfaces.CheckoutResult> ProcessPaymentTendersAsync(Guid orderId, string terminalId, IReadOnlyList<RestaurantPos.Application.Common.Interfaces.PaymentTenderRequest> tenders, IReadOnlyList<RestaurantPos.Domain.ValueObjects.ReceiptLineSelection>? lines = null, CancellationToken cancellationToken = default)
             => throw new InvalidOperationException("base occupée");
 
         public Task<RestaurantPos.Application.Common.Interfaces.CheckoutResult> VoidReceiptAsync(Guid originalReceiptId, string terminalId, Guid operatorId, bool restock = false, CancellationToken cancellationToken = default)

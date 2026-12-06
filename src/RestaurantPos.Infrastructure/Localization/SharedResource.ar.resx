@@ -67,6 +67,15 @@
   <data name="errors.order_locked_by_receipt" xml:space="preserve">
     <value>يوجد إيصال لهذا الطلب: لا يمكن دمج الطاولات أو تطبيق خصم أو تقديم مجاني أو تغيير نوع الطلب.</value>
   </data>
+  <data name="errors.invalid_selection" xml:space="preserve">
+    <value>اختيار الأصناف غير صالح.</value>
+  </data>
+  <data name="errors.line_exhausted" xml:space="preserve">
+    <value>أحد الأصناف المختارة مدفوع بالكامل.</value>
+  </data>
+  <data name="errors.amount_mismatch" xml:space="preserve">
+    <value>المبالغ المدفوعة لا تطابق الأصناف المختارة.</value>
+  </data>
   <data name="errors.device_not_paired" xml:space="preserve">
     <value>هذا الجهاز غير مقترن بالخادم.</value>
   </data>

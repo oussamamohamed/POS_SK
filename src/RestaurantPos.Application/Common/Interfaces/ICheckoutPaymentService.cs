@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using RestaurantPos.Domain.Entities;
+using RestaurantPos.Domain.ValueObjects;
 
 namespace RestaurantPos.Application.Common.Interfaces;
 
@@ -25,6 +26,7 @@ public interface ICheckoutPaymentService
         Guid orderId,
         string terminalId,
         IReadOnlyList<PaymentTenderRequest> tenders,
+        IReadOnlyList<ReceiptLineSelection>? lines = null,
         CancellationToken cancellationToken = default);
 
     Task<CheckoutResult> VoidReceiptAsync(

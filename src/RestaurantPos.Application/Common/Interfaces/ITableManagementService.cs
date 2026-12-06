@@ -59,7 +59,9 @@ public record ActiveOrderLineDto(
     bool IsFoodVoucherEligible = true,
     bool IsHappyHourApplied = false,
     decimal? OriginalUnitPrice = null,
-    Guid? AppliedHappyHourScheduleId = null
+    Guid? AppliedHappyHourScheduleId = null,
+    decimal NetAmount = 0.0m,
+    decimal PaidAmount = 0.0m
 );
 
 public record OrderItemInputDto(
