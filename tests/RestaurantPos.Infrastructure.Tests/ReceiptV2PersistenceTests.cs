@@ -50,11 +50,11 @@ public class ReceiptV2PersistenceTests
         (await new FiscalChainVerificationService(db).VerifyAllChainsAsync()).Chains.Single(c => c.Chain == chain).Break;
 
     [Fact]
-    public async Task Pay_WritesVersion2ReceiptWithLines()
+    public async Task Pay_WritesVersion3ReceiptWithLines()
     {
         using var db = Db();
         var receipt = await PayAsync(db, await OrderAsync(db, 0, 2400, 600), 1500);
-        receipt.HashVersion.Should().Be(2);
+        receipt.HashVersion.Should().Be(3);
         receipt.ContextJson.Should().Contain("\"tableNumber\":\"T1\"");
         Covered(receipt).Should().Equal(1200, 300);
         receipt.SignatureHash.Should().Be(FiscalHashing.ReceiptHash(receipt));
@@ -93,7 +93,7 @@ public class ReceiptV2PersistenceTests
         var original = await PayAsync(db, await OrderAsync(db, 0, 2400, 600), 1500);
         await Checkout(db).VoidReceiptAsync(original.Id, Terminal, Guid.NewGuid());
         var mirror = await db.FiscalReceipts.Include(r => r.Lines).SingleAsync(r => r.VoidedReceiptId == original.Id);
-        mirror.HashVersion.Should().Be(2);
+        mirror.HashVersion.Should().Be(3);
         mirror.ContextJson.Should().Be(original.ContextJson);
         mirror.Lines.OrderBy(l => l.LineNumber).Select(l => (l.Quantity, l.LineTtcCents, l.LineHtCents, l.CoveredTtcCents, l.CoveredHtCents))
             .Should().Equal((-1, -2400L, -2182L, -1200L, -1091L), (-1, -600L, -545L, -300L, -273L));

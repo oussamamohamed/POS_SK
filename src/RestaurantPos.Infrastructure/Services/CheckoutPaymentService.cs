@@ -147,7 +147,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     HtBreakdownJson = ReceiptTaxCalculator.ToJson(receiptTax.HtByRate),
                     PreviousSignatureHash = prevHash,
                     CreatedAtUtc = now,
-                    HashVersion = 2,
+                    HashVersion = 3,
                     ContextJson = context.ToJson()
                 };
                 fiscalReceipt.Lines.AddRange(receiptTax.Lines.Select(l => new FiscalReceiptLine
@@ -155,7 +155,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     ReceiptId = fiscalReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
                     Quantity = l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
                     TaxRatePercent = l.TaxRatePercent, LineTtcCents = l.LineTtcCents, LineHtCents = l.LineHtCents,
-                    CoveredTtcCents = l.CoveredTtcCents, CoveredHtCents = l.CoveredHtCents
+                    CoveredTtcCents = l.CoveredTtcCents, CoveredHtCents = l.CoveredHtCents, PaidQuantity = l.PaidQuantity, SharedBy = l.SharedBy
                 }));
 
                 foreach (var tenderReq in tenders)
@@ -297,7 +297,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     PreviousSignatureHash = prevHash,
                     CreatedAtUtc = now,
                     VoidedReceiptId = original.Id,
-                    HashVersion = 2,
+                    HashVersion = 3,
                     ContextJson = contextJson
                 };
                 voidReceipt.Lines.AddRange(original.Lines.Select(l => new FiscalReceiptLine
@@ -305,7 +305,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     ReceiptId = voidReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
                     Quantity = -l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
                     TaxRatePercent = l.TaxRatePercent, LineTtcCents = -l.LineTtcCents, LineHtCents = -l.LineHtCents,
-                    CoveredTtcCents = -l.CoveredTtcCents, CoveredHtCents = -l.CoveredHtCents
+                    CoveredTtcCents = -l.CoveredTtcCents, CoveredHtCents = -l.CoveredHtCents, PaidQuantity = -l.PaidQuantity, SharedBy = l.SharedBy
                 }));
 
                 foreach (var tender in original.Tenders)

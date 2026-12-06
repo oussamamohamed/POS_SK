@@ -93,6 +93,29 @@ public class FiscalHashingTests
         canonical.Should().Contain("3:T01").And.Contain("5:é:|\n").And.Contain("2:10");
     }
 
+    [Theory]
+    [InlineData("paidQuantity")]
+    [InlineData("sharedBy")]
+    public void ReceiptHash_Version3_ChangesWhenPaidQuantityOrSharedByChange(string field)
+    {
+        var v3 = V2Receipt();
+        v3.HashVersion = 3;
+        string before = FiscalHashing.ReceiptHash(v3);
+        if (field == "paidQuantity") v3.Lines[0].PaidQuantity = 1; else v3.Lines[0].SharedBy = 3;
+        FiscalHashing.ReceiptHash(v3).Should().NotBe(before);
+        FiscalHashing.ReceiptCanonicalV3(V2Receipt()).Should().StartWith("1:3").And.EndWith("1:01:1");
+    }
+
+    [Fact]
+    public void ReceiptHash_Version2_IgnoresPaidQuantityAndSharedBy()
+    {
+        var r = V2Receipt();
+        string before = FiscalHashing.ReceiptHash(r);
+        r.Lines[0].PaidQuantity = 2;
+        r.Lines[0].SharedBy = 5;
+        FiscalHashing.ReceiptHash(r).Should().Be(before);
+    }
+
     [Fact]
     public void ReceiptHash_Version1_Unchanged()
     {

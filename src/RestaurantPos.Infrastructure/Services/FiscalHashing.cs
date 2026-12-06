@@ -30,8 +30,8 @@ public static class FiscalHashing
     public static string ReceiptHash(FiscalReceipt r)
     {
         ArgumentNullException.ThrowIfNull(r);
-        return r.HashVersion >= 2
-            ? ComputeSha256(ReceiptCanonicalV2(r))
+        return r.HashVersion >= 3 ? ComputeSha256(ReceiptCanonicalV3(r))
+            : r.HashVersion >= 2 ? ComputeSha256(ReceiptCanonicalV2(r))
             : ComputeReceiptHash(r.PreviousSignatureHash, r.TerminalId, r.SequenceNumber, r.TotalTtcAmount.AmountInCents, r.CreatedAtUtc, r.TaxBreakdownJson);
     }
 
@@ -44,11 +44,16 @@ public static class FiscalHashing
             : ComputeReceiptHash(c.PreviousSignatureHash, c.TerminalId, c.ClosureSequence, c.TotalSalesTtc.AmountInCents, c.PeriodEndUtc, c.TaxesSummaryJson);
     }
 
-    public static string ReceiptCanonicalV2(FiscalReceipt r)
+    public static string ReceiptCanonicalV2(FiscalReceipt r) => ReceiptCanonical(r, 2);
+
+    /// <summary>Version 3 : version 2 avec, à la fin de chaque ligne, <c>PaidQuantity</c> et <c>SharedBy</c> (paiement par article).</summary>
+    public static string ReceiptCanonicalV3(FiscalReceipt r) => ReceiptCanonical(r, 3);
+
+    private static string ReceiptCanonical(FiscalReceipt r, int version)
     {
         ArgumentNullException.ThrowIfNull(r);
         var text = new StringBuilder();
-        Add(text, 2, r.PreviousSignatureHash, r.TerminalId, r.SequenceNumber, r.ReceiptNumber, r.OrderId, r.VoidedReceiptId,
+        Add(text, version, r.PreviousSignatureHash, r.TerminalId, r.SequenceNumber, r.ReceiptNumber, r.OrderId, r.VoidedReceiptId,
             r.TotalTtcAmount.AmountInCents, r.TotalHtAmount.AmountInCents, r.CreatedAtUtc, r.TaxBreakdownJson, r.HtBreakdownJson, r.ContextJson,
             r.Tenders.Count);
         foreach (var t in r.Tenders.OrderBy(t => (int)t.Method).ThenBy(t => t.Amount.AmountInCents)
@@ -62,6 +67,10 @@ public static class FiscalHashing
         {
             Add(text, l.LineNumber, l.OrderItemId, l.Label, l.Details, l.Quantity, l.UnitPriceCents, l.DiscountPercent, l.IsComp, l.TaxRatePercent,
                 l.LineTtcCents, l.LineHtCents, l.CoveredTtcCents, l.CoveredHtCents);
+            if (version >= 3)
+            {
+                Add(text, l.PaidQuantity, l.SharedBy);
+            }
         }
 
         return text.ToString();

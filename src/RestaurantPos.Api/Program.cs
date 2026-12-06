@@ -590,6 +590,8 @@ public partial class Program
                 CoveredHtCents INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS IX_FiscalReceiptLines_ReceiptId ON FiscalReceiptLines (ReceiptId);");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceiptLines ADD COLUMN PaidQuantity INTEGER NOT NULL DEFAULT 0;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceiptLines ADD COLUMN SharedBy INTEGER NOT NULL DEFAULT 1;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE PrintJobs ADD COLUMN DuplicateNumber INTEGER NULL;");
             ApplySchema(dbContext, schemaLog, "CREATE INDEX IF NOT EXISTS IX_PrintJobs_DuplicateOfDocumentId ON PrintJobs (DuplicateOfDocumentId);");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN OrderItemId TEXT NULL;");

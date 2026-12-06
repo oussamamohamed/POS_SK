@@ -82,6 +82,12 @@ public class FiscalReceiptLine
     public long LineHtCents { get; set; }
     public long CoveredTtcCents { get; set; }
     public long CoveredHtCents { get; set; }
+
+    /// <summary>Unités choisies par un paiement par article (0 sinon ; de signe opposé sur un avoir). Signée à partir de la version 3.</summary>
+    public int PaidQuantity { get; set; }
+
+    /// <summary>Nombre de convives qui se partagent ces unités (1 par défaut). Signé à partir de la version 3.</summary>
+    public int SharedBy { get; set; } = 1;
 }
 
 public class DailyFiscalClosure

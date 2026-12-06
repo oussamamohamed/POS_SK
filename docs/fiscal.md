@@ -18,7 +18,7 @@ L'article 286, I-3° bis du Code Général des Impôts (CGI) impose quatre condi
 ## 2. Chaînes Cryptographiques & Formules de Signature
 
 Toutes les chaînes utilisent l'algorithme **SHA-256** calculé sur une chaîne UTF-8. Les champs sont séparés par un tube (`|`), sauf pour les reçus et les Z en version 2 (ci-dessous).
-Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique, données antérieures) ou 2 (tout nouvel enregistrement). Dans une chaîne, la version ne redescend jamais.
+Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique), 2 (reçus à lignes figées ; Z actuels) ou 3 (tout nouveau reçu). Dans une chaîne, la version ne redescend jamais.
 En version 2, chaque champ s'écrit `longueur:valeur` (longueur en octets UTF-8), sans séparateur : voir `FiscalHashing.ReceiptCanonicalV2` / `ClosureCanonicalV2`.
 Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une chaîne est composé du préfixe `GENESIS_` suivi de 64 zéros :
 `GENESIS_0000000000000000000000000000000000000000000000000000000000000000`
@@ -26,6 +26,7 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
 ### 2.1 Chaîne des Reçus Fiscaux (`FiscalReceipt`)
 - **Portée** : partitionnée par terminal (`terminalId`).
 - **Version 2** : `2`, précédent, terminal, séquence, numéro, commande, reçu annulé, TTC, HT, date, TVA par taux, HT par taux, en-tête figé (`ContextJson`), puis les règlements et les lignes (`FiscalReceiptLines`), chacun précédés de leur nombre.
+- **Version 3** : identique à la version 2 avec `3` en premier champ et, à la fin de chaque ligne, `PaidQuantity` (unités choisies lors d'un paiement par article, 0 sinon) puis `SharedBy` (convives, 1 par défaut). L'annulation reprend `SharedBy` et nie `PaidQuantity`.
 - **Formule version 1** :
   ```
   SHA256(previousHash|terminalId|sequenceNumber|amountCents|timestampUtc:O|taxBreakdownJson)
