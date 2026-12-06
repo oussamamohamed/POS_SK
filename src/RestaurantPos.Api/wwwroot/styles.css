@@ -548,11 +548,21 @@ body.pos-dark {
 
 .cart-action-buttons {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     margin-top: 10px;
 }
 
+.cart-action-buttons .btn-action {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 7 boutons (« Par article » visible) : Encaisser prend la dernière ligne entière. */
+.cart-action-buttons:has(#btnPayByItem:not([style*="none"])) .btn-pay {
+    grid-column: 1 / -1;
+}
 
 .btn-action {
     padding: 12px 6px;
