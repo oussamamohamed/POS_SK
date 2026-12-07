@@ -31,7 +31,7 @@ public class CashReferenceFixtureTests
     private sealed record CashCase(string Name, long OpeningFloat, List<Receipt> Receipts, List<Movement> Movements, long Counted, bool NoteRequiredThreshold, long Threshold, string? Note,
         long? ExpectedCents, long? VarianceCents, string? Error);
 
-    private sealed record Sale(string Operator, bool Credit, long TotalCents, string? DiscountType, decimal DiscountValue, long SubtotalCents, long CompCents, int LineDiscountPercent = 0);
+    private sealed record Sale(string Operator, bool Credit, long TotalCents, string? DiscountType, decimal DiscountValue, long SubtotalCents, long CompCents, int LineDiscountPercent = 0, long LineDiscountAmountCents = 0);
 
     private sealed record AlertCase(string Name, string RuleType, long Threshold, List<Sale> Sales, List<string> ExpectedAlerts);
 
@@ -83,7 +83,7 @@ public class CashReferenceFixtureTests
         {
             var order = new Order { OperatorId = operators[s.Operator], Status = OrderStatus.Paid, TableNumber = "1" };
             if (s.DiscountType is not null) { order.GlobalDiscountType = Enum.Parse<DiscountType>(s.DiscountType); order.GlobalDiscountValue = s.DiscountValue; }
-            order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(s.SubtotalCents), TaxRatePercent = 10m, IsComp = s.CompCents > 0, DiscountPercent = s.LineDiscountPercent });
+            order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(s.SubtotalCents), TaxRatePercent = 10m, IsComp = s.CompCents > 0, DiscountPercent = s.LineDiscountPercent, DiscountAmountCents = s.LineDiscountAmountCents });
             db.Orders.Add(order);
             db.FiscalReceipts.Add(new FiscalReceipt { TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(s.TotalCents), VoidedReceiptId = s.Credit ? Guid.NewGuid() : null });
         }
@@ -119,6 +119,7 @@ public class CashReferenceFixtureTests
             await RunAlertsAsync("annulations_au_seuil_exact", "voids_count", 3, [.. Enumerable.Range(0, 3).Select(_ => new Sale("A", true, -1_000, null, 0, 1_000, 0))]),
             await RunAlertsAsync("remise_au_dessus", "discount_percent", 30, [new Sale("A", false, 600, "Percentage", 40m, 1_000, 0), new Sale("B", false, 900, "Percentage", 10m, 1_000, 0)]),
             await RunAlertsAsync("remise_par_ligne", "discount_percent", 30, [new Sale("A", false, 500, null, 0, 1_000, 0, 50), new Sale("B", false, 800, null, 0, 1_000, 0, 20)]),
+            await RunAlertsAsync("remise_par_ligne_en_montant", "discount_percent", 30, [new Sale("A", false, 0, null, 0, 2_000, 0, 0, 2_000), new Sale("B", false, 800, null, 0, 1_000, 0, 0, 200)]),
             await RunAlertsAsync("remise_fixe_en_pourcentage", "discount_percent", 30, [new Sale("A", false, 500, "FixedAmount", 5m, 1_000, 0)]),
             await RunAlertsAsync("offerts_cumules", "comps_total", 5_000, [new Sale("A", false, 0, null, 0, 3_000, 3_000), new Sale("A", false, 0, null, 0, 3_000, 3_000), new Sale("B", false, 0, null, 0, 2_000, 2_000)]),
             await RunAlertsAsync("commande_offerte_entiere", "comps_total", 1_000, [new Sale("A", false, 0, "Comp", 0m, 2_500, 0)]),
@@ -131,5 +132,6 @@ public class CashReferenceFixtureTests
         File.ReadAllText(path).Should().Be(json, "le service a changé : régénérer la fixture et reporter le changement dans Swift");
         cases.Single(c => c.Name == "note_requise").Error.Should().Be("variance_note_required");
         alertCases.Single(c => c.Name == "annulations_au_seuil_exact").ExpectedAlerts.Should().BeEmpty();
+        alertCases.Single(c => c.Name == "remise_par_ligne_en_montant").ExpectedAlerts.Should().ContainSingle().Which.Should().StartWith("discount_percent|A|");
     }
 }

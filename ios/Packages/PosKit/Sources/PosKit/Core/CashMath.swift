@@ -28,6 +28,14 @@ public enum AlertRules {
         return max(global, line)
     }
 
+    /// Remise d'une ligne non offerte en % : son pourcentage, ou sa remise en montant ramenée en pourcentage de la base
+    /// (prix unitaire x quantité, remise plafonnée à la base). Sert de `maxLinePercent`.
+    public static func linePercent(baseCents: Int, discountPercent: Decimal, discountAmountCents: Int) -> Decimal {
+        if discountPercent > 0 { return discountPercent }
+        guard baseCents > 0 else { return 0 }
+        return Decimal(min(discountAmountCents, baseCents)) * 100 / Decimal(baseCents)
+    }
+
     /// Valeur (centimes) des offerts d'une commande : lignes offertes, ou toute la commande si elle est offerte.
     public static func compCents(lines: [(unitPrice: Int, modifiersExtra: Int, quantity: Int, isComp: Bool)], discountType: DiscountType?) -> Int {
         let value = { (l: (unitPrice: Int, modifiersExtra: Int, quantity: Int, isComp: Bool)) in (l.unitPrice + l.modifiersExtra) * l.quantity }

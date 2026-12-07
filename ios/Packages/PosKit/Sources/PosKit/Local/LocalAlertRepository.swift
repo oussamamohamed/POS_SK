@@ -73,12 +73,12 @@ struct LocalAlertRepository {
         for terminal in Set(receipts.map(\.terminal)) { periods[terminal] = try period(terminal) }
         let neededOrders = Set(receipts.filter { r in periods[r.terminal].map { r.at >= $0.start } ?? false }.map(\.orderId))
 
-        struct OrderRow { let operatorId: UUID, status: Int, discountType: DiscountType?, discountValue: Decimal, lines: [(unitPrice: Int, modifiersExtra: Int, quantity: Int, isComp: Bool, discountPercent: Decimal)] }
+        struct OrderRow { let operatorId: UUID, status: Int, discountType: DiscountType?, discountValue: Decimal, lines: [(unitPrice: Int, modifiersExtra: Int, quantity: Int, isComp: Bool, discountPercent: Decimal, discountAmountCents: Int)] }
         var orders: [UUID: OrderRow] = [:]
         for id in neededOrders {
             guard let row = try db.query("SELECT OperatorId, Status, GlobalDiscountType, GlobalDiscountValue FROM Orders WHERE Id = ?", [.uuid(id)]).first, let op = row.uuid("OperatorId") else { continue }
-            let lines = try db.query("SELECT UnitPrice, ModifiersPriceExtra, Quantity, IsComp, DiscountPercent FROM OrderItems WHERE OrderId = ?", [.uuid(id)])
-                .map { (unitPrice: $0.int("UnitPrice") ?? 0, modifiersExtra: $0.int("ModifiersPriceExtra") ?? 0, quantity: $0.int("Quantity") ?? 0, isComp: $0.bool("IsComp"), discountPercent: $0.decimal("DiscountPercent") ?? 0) }
+            let lines = try db.query("SELECT UnitPrice, ModifiersPriceExtra, Quantity, IsComp, DiscountPercent, DiscountAmountCents FROM OrderItems WHERE OrderId = ?", [.uuid(id)])
+                .map { (unitPrice: $0.int("UnitPrice") ?? 0, modifiersExtra: $0.int("ModifiersPriceExtra") ?? 0, quantity: $0.int("Quantity") ?? 0, isComp: $0.bool("IsComp"), discountPercent: $0.decimal("DiscountPercent") ?? 0, discountAmountCents: $0.int("DiscountAmountCents") ?? 0) }
             orders[id] = OrderRow(operatorId: op, status: row.int("Status") ?? 0, discountType: row.int("GlobalDiscountType").flatMap(DiscountType.init(rawValue:)), discountValue: row.decimal("GlobalDiscountValue") ?? 0, lines: lines)
         }
 
@@ -99,7 +99,7 @@ struct LocalAlertRepository {
                 $0.voidedReceiptId == nil && !voidedOriginalIds.contains($0.id) && orders[$0.orderId]?.status != LocalOrderStatus.cancelled.rawValue && seen.insert($0.orderId).inserted
             }.map { r -> (id: UUID, order: OrderRow) in (r.orderId, orders[r.orderId]!) }
             if let rule = enabled[AlertRuleType.discountPercent] {
-                let flagged = sold.map { (id: $0.id, op: $0.order.operatorId, percent: AlertRules.discountPercent(type: $0.order.discountType, value: $0.order.discountValue, subtotalCents: $0.order.lines.reduce(0) { $0 + ($1.unitPrice + $1.modifiersExtra) * $1.quantity }, maxLinePercent: $0.order.lines.filter { !$0.isComp }.map(\.discountPercent).max() ?? 0)) }
+                let flagged = sold.map { (id: $0.id, op: $0.order.operatorId, percent: AlertRules.discountPercent(type: $0.order.discountType, value: $0.order.discountValue, subtotalCents: $0.order.lines.reduce(0) { $0 + ($1.unitPrice + $1.modifiersExtra) * $1.quantity }, maxLinePercent: $0.order.lines.filter { !$0.isComp }.map { AlertRules.linePercent(baseCents: ($0.unitPrice + $0.modifiersExtra) * $0.quantity, discountPercent: $0.discountPercent, discountAmountCents: $0.discountAmountCents) }.max() ?? 0)) }
                     .filter { $0.percent > rule.threshold }
                 for (op, items) in Dictionary(grouping: flagged, by: \.op).sorted(by: { $0.key.uuidString < $1.key.uuidString }) {
                     created += try raise(AlertRuleType.discountPercent, op, terminal, periodKey, now: now,

@@ -88,6 +88,21 @@ struct LocalAlertTests {
         #expect(types == [AlertRuleType.discountPercent, AlertRuleType.compsTotal])
     }
 
+    @Test func aLineAmountDiscountCountsAsItsPercentOfTheLine() async throws {
+        let api = try await makeLocalAPI()
+        _ = try await api.setAlertRule(type: AlertRuleType.discountPercent, threshold: 30, enabled: true)
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        try await seatTable(api, "L1", items: [localInput(burger)])
+        var order = try #require(try await api.activeOrder(table: "L1"))
+        let line = try #require(order.lines.first { $0.productName == burger.name })
+        // Toute la ligne remise en montant (100 %) : comme 100 % en pourcentage, l'alerte se déclenche.
+        try await api.discountItem(orderId: order.orderId, lineId: line.lineId, type: .fixedAmount, value: 500, reason: "Geste", operatorId: nil)
+        order = try #require(try await api.activeOrder(table: "L1"))
+        let due = order.totalTtcAmount?.cents ?? 0
+        _ = try await api.pay(localPayment(order, table: "L1", tenders: due > 0 ? [localTender(.cash, due)] : []))
+        #expect(try await api.alerts(state: "open").map(\.ruleType) == [AlertRuleType.discountPercent])
+    }
+
     @Test func resolvingNeedsANoteAndKeepsTheAlertInHistory() async throws {
         let (api, db) = try await makeLocalAPIWithDatabase()
         _ = try await api.setAlertRule(type: AlertRuleType.voidsCount, threshold: 0, enabled: true)

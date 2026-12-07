@@ -243,7 +243,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -253,7 +254,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -263,7 +265,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -273,7 +276,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "B",
@@ -283,7 +287,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": [
@@ -303,7 +308,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -313,7 +319,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -323,7 +330,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": []
@@ -341,7 +349,8 @@
           "discountValue": 40,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "B",
@@ -351,7 +360,8 @@
           "discountValue": 10,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": [
@@ -371,7 +381,8 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 50
+          "lineDiscountPercent": 50,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "B",
@@ -381,7 +392,40 @@
           "discountValue": 0,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 20
+          "lineDiscountPercent": 20,
+          "lineDiscountAmountCents": 0
+        }
+      ],
+      "expectedAlerts": [
+        "discount_percent|A|T01:0"
+      ]
+    },
+    {
+      "name": "remise_par_ligne_en_montant",
+      "ruleType": "discount_percent",
+      "threshold": 30,
+      "sales": [
+        {
+          "operator": "A",
+          "credit": false,
+          "totalCents": 0,
+          "discountType": null,
+          "discountValue": 0,
+          "subtotalCents": 2000,
+          "compCents": 0,
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 2000
+        },
+        {
+          "operator": "B",
+          "credit": false,
+          "totalCents": 800,
+          "discountType": null,
+          "discountValue": 0,
+          "subtotalCents": 1000,
+          "compCents": 0,
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 200
         }
       ],
       "expectedAlerts": [
@@ -401,7 +445,8 @@
           "discountValue": 5,
           "subtotalCents": 1000,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": [
@@ -421,7 +466,8 @@
           "discountValue": 0,
           "subtotalCents": 3000,
           "compCents": 3000,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "A",
@@ -431,7 +477,8 @@
           "discountValue": 0,
           "subtotalCents": 3000,
           "compCents": 3000,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         },
         {
           "operator": "B",
@@ -441,7 +488,8 @@
           "discountValue": 0,
           "subtotalCents": 2000,
           "compCents": 2000,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": [
@@ -461,7 +509,8 @@
           "discountValue": 0,
           "subtotalCents": 2500,
           "compCents": 0,
-          "lineDiscountPercent": 0
+          "lineDiscountPercent": 0,
+          "lineDiscountAmountCents": 0
         }
       ],
       "expectedAlerts": [

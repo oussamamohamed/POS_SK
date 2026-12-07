@@ -134,11 +134,18 @@ public sealed class AlertService(AppDbContext db, IFiscalJournal? journal = null
 
     /// <summary>
     /// Remise de commande en % : le plus fort entre la remise de la note (un montant fixe est ramené en pourcentage ; offerte = 100 %)
-    /// et la plus forte remise de ligne (une ligne offerte n'est pas une remise : elle va dans les « offerts »).
+    /// et la plus forte remise de ligne (une ligne offerte n'est pas une remise : elle va dans les « offerts » ; une remise en montant est
+    /// ramenée en pourcentage de la base de la ligne).
     /// </summary>
     internal static int DiscountPercentOf(Order o)
     {
-        var line = o.GlobalDiscountType == DiscountType.Comp ? 0 : (int)Math.Round(o.Items.Where(i => !i.IsComp).Select(i => i.DiscountPercent).DefaultIfEmpty(0m).Max(), MidpointRounding.AwayFromZero);
+        static decimal LinePercent(OrderItem i)
+        {
+            if (i.DiscountPercent > 0) return i.DiscountPercent;
+            long baseCents = (i.UnitPrice.AmountInCents + i.ModifiersPriceExtra.AmountInCents) * i.Quantity;
+            return baseCents > 0 ? (baseCents - i.CalculateTotalTtc().AmountInCents) * 100m / baseCents : 0m;
+        }
+        var line = o.GlobalDiscountType == DiscountType.Comp ? 0 : (int)Math.Round(o.Items.Where(i => !i.IsComp).Select(LinePercent).DefaultIfEmpty(0m).Max(), MidpointRounding.AwayFromZero);
         var subtotal = o.Subtotal.AmountInCents;
         if (subtotal <= 0 || o.GlobalDiscountType is null) return line;
         var global = o.GlobalDiscountType switch

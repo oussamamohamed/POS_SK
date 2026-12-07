@@ -11,7 +11,7 @@ import Testing
         let name: String, openingFloat: Int, receipts: [Receipt], movements: [Movement], counted: Int, threshold: Int, note: String?
         let expectedCents: Int?, varianceCents: Int?, error: String?
     }
-    struct Sale: Decodable { let `operator`: String, credit: Bool, totalCents: Int, discountType: String?, discountValue: Decimal, subtotalCents: Int, compCents: Int, lineDiscountPercent: Decimal? }
+    struct Sale: Decodable { let `operator`: String, credit: Bool, totalCents: Int, discountType: String?, discountValue: Decimal, subtotalCents: Int, compCents: Int, lineDiscountPercent: Decimal?, lineDiscountAmountCents: Int? }
     struct AlertCase: Decodable { let name: String, ruleType: String, threshold: Int, sales: [Sale], expectedAlerts: [String] }
     struct File: Decodable { let cashCases: [CashCase], alertCases: [AlertCase] }
 
@@ -42,7 +42,7 @@ import Testing
             var compsByOperator: [String: Int] = [:]
             for s in c.sales {
                 let type = s.discountType.flatMap { ["Percentage": DiscountType.percentage, "FixedAmount": .fixedAmount, "Comp": .comp][$0] }
-                if c.ruleType == AlertRuleType.discountPercent, AlertRules.discountPercent(type: type, value: s.discountValue, subtotalCents: s.subtotalCents, maxLinePercent: s.lineDiscountPercent ?? 0) > c.threshold { raised.insert(s.operator) }
+                if c.ruleType == AlertRuleType.discountPercent, AlertRules.discountPercent(type: type, value: s.discountValue, subtotalCents: s.subtotalCents, maxLinePercent: AlertRules.linePercent(baseCents: s.subtotalCents, discountPercent: s.lineDiscountPercent ?? 0, discountAmountCents: s.lineDiscountAmountCents ?? 0)) > c.threshold { raised.insert(s.operator) }
                 let cents = AlertRules.compCents(lines: [(unitPrice: s.subtotalCents, modifiersExtra: 0, quantity: 1, isComp: s.compCents > 0)], discountType: type)
                 compsByOperator[s.operator, default: 0] += cents
             }
