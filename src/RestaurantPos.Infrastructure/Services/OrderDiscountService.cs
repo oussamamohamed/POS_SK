@@ -143,7 +143,7 @@ public class OrderDiscountService : IOrderDiscountService
         Guid operatorId,
         CancellationToken ct = default)
     {
-        if (type == DiscountType.Comp)
+        if (type is not (DiscountType.Percentage or DiscountType.FixedAmount))
         {
             throw new ArgumentException("Le type de remise de ligne doit être un pourcentage ou un montant.");
         }

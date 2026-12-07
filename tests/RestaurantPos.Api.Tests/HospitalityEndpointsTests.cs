@@ -188,10 +188,26 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
         after!.Lines[0].DiscountAmount.Should().Be(0m, "exclusivité : un % remet le montant à 0");
         after.Lines[0].DiscountPercent.Should().Be(10m);
 
-        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, 2.555m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, -1m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, " ", null, DiscountType.FixedAmount, 2m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.Comp, 2m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var rejected = new[]
+        {
+            new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, 2.555m),
+            new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, -1m),
+            new DiscountOrderItemRequest(0m, " ", null, DiscountType.FixedAmount, 2m),
+            new DiscountOrderItemRequest(0m, "x", null, DiscountType.Comp, 2m),
+            new DiscountOrderItemRequest(0m, "x", null, (DiscountType)7, 5m)
+        };
+        foreach (var bad in rejected)
+        {
+            (await client.PostAsJsonAsync(url, bad)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+            after!.Lines[0].DiscountPercent.Should().Be(10m, "ligne inchangée après un rejet");
+            after.Lines[0].DiscountAmount.Should().Be(0m);
+        }
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var audits = await scope.ServiceProvider.GetRequiredService<IOrderDiscountService>().GetDiscountAuditTrailAsync(order.OrderId);
+            audits.Should().NotContain(a => (int)a.DiscountType == 7);
+        }
 
         await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, 2m));
         var cleared = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "", null, DiscountType.FixedAmount, 0m));

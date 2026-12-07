@@ -11,7 +11,7 @@ public interface IOrderDiscountService
 {
     Task<Order> ApplyGlobalDiscountAsync(Guid orderId, DiscountType type, decimal value, string reason, Guid operatorId, CancellationToken ct = default);
     Task<Order> CompOrderItemAsync(Guid orderId, Guid orderItemId, string reason, Guid operatorId, CancellationToken ct = default);
-    /// <summary>Remise en pourcentage sur une ligne ; 0 la retire.</summary>
+    /// <summary>Remise sur une ligne, en pourcentage (Percentage) ou en montant TTC (FixedAmount) ; valeur 0 la retire.</summary>
     Task<Order> DiscountOrderItemAsync(Guid orderId, Guid orderItemId, DiscountType type, decimal value, string? reason, Guid operatorId, CancellationToken ct = default);
     Task<Order> RemoveDiscountAsync(Guid orderId, CancellationToken ct = default);
     Task<IReadOnlyList<OrderDiscountAudit>> GetDiscountAuditTrailAsync(Guid orderId, CancellationToken ct = default);
