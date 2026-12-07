@@ -90,6 +90,7 @@ extension LocalPosAPI {
                     !$0.isDispatched && $0.productId == input.productId && $0.course == input.course && $0.unitPrice == input.unitPrice
                         && $0.isHappyHourApplied == input.isHappyHourApplied && $0.modifiersPriceExtra == input.modifiersPriceExtra
                         && $0.modifiersSummary == input.modifiers && !$0.isComp && $0.discountPercent == 0 && ($0.discountAmount ?? .zero) == .zero
+                        && $0.seatNumber == input.seatNumber
                 }
                 if let index = sameLine {
                     lines[index].quantity += input.quantity
@@ -100,7 +101,7 @@ extension LocalPosAPI {
                         taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers,
                         course: input.course, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent,
                         isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice,
-                        appliedHappyHourScheduleId: input.appliedHappyHourScheduleId
+                        appliedHappyHourScheduleId: input.appliedHappyHourScheduleId, seatNumber: input.seatNumber
                     )
                     try orders.insert(line, orderId: orderId)
                     lines.append(line)

@@ -69,6 +69,7 @@ struct TicketKitchenItem: Codable, Equatable, Sendable {
     var productId: UUID?
     var modifiersSummary: String?
     var kitchenComment: String?
+    var seatNumber: Int?
 }
 
 /// Allergènes d'un plat tels que déclarés au catalogue ; `declared` faux = « non renseignés » (≠ « aucun »).

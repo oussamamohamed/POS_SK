@@ -40,7 +40,8 @@ extension LocalPosAPI {
                     stationId: group.station,
                     items: group.lines.map {
                         KitchenTicketItem(productName: $0.productName, quantity: $0.quantity,
-                                          modifiersSummary: $0.modifiersSummary.isEmpty ? nil : $0.modifiersSummary.joined(separator: ", "))
+                                          modifiersSummary: $0.modifiersSummary.isEmpty ? nil : $0.modifiersSummary.joined(separator: ", "),
+                                          seatNumber: $0.seatNumber)
                     }
                 )
                 try kitchen.insert(ticket, productIds: group.lines.map(\.productId), orderItemIds: group.lines.map(\.lineId))
@@ -66,7 +67,8 @@ extension LocalPosAPI {
                 orderId: orderId, tableNumber: number, serverName: "", coversCount: 1, stationId: LocalStations.hotKitchen,
                 items: suite.map {
                     KitchenTicketItem(productName: "[RÉCLAME SUITE] \($0.productName)", quantity: $0.quantity,
-                                      modifiersSummary: $0.modifiersSummary.isEmpty ? nil : $0.modifiersSummary.joined(separator: ", "))
+                                      modifiersSummary: $0.modifiersSummary.isEmpty ? nil : $0.modifiersSummary.joined(separator: ", "),
+                                          seatNumber: $0.seatNumber)
                 }
             )
             try kitchen.insert(ticket, productIds: suite.map(\.productId))

@@ -38,4 +38,21 @@ import Testing
             try await api.setLineSeat(orderId: order.orderId, lineId: line.lineId, seatNumber: 4)
         }
     }
+
+    @Test func inMemorySameProductAtTwoSeatsMakesTwoLines() async throws {
+        let api = InMemoryPosAPI()
+        _ = try await api.login(pin: "1234")
+        let product = input(seat: 1)
+        var other = product; other.seatNumber = 2
+        let order = try await api.addItems(table: "T1", items: [product, product, other], idempotencyKey: nil)
+        #expect(order.lines.map(\.seatNumber) == [1, 2] && order.lines.map(\.quantity) == [2, 1])
+    }
+
+    @Test func inMemorySetSeatNilClearsIt() async throws {
+        let api = InMemoryPosAPI()
+        _ = try await api.login(pin: "1234")
+        let order = try await api.addItems(table: "T1", items: [input(seat: 5)], idempotencyKey: nil)
+        try await api.setLineSeat(orderId: order.orderId, lineId: order.lines[0].lineId, seatNumber: nil)
+        #expect(try await api.activeOrder(table: "T1")?.lines.first?.seatNumber == nil)
+    }
 }

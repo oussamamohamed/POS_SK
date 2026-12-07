@@ -94,4 +94,20 @@ extension LocalPosAPI {
             )
         }
     }
+
+    /// Siège d'une ligne non envoyée (`SetLineSeatAsync`, tout opérateur). Même ordre de contrôles que le serveur : plage (400), ligne
+    /// inconnue (404), commande verrouillée par un reçu, ligne déjà envoyée (`line_already_sent`).
+    public func setLineSeat(orderId: UUID, lineId: UUID, seatNumber: Int?) async throws {
+        try requireAuth()
+        guard seatNumber.map({ (1...99).contains($0) }) ?? true else {
+            throw APIError.server(status: 400, message: "Ligne de commande invalide : la quantité doit être positive et les montants ne peuvent pas être négatifs.")
+        }
+        let orders = orderRepository, payments = fiscalRepository
+        try db.transaction {
+            guard let line = try orders.order(id: orderId)?.lines.first(where: { $0.lineId == lineId }) else { throw APIError.notFound(nil) }
+            guard try !payments.hasActiveReceipt(orderId: orderId) else { throw APIError.localOrderLockedByReceipt }
+            guard !line.isDispatched else { throw APIError.lineAlreadySent }
+            _ = try orders.setLineSeat(lineId: lineId, orderId: orderId, seatNumber: seatNumber)
+        }
+    }
 }

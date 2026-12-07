@@ -832,7 +832,7 @@ public actor InMemoryPosAPI: PosAPI {
         let id = ensureOrder(table: table)
         var order = orders[id]!.order
         for input in items {
-            if let j = order.lines.firstIndex(where: { !$0.isDispatched && $0.productId == input.productId && $0.course == input.course && $0.unitPrice == input.unitPrice && $0.isHappyHourApplied == input.isHappyHourApplied && $0.modifiersPriceExtra == input.modifiersPriceExtra && $0.modifiersSummary == input.modifiers }) {
+            if let j = order.lines.firstIndex(where: { !$0.isDispatched && $0.productId == input.productId && $0.course == input.course && $0.unitPrice == input.unitPrice && $0.isHappyHourApplied == input.isHappyHourApplied && $0.modifiersPriceExtra == input.modifiersPriceExtra && $0.modifiersSummary == input.modifiers && $0.seatNumber == input.seatNumber }) {
                 order.lines[j].quantity += input.quantity
             } else {
                 order.lines.append(OrderLine(productId: input.productId, productName: input.productName, quantity: input.quantity, unitPrice: input.unitPrice, taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers, course: input.course, discountAmount: .zero, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent, isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice, appliedHappyHourScheduleId: input.appliedHappyHourScheduleId, seatNumber: input.seatNumber))

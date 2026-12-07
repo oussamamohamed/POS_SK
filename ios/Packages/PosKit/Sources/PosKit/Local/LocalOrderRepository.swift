@@ -47,14 +47,14 @@ struct LocalOrderRepository {
             """
             INSERT INTO OrderItems (Id, OrderId, ProductId, ProductName, Quantity, UnitPrice, TaxRatePercent, TaxRateTakeawayPercent, IsFoodVoucherEligible,
                 PreparationStationId, IsDispatched, SelectedModifiers, ModifiersPriceExtra, KitchenComment, Course, DiscountPercent, IsComp, CompReason,
-                IsHappyHourApplied, OriginalUnitPrice, AppliedHappyHourScheduleId, OrderedAtUtc, DiscountAmountCents)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?, ?)
+                IsHappyHourApplied, OriginalUnitPrice, AppliedHappyHourScheduleId, OrderedAtUtc, DiscountAmountCents, SeatNumber)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)
             """,
             [.uuid(l.lineId), .uuid(orderId), .uuid(l.productId), .text(l.productName), .integer(l.quantity), .integer(l.unitPrice.cents),
              .decimal(l.taxRatePercent), .decimal(l.taxRateTakeawayPercent), .string(l.preparationStationId), .bool(l.isDispatched), .text(modifiers),
              .integer(l.modifiersPriceExtra.cents), .integer(l.course.rawValue), .decimal(l.discountPercent), .bool(l.isComp),
              .bool(l.isHappyHourApplied), .integer(l.originalUnitPrice?.cents), .uuid(l.appliedHappyHourScheduleId), .date(Date()),
-             .integer(l.discountAmount?.cents ?? 0)]
+             .integer(l.discountAmount?.cents ?? 0), .integer(l.seatNumber)]
         )
     }
 
@@ -102,6 +102,11 @@ struct LocalOrderRepository {
         ) > 0
     }
 
+    /// Pose ou retire le siège d'une ligne. `false` si la ligne n'appartient pas à la commande.
+    func setLineSeat(lineId: UUID, orderId: UUID, seatNumber: Int?) throws -> Bool {
+        try db.run("UPDATE OrderItems SET SeatNumber = ? WHERE Id = ? AND OrderId = ?", [.integer(seatNumber), .uuid(lineId), .uuid(orderId)]) > 0
+    }
+
     func moveLines(from source: UUID, to target: UUID) throws {
         try db.run("UPDATE OrderItems SET OrderId = ? WHERE OrderId = ?", [.uuid(target), .uuid(source)])
     }
@@ -137,7 +142,8 @@ struct LocalOrderRepository {
             discountPercent: r.decimal("DiscountPercent") ?? 0, discountAmount: Money(cents: r.int("DiscountAmountCents") ?? 0),
             modifiersPriceExtra: Money(cents: r.int("ModifiersPriceExtra") ?? 0),
             taxRateTakeawayPercent: r.decimal("TaxRateTakeawayPercent"), isHappyHourApplied: r.bool("IsHappyHourApplied"),
-            originalUnitPrice: r.int("OriginalUnitPrice").map { Money(cents: $0) }, appliedHappyHourScheduleId: r.uuid("AppliedHappyHourScheduleId")
+            originalUnitPrice: r.int("OriginalUnitPrice").map { Money(cents: $0) }, appliedHappyHourScheduleId: r.uuid("AppliedHappyHourScheduleId"),
+            seatNumber: r.int("SeatNumber")
         )
     }
 }

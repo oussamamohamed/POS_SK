@@ -36,7 +36,8 @@ enum LocalTicketMapping {
             dispatchedAtUtc: ticket.date("DispatchedAtUtc") ?? Date(timeIntervalSince1970: 0),
             items: items.map {
                 TicketKitchenItem(quantity: $0.int("Quantity") ?? 1, productName: $0.string("ProductName") ?? "", productId: $0.uuid("ProductId"),
-                                  modifiersSummary: $0.string("ModifiersSummary"), kitchenComment: $0.string("KitchenComment"))
+                                  modifiersSummary: $0.string("ModifiersSummary"), kitchenComment: $0.string("KitchenComment"),
+                                  seatNumber: $0.int("SeatNumber"))
             }
         )
     }

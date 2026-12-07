@@ -34,11 +34,11 @@ struct LocalKitchenRepository {
         for (index, (item, productId)) in zip(ticket.items, productIds).enumerated() {
             try db.run(
                 """
-                INSERT INTO KitchenTicketItems (Id, TicketId, ProductId, ProductName, Quantity, ModifiersSummary, KitchenComment, Status, OrderItemId)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)
+                INSERT INTO KitchenTicketItems (Id, TicketId, ProductId, ProductName, Quantity, ModifiersSummary, KitchenComment, Status, OrderItemId, SeatNumber)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
                 [.uuid(item.id), .uuid(ticket.id), .uuid(productId), .text(item.productName), .integer(item.quantity),
-                 .string(item.modifiersSummary), .string(item.kitchenComment), .uuid(orderItemIds?[index])]
+                 .string(item.modifiersSummary), .string(item.kitchenComment), .uuid(orderItemIds?[index]), .integer(item.seatNumber)]
             )
         }
     }
@@ -51,7 +51,7 @@ struct LocalKitchenRepository {
                 KitchenTicketItem(
                     id: $0.uuid("Id")!, productName: $0.string("ProductName") ?? "", quantity: $0.int("Quantity") ?? 1,
                     modifiersSummary: $0.string("ModifiersSummary"), kitchenComment: $0.string("KitchenComment"),
-                    status: TicketItemStatus(rawValue: $0.int("Status") ?? 0) ?? .pending, cancelledQuantity: $0.int("CancelledQuantity") ?? 0
+                    status: TicketItemStatus(rawValue: $0.int("Status") ?? 0) ?? .pending, cancelledQuantity: $0.int("CancelledQuantity") ?? 0, seatNumber: $0.int("SeatNumber")
                 )
             }
             return KitchenTicket(

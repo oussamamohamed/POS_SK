@@ -142,6 +142,7 @@ enum TicketBuilder {
         lines.append(.separator())
         for item in ticket.items {
             lines.append(.text("\(item.quantity)x \(item.productName)", large: true))
+            if let seat = item.seatNumber { lines.append(.text(text(lang, "kitchen_ticket.seat", ["seat": "\(seat)"]), bold: true)) }
             if let modifiers = item.modifiersSummary, !isBlank(modifiers) { lines.append(.text("+ " + modifiers)) }
             if let comment = item.kitchenComment, !isBlank(comment) {
                 lines.append(.text(text(lang, "kitchen_ticket.comment", ["comment": comment]), bold: true))

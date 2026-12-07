@@ -7,11 +7,11 @@ func localProduct(_ api: LocalPosAPI, _ name: String) async throws -> Product {
 }
 
 /// Ligne de commande envoyée telle que le ferait le client (tarif et taxes de l'article).
-func localInput(_ p: Product, quantity: Int = 1, course: CourseType = .direct, modifiers: [String] = [], extra: Money = .zero) -> OrderItemInput {
+func localInput(_ p: Product, quantity: Int = 1, course: CourseType = .direct, modifiers: [String] = [], extra: Money = .zero, seat: Int? = nil) -> OrderItemInput {
     OrderItemInput(
         productId: p.id, productName: p.name, quantity: quantity, unitPrice: p.price, taxRatePercent: p.taxRatePercent,
         preparationStationId: p.preparationStationId, modifiers: modifiers, course: course, modifiersPriceExtra: extra,
-        taxRateTakeawayPercent: p.taxRateTakeawayPercent, isHappyHourApplied: false, originalUnitPrice: nil, appliedHappyHourScheduleId: nil
+        taxRateTakeawayPercent: p.taxRateTakeawayPercent, isHappyHourApplied: false, originalUnitPrice: nil, appliedHappyHourScheduleId: nil, seatNumber: seat
     )
 }
 
