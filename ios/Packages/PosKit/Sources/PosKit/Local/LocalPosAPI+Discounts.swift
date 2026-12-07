@@ -63,16 +63,19 @@ extension LocalPosAPI {
         }
     }
 
-    /// Remise en % sur une ligne (`DiscountOrderItemAsync`) : 0 la retire sans trace ; sinon motif obligatoire, ligne offerte refusée,
-    /// économie journalisée = TTC de la ligne avant − après.
-    public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value percent: Decimal, reason: String, operatorId: UUID?) async throws {
+    /// Remise sur une ligne (`DiscountOrderItemAsync`), en % ou en montant TTC sur la ligne entière : un seul des deux est non nul.
+    /// 0 la retire sans trace ; sinon motif obligatoire, ligne offerte refusée, économie journalisée = TTC de la ligne avant − après.
+    public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws {
         try requireManager()
-        guard type == .percentage else { throw Self.discountFailed } // montant : Task 7
+        guard type == .percentage || type == .fixedAmount else { throw Self.discountFailed }
         let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
-        var cents = percent * 100, wholeCents = Decimal()
+        guard value >= 0, type == .fixedAmount || value <= 100 else { throw Self.discountFailed }
+        var cents = value * 100, wholeCents = Decimal()
         NSDecimalRound(&wholeCents, &cents, 0, .plain)
         guard cents == wholeCents else { throw Self.discountTooPrecise }
-        guard percent >= 0, percent <= 100, percent == 0 || !trimmed.isEmpty else { throw Self.discountFailed }
+        guard value == 0 || !trimmed.isEmpty else { throw Self.discountFailed }
+        let percent = type == .percentage ? value : 0
+        let amount = type == .fixedAmount ? Money(euros: value) : .zero
         let orders = orderRepository, payments = fiscalRepository
         try db.transaction {
             guard let order = try orders.order(id: orderId) else { throw Self.discountFailed }
@@ -82,10 +85,11 @@ extension LocalPosAPI {
             var discounted = CartLine(serverLine: line)
             let before = OrderMath.lineTotal(discounted)
             discounted.discountPercent = percent
-            guard try orders.setLineDiscount(lineId: lineId, orderId: orderId, percent: percent) else { throw Self.discountFailed }
-            guard percent > 0 else { return }
+            discounted.discountAmount = amount
+            guard try orders.setLineDiscount(lineId: lineId, orderId: orderId, percent: percent, amountCents: amount.cents) else { throw Self.discountFailed }
+            guard value > 0 else { return }
             try orders.insertDiscountAudit(
-                orderId: orderId, itemId: lineId, type: .percentage, value: percent,
+                orderId: orderId, itemId: lineId, type: type, value: value,
                 saved: (before - OrderMath.lineTotal(discounted)).clampedAtZero(), reason: trimmed, operatorId: operatorId ?? localNoOperator
             )
         }

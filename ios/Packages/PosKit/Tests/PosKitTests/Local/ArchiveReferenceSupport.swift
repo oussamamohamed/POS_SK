@@ -28,6 +28,7 @@ struct ArchiveReference: Decodable {
         var coveredHtCents: Int
         var paidQuantity: Int
         var sharedBy: Int
+        var discountAmountCents: Int
     }
 
     struct Receipt: Decodable {
@@ -145,13 +146,13 @@ struct ArchiveReference: Decodable {
                 try db.run(
                     """
                     INSERT INTO FiscalReceiptLines (Id, ReceiptId, LineNumber, OrderItemId, Label, Details, Quantity, UnitPriceCents, DiscountPercent,
-                        IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents, PaidQuantity, SharedBy)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents, PaidQuantity, SharedBy, DiscountAmountCents)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     [.uuid(l.id), .uuid(r.id), .integer(l.lineNumber), .uuid(l.orderItemId), .text(l.label), .text(l.details), .integer(l.quantity),
                      .integer(l.unitPriceCents), .text(l.discountPercent), .integer(l.isComp ? 1 : 0), .text(l.taxRatePercent), .integer(l.lineTtcCents),
                      .integer(l.lineHtCents), .integer(l.coveredTtcCents), .integer(l.coveredHtCents), .integer(l.paidQuantity),
-                     .integer(l.sharedBy)]
+                     .integer(l.sharedBy), .integer(l.discountAmountCents)]
                 )
             }
             for t in r.tenders {

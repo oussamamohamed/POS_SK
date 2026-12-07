@@ -47,13 +47,14 @@ struct LocalOrderRepository {
             """
             INSERT INTO OrderItems (Id, OrderId, ProductId, ProductName, Quantity, UnitPrice, TaxRatePercent, TaxRateTakeawayPercent, IsFoodVoucherEligible,
                 PreparationStationId, IsDispatched, SelectedModifiers, ModifiersPriceExtra, KitchenComment, Course, DiscountPercent, IsComp, CompReason,
-                IsHappyHourApplied, OriginalUnitPrice, AppliedHappyHourScheduleId, OrderedAtUtc)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?)
+                IsHappyHourApplied, OriginalUnitPrice, AppliedHappyHourScheduleId, OrderedAtUtc, DiscountAmountCents)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, ?, ?, ?)
             """,
             [.uuid(l.lineId), .uuid(orderId), .uuid(l.productId), .text(l.productName), .integer(l.quantity), .integer(l.unitPrice.cents),
              .decimal(l.taxRatePercent), .decimal(l.taxRateTakeawayPercent), .string(l.preparationStationId), .bool(l.isDispatched), .text(modifiers),
              .integer(l.modifiersPriceExtra.cents), .integer(l.course.rawValue), .decimal(l.discountPercent), .bool(l.isComp),
-             .bool(l.isHappyHourApplied), .integer(l.originalUnitPrice?.cents), .uuid(l.appliedHappyHourScheduleId), .date(Date())]
+             .bool(l.isHappyHourApplied), .integer(l.originalUnitPrice?.cents), .uuid(l.appliedHappyHourScheduleId), .date(Date()),
+             .integer(l.discountAmount?.cents ?? 0)]
         )
     }
 
@@ -92,9 +93,13 @@ struct LocalOrderRepository {
         try db.run("UPDATE OrderItems SET IsComp = 1, CompReason = ? WHERE Id = ? AND OrderId = ? AND IsComp = 0", [.text(reason), .uuid(lineId), .uuid(orderId)]) > 0
     }
 
-    /// Remise en % d'une ligne non offerte. `false` si la ligne n'appartient pas à la commande ou est offerte.
-    func setLineDiscount(lineId: UUID, orderId: UUID, percent: Decimal) throws -> Bool {
-        try db.run("UPDATE OrderItems SET DiscountPercent = ? WHERE Id = ? AND OrderId = ? AND IsComp = 0", [.decimal(percent), .uuid(lineId), .uuid(orderId)]) > 0
+    /// Remise d'une ligne non offerte, en % ou en montant (l'appelant met l'autre à 0). `false` si la ligne n'appartient pas à la commande
+    /// ou est offerte.
+    func setLineDiscount(lineId: UUID, orderId: UUID, percent: Decimal, amountCents: Int) throws -> Bool {
+        try db.run(
+            "UPDATE OrderItems SET DiscountPercent = ?, DiscountAmountCents = ? WHERE Id = ? AND OrderId = ? AND IsComp = 0",
+            [.decimal(percent), .integer(amountCents), .uuid(lineId), .uuid(orderId)]
+        ) > 0
     }
 
     func moveLines(from source: UUID, to target: UUID) throws {
@@ -129,7 +134,8 @@ struct LocalOrderRepository {
             unitPrice: Money(cents: r.int("UnitPrice") ?? 0), taxRatePercent: r.decimal("TaxRatePercent") ?? 10,
             preparationStationId: r.string("PreparationStationId"), isDispatched: r.bool("IsDispatched"), modifiersSummary: modifiers,
             course: CourseType(rawValue: r.int("Course") ?? 0) ?? .direct, isComp: r.bool("IsComp"),
-            discountPercent: r.decimal("DiscountPercent") ?? 0, modifiersPriceExtra: Money(cents: r.int("ModifiersPriceExtra") ?? 0),
+            discountPercent: r.decimal("DiscountPercent") ?? 0, discountAmount: Money(cents: r.int("DiscountAmountCents") ?? 0),
+            modifiersPriceExtra: Money(cents: r.int("ModifiersPriceExtra") ?? 0),
             taxRateTakeawayPercent: r.decimal("TaxRateTakeawayPercent"), isHappyHourApplied: r.bool("IsHappyHourApplied"),
             originalUnitPrice: r.int("OriginalUnitPrice").map { Money(cents: $0) }, appliedHappyHourScheduleId: r.uuid("AppliedHappyHourScheduleId")
         )

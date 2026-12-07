@@ -218,6 +218,48 @@ struct LocalFiscalSchemaTests {
         #expect(try LocalFiscalRepository(db: older).verifyChains().isEmpty)
     }
 
+    @Test func upgradingAV19DatabaseAddsTheAmountDiscountColumnsAndKeepsItsVersion3ReceiptVerifiable() throws {
+        let older = try SQLiteDatabase(path: ":memory:")
+        for script in LocalMigrator.steps.prefix(19) { try older.exec(script) }
+        try older.exec("PRAGMA user_version = 19")
+        let at = Date(timeIntervalSince1970: 1_760_087_880.123)
+        let orderId = UUID(), receiptId = UUID(), itemId = UUID()
+        let line = ReceiptLineAmounts(
+            lineNumber: 1, orderItemId: itemId, label: "Plat", details: "", quantity: 2, unitPriceCents: 500, discountPercent: 0, isComp: false,
+            taxRatePercent: 10, lineTtcCents: 1000, lineHtCents: 909, coveredTtcCents: 500, coveredHtCents: 455, paidQuantity: 1, sharedBy: 1
+        )
+        let signature = FiscalHashing.receiptHashV2(ReceiptSignatureV2(
+            version: 3, previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, receiptNumber: "T01-000001", orderId: orderId,
+            voidedReceiptId: nil, ttcCents: 500, htCents: 455, timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)),
+            taxBreakdownJson: "{\"10\":45}", htBreakdownJson: "{\"10\":455}", contextJson: "{}",
+            tenders: [.init(method: 0, amountCents: 500, tenderedCents: 500, changeCents: 0)], lines: [line]
+        ))
+        try older.run(
+            """
+            INSERT INTO FiscalReceipts (Id, TerminalId, ReceiptNumber, OrderId, SequenceNumber, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson,
+                PreviousSignatureHash, SignatureHash, CreatedAtUtc, IsVoid, HtBreakdownJson, HashVersion, ContextJson)
+            VALUES (?, 'T01', 'T01-000001', ?, 1, 500, 455, '{"10":45}', ?, ?, ?, 0, '{"10":455}', 3, '{}')
+            """,
+            [.uuid(receiptId), .uuid(orderId), .text(FiscalHashing.genesisHash), .text(signature), .text(FiscalHashing.storedText(at))]
+        )
+        try older.run("INSERT INTO PaymentTenders (Id, FiscalReceiptId, Method, Amount, Tendered, ChangeGiven) VALUES (?, ?, 0, 500, 500, 0)", [.uuid(UUID()), .uuid(receiptId)])
+        try older.run(
+            """
+            INSERT INTO FiscalReceiptLines (Id, ReceiptId, LineNumber, OrderItemId, Label, Details, Quantity, UnitPriceCents, DiscountPercent, IsComp,
+                TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents, CoveredHtCents, PaidQuantity, SharedBy)
+            VALUES (?, ?, 1, ?, 'Plat', '', 2, 500, '0', 0, '10', 1000, 909, 500, 455, 1, 1)
+            """,
+            [.uuid(UUID()), .uuid(receiptId), .uuid(itemId)]
+        )
+        try LocalMigrator.migrate(older)
+        #expect(try older.userVersion() == LocalMigrator.steps.count && LocalMigrator.steps.count >= 20)
+        #expect(try older.query("SELECT DiscountAmountCents FROM FiscalReceiptLines").first?.int("DiscountAmountCents") == 0)
+        #expect(try older.query("SELECT DiscountAmountCents FROM OrderItems").isEmpty)
+        let receipt = try #require(try older.query("SELECT HashVersion, SignatureHash FROM FiscalReceipts").first)
+        #expect(receipt.int("HashVersion") == 3 && receipt.string("SignatureHash") == signature)
+        #expect(try LocalFiscalRepository(db: older).verifyChains().isEmpty)
+    }
+
     @Test(arguments: ["UPDATE FiscalReceiptLines SET Label = 'x'", "DELETE FROM FiscalReceiptLines"])
     func receiptLinesCannotBeUpdatedOrDeleted(sql: String) async throws {
         let (api, db) = try await makeLocalAPIWithDatabase()

@@ -11,6 +11,7 @@ struct FiscalReceiptMathTests {
             let taxRatePercent: String
             let takeawayRatePercent: String?
             let discountPercent: String
+            let discountAmountCents: Int
             let isComp: Bool
             let modifiersExtraCents: Int
         }
@@ -61,7 +62,8 @@ struct FiscalReceiptMathTests {
             OrderLine(
                 productId: UUID(), productName: "Produit", quantity: line.quantity, unitPrice: Money(cents: line.unitPriceCents),
                 taxRatePercent: Decimal(string: line.taxRatePercent)!, isComp: line.isComp,
-                discountPercent: Decimal(string: line.discountPercent)!, modifiersPriceExtra: Money(cents: line.modifiersExtraCents),
+                discountPercent: Decimal(string: line.discountPercent)!, discountAmount: Money(cents: line.discountAmountCents),
+                modifiersPriceExtra: Money(cents: line.modifiersExtraCents),
                 taxRateTakeawayPercent: line.takeawayRatePercent.flatMap { Decimal(string: $0) }
             )
         }

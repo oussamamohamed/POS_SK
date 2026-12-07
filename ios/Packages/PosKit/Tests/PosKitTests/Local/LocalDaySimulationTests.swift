@@ -751,7 +751,7 @@ struct LocalDaySimulationTests {
         var withLines = 0
         for r in receipts {
             let c = Comment(rawValue: "\(context.rawValue), \(r.string("ReceiptNumber") ?? "?")")
-            #expect(r.int("HashVersion") == 3, c)
+            #expect(r.int("HashVersion") == 4, c)
             #expect((r.string("ContextJson") ?? "").isEmpty == false, c)
             guard r.string("VoidedReceiptId") == nil, let id = r.uuid("Id") else { continue }
             let lines = try db.query("SELECT LineNumber, CoveredTtcCents, CoveredHtCents FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [.uuid(id)])
@@ -894,7 +894,7 @@ struct LocalDaySimulationTests {
         for row in rows {
             let id = try #require(row.uuid("Id"))
             let lines = try db.query("SELECT CoveredTtcCents AS C, PaidQuantity AS Q, SharedBy AS S, Quantity AS N FROM FiscalReceiptLines WHERE ReceiptId = ?", [.uuid(id)])
-            #expect(row.int("V") == 3, context)
+            #expect(row.int("V") == 4, context)
             #expect(lines.reduce(0) { $0 + ($1.int("C") ?? 0) } == row.int("Total"), context)
             for line in lines where (line.int("Q") ?? 0) > 0 { #expect((1...12).contains(line.int("S") ?? 0) && line.int("Q") ?? 0 <= line.int("N") ?? 0, context) }
         }

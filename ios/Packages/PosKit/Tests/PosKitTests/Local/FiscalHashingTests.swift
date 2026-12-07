@@ -155,6 +155,33 @@ struct FiscalHashingTests {
             == FiscalHashing.sha256(raw, lowercase: true))
     }
 
+    /// Version 4 : `DiscountAmountCents` termine le bloc de CHAQUE ligne (pas un seul champ après la boucle) ; la version 3 l'ignore.
+    @Test func version4EndsEachLineWithItsAmountDiscount() throws {
+        let first = UUID(), second = UUID()
+        func line(_ number: Int, _ id: UUID, discount: Int) -> ReceiptLineAmounts {
+            ReceiptLineAmounts(
+                lineNumber: number, orderItemId: id, label: "L\(number)", details: "", quantity: 1, unitPriceCents: 500, discountPercent: 0,
+                isComp: false, taxRatePercent: 10, lineTtcCents: 500 - discount, lineHtCents: 400, coveredTtcCents: 500 - discount,
+                coveredHtCents: 400, discountAmountCents: discount
+            )
+        }
+        func signature(_ version: Int) -> ReceiptSignatureV2 {
+            ReceiptSignatureV2(
+                version: version, previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, receiptNumber: "T01-000001",
+                orderId: UUID(uuidString: "11111111-2222-3333-4444-555555555555")!, voidedReceiptId: nil, ttcCents: 667, htCents: 800,
+                timestamp: "2026-12-07T10:00:00.0000000+00:00", taxBreakdownJson: "{}", htBreakdownJson: nil, contextJson: "{}", tenders: [],
+                lines: [line(2, second, discount: 222), line(1, first, discount: 111)]
+            )
+        }
+        let v3 = signature(3).canonical
+        let secondBlock = try #require(v3.range(of: "1:236:" + FiscalHashing.guidText(second)))
+        var expected = v3
+        expected.insert(contentsOf: "3:111", at: secondBlock.lowerBound)
+        expected = "1:4" + expected.dropFirst(3) + "3:222"
+        #expect(v3.hasPrefix("1:3") && !v3.contains("3:111") && !v3.contains("3:222"))
+        #expect(signature(4).canonical == expected)
+    }
+
     @Test func sha256HexIsLowercase() {
         #expect(FiscalHashing.sha256Hex(Data("abc".utf8)) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
     }

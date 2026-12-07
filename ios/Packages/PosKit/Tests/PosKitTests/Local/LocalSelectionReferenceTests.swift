@@ -2,15 +2,17 @@ import Foundation
 import Testing
 @testable import PosKit
 
-@Suite("Paiement par article : parité du calcul et de la signature version 3 avec le .NET")
+@Suite("Paiement par article : parité du calcul et des signatures versions 3 et 4 avec le .NET")
 struct LocalSelectionReferenceTests {
     struct Reference: Decodable {
-        struct Line: Decodable { let id: UUID; let name: String; let unitPriceCents: Int; let quantity: Int; let taxRatePercent: String; let isComp: Bool }
+        struct Line: Decodable {
+            let id: UUID; let name: String; let unitPriceCents: Int; let quantity: Int; let taxRatePercent: String; let isComp: Bool; let discountAmountCents: Int
+        }
         struct Choice: Decodable { let item: Int; let quantity: Int; let sharedBy: Int }
         struct Frozen: Decodable {
             let lineNumber: Int; let orderItemId: UUID; let label: String; let details: String; let quantity: Int; let unitPriceCents: Int
             let discountPercent: String; let isComp: Bool; let taxRatePercent: String; let lineTtcCents: Int; let lineHtCents: Int
-            let coveredTtcCents: Int; let coveredHtCents: Int; let paidQuantity: Int; let sharedBy: Int
+            let coveredTtcCents: Int; let coveredHtCents: Int; let paidQuantity: Int; let sharedBy: Int; let discountAmountCents: Int
         }
         struct Receipt: Decodable {
             let totalTtcCents: Int; let totalHtCents: Int; let taxBreakdownJson: String; let htBreakdownJson: String; let lines: [Frozen]
@@ -26,10 +28,12 @@ struct LocalSelectionReferenceTests {
         struct Signature: Decodable {
             let previousHash: String; let terminalId: String; let sequence: Int; let receiptNumber: String; let orderId: UUID
             let voidedReceiptId: UUID?; let ttcCents: Int; let htCents: Int; let timestamp: String; let taxBreakdownJson: String
-            let htBreakdownJson: String?; let contextJson: String; let tenders: [Tender]; let lines: [Frozen]; let canonical: String; let hash: String
+            let htBreakdownJson: String?; let contextJson: String; let tenders: [Tender]; let lines: [Frozen]; let hashVersion: Int; let canonical: String
+            let hash: String
         }
         let scenarios: [Scenario]
         let signature: Signature
+        let signatureV4: Signature
     }
 
     static func reference() throws -> Reference {
@@ -42,7 +46,8 @@ struct LocalSelectionReferenceTests {
             lineNumber: l.lineNumber, orderItemId: l.orderItemId, label: l.label, details: l.details, quantity: l.quantity,
             unitPriceCents: l.unitPriceCents, discountPercent: try ReceiptV2ReferenceTests.decimal(l.discountPercent), isComp: l.isComp,
             taxRatePercent: try ReceiptV2ReferenceTests.decimal(l.taxRatePercent), lineTtcCents: l.lineTtcCents, lineHtCents: l.lineHtCents,
-            coveredTtcCents: l.coveredTtcCents, coveredHtCents: l.coveredHtCents, paidQuantity: l.paidQuantity, sharedBy: l.sharedBy
+            coveredTtcCents: l.coveredTtcCents, coveredHtCents: l.coveredHtCents, paidQuantity: l.paidQuantity, sharedBy: l.sharedBy,
+            discountAmountCents: l.discountAmountCents
         )
     }
 
@@ -50,7 +55,8 @@ struct LocalSelectionReferenceTests {
         let lines = try s.lines.map { l in
             OrderLine(
                 lineId: l.id, productId: UUID(), productName: l.name, quantity: l.quantity, unitPrice: Money(cents: l.unitPriceCents),
-                taxRatePercent: try ReceiptV2ReferenceTests.decimal(l.taxRatePercent), isDispatched: true, isComp: l.isComp
+                taxRatePercent: try ReceiptV2ReferenceTests.decimal(l.taxRatePercent), isDispatched: true, isComp: l.isComp,
+                discountAmount: Money(cents: l.discountAmountCents)
             )
         }
         return ActiveOrder(
@@ -69,7 +75,7 @@ struct LocalSelectionReferenceTests {
 
     @Test func selectionReplaysLikeTheBackend() throws {
         let reference = try Self.reference()
-        #expect(reference.scenarios.count == 8)
+        #expect(reference.scenarios.count == 9)
         for s in reference.scenarios {
             let order = try Self.order(s)
             var covered: [UUID: Int] = [:]
@@ -116,17 +122,33 @@ struct LocalSelectionReferenceTests {
         }
     }
 
-    @Test func receiptHashV3MatchesTheBackend() throws {
-        let r = try Self.reference().signature
-        let signed = ReceiptSignatureV2(
-            version: 3, previousHash: r.previousHash, terminalId: r.terminalId, sequence: r.sequence, receiptNumber: r.receiptNumber,
+    static func signed(_ r: Reference.Signature) throws -> ReceiptSignatureV2 {
+        ReceiptSignatureV2(
+            version: r.hashVersion, previousHash: r.previousHash, terminalId: r.terminalId, sequence: r.sequence, receiptNumber: r.receiptNumber,
             orderId: r.orderId, voidedReceiptId: r.voidedReceiptId, ttcCents: r.ttcCents, htCents: r.htCents, timestamp: r.timestamp,
             taxBreakdownJson: r.taxBreakdownJson, htBreakdownJson: r.htBreakdownJson, contextJson: r.contextJson,
             tenders: r.tenders.map { .init(method: $0.method, amountCents: $0.amountCents, tenderedCents: $0.tenderedCents, changeCents: $0.changeCents) },
             lines: try r.lines.map(Self.frozen)
         )
+    }
+
+    /// Le vecteur version 3 porte une remise en montant (200) sur la ligne 2 : la version 3 ne la signe pas.
+    @Test func receiptHashV3MatchesTheBackendAndIgnoresTheAmountDiscount() throws {
+        let r = try Self.reference().signature
+        #expect(r.hashVersion == 3)
+        let signed = try Self.signed(r)
         #expect(signed.canonical == r.canonical)
         #expect(FiscalHashing.receiptHashV2(signed) == r.hash)
         #expect(r.lines.contains { $0.sharedBy == 12 && $0.paidQuantity == -1 })
+        #expect(signed.lines.contains { $0.discountAmountCents == 200 } && !r.canonical.contains("3:200"))
+    }
+
+    @Test func receiptHashV4MatchesTheBackend() throws {
+        let r = try Self.reference().signatureV4
+        #expect(r.hashVersion == 4 && r.lines.count == 3)
+        let signed = try Self.signed(r)
+        #expect(signed.canonical == r.canonical)
+        #expect(FiscalHashing.receiptHashV2(signed) == r.hash)
+        #expect(r.lines.contains { $0.discountAmountCents == 200 && $0.lineTtcCents < 0 })
     }
 }

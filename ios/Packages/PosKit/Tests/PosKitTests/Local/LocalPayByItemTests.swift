@@ -22,7 +22,7 @@ struct LocalPayByItemTests {
         let result = try await api.pay(byItem(order, 650, sharedBy: 3))
         #expect(result.totalPaid == Money(cents: 650) && result.remainingBalance == Money(cents: 1300))
         let receipt = try #require(try db.query("SELECT * FROM FiscalReceipts").first)
-        #expect(receipt.int("HashVersion") == 3 && receipt.int("TotalTtcAmount") == 650)
+        #expect(receipt.int("HashVersion") == 4 && receipt.int("TotalTtcAmount") == 650)
         let line = try #require(try db.query("SELECT * FROM FiscalReceiptLines").first)
         #expect(line.int("CoveredTtcCents") == 650 && line.int("PaidQuantity") == 1 && line.int("SharedBy") == 3)
         #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)

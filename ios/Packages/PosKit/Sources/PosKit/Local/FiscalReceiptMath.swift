@@ -28,14 +28,16 @@ struct ReceiptLineAmounts: Equatable {
     /// Paiement par article (signature version 3) : unités choisies (0 hors paiement par article) et convives qui les partagent.
     var paidQuantity = 0
     var sharedBy = 1
+    /// Remise en montant TTC sur la ligne entière (signature version 4) ; reste positive sur un reçu d'annulation.
+    var discountAmountCents = 0
 
-    /// Ligne d'un reçu d'annulation : quantités et montants changent de signe, le prix unitaire reste.
+    /// Ligne d'un reçu d'annulation : quantités et montants changent de signe, le prix unitaire et la remise en montant restent.
     var negated: ReceiptLineAmounts {
         ReceiptLineAmounts(
             lineNumber: lineNumber, orderItemId: orderItemId, label: label, details: details, quantity: -quantity, unitPriceCents: unitPriceCents,
             discountPercent: discountPercent, isComp: isComp, taxRatePercent: taxRatePercent, lineTtcCents: -lineTtcCents,
             lineHtCents: -lineHtCents, coveredTtcCents: -coveredTtcCents, coveredHtCents: -coveredHtCents,
-            paidQuantity: -paidQuantity, sharedBy: sharedBy
+            paidQuantity: -paidQuantity, sharedBy: sharedBy, discountAmountCents: discountAmountCents
         )
     }
 }
@@ -157,7 +159,8 @@ enum FiscalReceiptMath {
                 taxRatePercent: rates[index], lineTtcCents: nets[index],
                 lineHtCents: OrderMath.split(ttc: Money(cents: nets[index]), ratePercent: rates[index]).ht.cents,
                 coveredTtcCents: covered[index], coveredHtCents: coveredHt[index],
-                paidQuantity: chosen[item.lineId]?.quantity ?? 0, sharedBy: chosen[item.lineId]?.sharedBy ?? 1
+                paidQuantity: chosen[item.lineId]?.quantity ?? 0, sharedBy: chosen[item.lineId]?.sharedBy ?? 1,
+                discountAmountCents: cart[index].discountAmount.cents
             )
         }
         return FiscalReceiptAmounts(

@@ -38,7 +38,7 @@ struct LocalOrderStoreTests {
         let line = OrderLine(
             productId: UUID(), productName: "Café ☕", quantity: 3, unitPrice: Money(cents: 450), taxRatePercent: 5.5,
             preparationStationId: "BAR", modifiersSummary: ["Sans sucre, svp", "Lait d'avoine"], course: .dessert,
-            discountPercent: 12.5, modifiersPriceExtra: Money(cents: 30), taxRateTakeawayPercent: 5.5,
+            discountPercent: 12.5, discountAmount: .zero, modifiersPriceExtra: Money(cents: 30), taxRateTakeawayPercent: 5.5,
             isHappyHourApplied: true, originalUnitPrice: Money(cents: 500), appliedHappyHourScheduleId: scheduleId
         )
         let order = ActiveOrder(tableNumber: "T9", globalDiscountType: .fixedAmount, globalDiscountValue: 5, globalDiscountReason: "Geste", destination: .takeaway, pickupNumber: "#A-01", pickupBuzzer: "12")

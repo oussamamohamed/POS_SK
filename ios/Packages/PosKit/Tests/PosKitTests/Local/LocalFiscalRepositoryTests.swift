@@ -20,7 +20,7 @@ struct LocalFiscalRepositoryTests {
 
     private func signature(_ sale: FiscalReceiptRecord, htJson: String?) -> String {
         FiscalHashing.receiptHashV2(ReceiptSignatureV2(
-            version: 3, previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, receiptNumber: "T01-000001", orderId: sale.orderId,
+            version: 4, previousHash: FiscalHashing.genesisHash, terminalId: "T01", sequence: 1, receiptNumber: "T01-000001", orderId: sale.orderId,
             voidedReceiptId: nil, ttcCents: 1250, htCents: 1136, timestamp: FiscalHashing.timestampText(FiscalHashing.roundedToMilliseconds(at)),
             taxBreakdownJson: "{\"10\":114}", htBreakdownJson: htJson, contextJson: Self.context.json,
             tenders: [.init(method: 0, amountCents: 1250, tenderedCents: 2000, changeCents: 750)], lines: []

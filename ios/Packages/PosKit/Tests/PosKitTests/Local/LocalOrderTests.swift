@@ -131,4 +131,17 @@ struct LocalOrderTests {
         #expect(after.lines.filter(\.isComp).count == 1 && after.lines.filter { !$0.isComp }.count == 1)
         #expect(after.totalTtcAmount == Money(cents: 850))
     }
+
+    @Test func addItemsDoesNotMergeIntoAnAmountDiscountedLine() async throws {
+        let api = try await makeLocalAPI()
+        let cafe = try await localProduct(api, "Café Gourmand")
+        try await seatTable(api, "T1", items: [localInput(cafe)])
+        let order = try #require(try await api.activeOrder(table: "T1"))
+        let lineId = try #require(order.lines.first?.lineId)
+        try await api.discountItem(orderId: order.orderId, lineId: lineId, type: .fixedAmount, value: 1, reason: "Geste", operatorId: nil)
+        _ = try await api.addItems(table: "T1", items: [localInput(cafe)])
+        let after = try #require(try await api.activeOrder(table: "T1"))
+        #expect(after.lines.count == 2 && after.lines.map(\.quantity) == [1, 1])
+        #expect(after.totalTtcAmount == Money(cents: 1600))
+    }
 }

@@ -115,6 +115,68 @@ struct LocalDiscountTests {
         await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: cafeLine.lineId, type: .percentage, value: 10, reason: "Fidélité", operatorId: nil) }
     }
 
+    /// Miroir de `DiscountOrderItemAsync` (.NET) en montant : économie journalisée, exclusivité avec le %, 0 retire la remise.
+    @Test func lineAmountDiscountAppliesIsAuditedAndExcludesPercent() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        let cafe = try await localProduct(api, "Café Gourmand")
+        let order = try await seat(api, "T1", [localInput(burger), localInput(cafe)])
+        let burgerLine = try #require(order.lines.first { $0.productName == burger.name })
+        func line() async throws -> OrderLine { try #require(try await api.activeOrder(table: "T1")?.lines.first { $0.lineId == burgerLine.lineId }) }
+
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: Decimal(string: "2.5")!, reason: " ", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: -1, reason: "Fidélité", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .comp, value: 1, reason: "Fidélité", operatorId: nil) }
+        await #expect(throws: APIError.server(status: 400, message: "La valeur de la remise est limitée à 2 décimales.")) {
+            try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: Decimal(string: "2.505")!, reason: "Fidélité", operatorId: nil)
+        }
+
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: Decimal(string: "2.5")!, reason: " Fidélité ", operatorId: nil)
+        #expect(try await api.activeOrder(table: "T1")?.totalTtcAmount == Money(cents: 2550))
+        var current = try await line()
+        #expect(current.discountAmount == Money(cents: 250) && current.discountPercent == 0)
+        let audits = try db.query("SELECT * FROM OrderDiscountAudits ORDER BY rowid")
+        #expect(audits.count == 1 && audits[0].int("DiscountType") == 1 && audits[0].decimal("Value") == Decimal(string: "2.5"))
+        #expect(audits[0].int("AmountSaved") == 250 && audits[0].uuid("OrderItemId") == burgerLine.lineId && audits[0].string("Reason") == "Fidélité")
+
+        // Montant au-delà du prix : la ligne tombe à 0 ; économie = TTC avant (déjà remisé de 2,50 €) − 0.
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: 50, reason: "Geste", operatorId: nil)
+        #expect(try await api.activeOrder(table: "T1")?.totalTtcAmount == Money(cents: 850))
+        #expect(try db.query("SELECT AmountSaved FROM OrderDiscountAudits ORDER BY rowid").last?.int("AmountSaved") == 1700)
+
+        // Exclusivité : le % remet le montant à 0.
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: 10, reason: "Fidélité", operatorId: nil)
+        current = try await line()
+        #expect(current.discountPercent == 10 && current.discountAmount == .zero)
+        #expect(try await api.activeOrder(table: "T1")?.totalTtcAmount == Money(cents: 2605))
+
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: 0, reason: "", operatorId: nil)
+        current = try await line()
+        #expect(current.discountPercent == 0 && current.discountAmount == .zero)
+        #expect(try await api.activeOrder(table: "T1")?.totalTtcAmount == Money(cents: 2800))
+        #expect(try db.query("SELECT * FROM OrderDiscountAudits").count == 3)
+    }
+
+    /// Reçu version 4 : la remise en montant est figée et signée ; l'annulation la reprend positive.
+    @Test func amountDiscountIsFrozenInTheVersion4ReceiptAndItsVoid() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        let cafe = try await localProduct(api, "Café Gourmand")
+        let order = try await seat(api, "T1", [localInput(burger), localInput(cafe)])
+        let burgerLine = try #require(order.lines.first { $0.productName == burger.name })
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .fixedAmount, value: Decimal(string: "2.5")!, reason: "Fidélité", operatorId: nil)
+        let discounted = try #require(try await api.activeOrder(table: "T1"))
+        _ = try await api.pay(localPayment(discounted, table: "T1", tenders: [localTender(.creditCard, 2550)]))
+        let original = try #require(try db.query("SELECT Id FROM FiscalReceipts").first?.uuid("Id"))
+        _ = try await api.voidReceipt(receiptId: original)
+        let rows = try db.query(
+            "SELECT r.HashVersion AS V, l.DiscountAmountCents AS D, l.LineTtcCents AS T FROM FiscalReceiptLines l JOIN FiscalReceipts r ON r.Id = l.ReceiptId WHERE l.OrderItemId = ? ORDER BY r.SequenceNumber",
+            [.uuid(burgerLine.lineId)]
+        )
+        #expect(rows.map { $0.int("V") } == [4, 4] && rows.map { $0.int("D") } == [250, 250] && rows.map { $0.int("T") } == [1700, -1700])
+        #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
+    }
+
     @Test func discountsAreAudited() async throws {
         let path = temporaryDatabasePath()
         defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) } }
