@@ -146,6 +146,9 @@ public class OrderItem : System.ComponentModel.INotifyPropertyChanged
 
     // Course & Discounts
     public CourseType Course { get; set; } = CourseType.Direct;
+
+    /// <summary>Numéro de siège (1..99) ; null = ligne partagée / sans siège.</summary>
+    public int? SeatNumber { get; set; }
     public decimal DiscountPercent { get; set; }
     /// <summary>Remise en montant sur toute la ligne, en centimes (ignorée si offert ou si un % est posé ; plafonnée au total de la ligne).</summary>
     public long DiscountAmountCents { get; set; }

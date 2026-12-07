@@ -294,7 +294,8 @@ public class TableManagementService : ITableManagementService
             item.OriginalUnitPrice?.ToDecimal(),
             item.AppliedHappyHourScheduleId,
             Money.FromCents(netByItem[item.Id]).ToDecimal(),
-            Money.FromCents(coveredByItem.GetValueOrDefault(item.Id)).ToDecimal()
+            Money.FromCents(coveredByItem.GetValueOrDefault(item.Id)).ToDecimal(),
+            item.SeatNumber
         )).ToList();
 
         decimal totalTtc = order.TotalTtc.ToDecimal();
@@ -418,6 +419,7 @@ public class TableManagementService : ITableManagementService
                         !i.IsDispatched && !i.IsComp && i.DiscountPercent == 0 && i.DiscountAmountCents == 0 &&
                         i.ProductId == input.ProductId &&
                         i.Course == input.Course &&
+                        i.SeatNumber == input.SeatNumber &&
                         i.UnitPrice == unitPrice &&
                         i.IsHappyHourApplied == input.IsHappyHourApplied &&
                         i.ModifiersPriceExtra.ToDecimal() == input.ModifiersPriceExtra &&
@@ -444,6 +446,7 @@ public class TableManagementService : ITableManagementService
                             SelectedModifiers = input.Modifiers?.ToList() ?? [],
                             ModifiersPriceExtra = Money.FromDecimal(input.ModifiersPriceExtra, "EUR"),
                             Course = input.Course,
+                            SeatNumber = input.SeatNumber,
                             IsHappyHourApplied = input.IsHappyHourApplied,
                             OriginalUnitPrice = originalUnitPrice,
                             AppliedHappyHourScheduleId = input.AppliedHappyHourScheduleId,

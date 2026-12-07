@@ -62,7 +62,8 @@ public record ActiveOrderLineDto(
     decimal? OriginalUnitPrice = null,
     Guid? AppliedHappyHourScheduleId = null,
     decimal NetAmount = 0.0m,
-    decimal PaidAmount = 0.0m
+    decimal PaidAmount = 0.0m,
+    int? SeatNumber = null
 );
 
 public record OrderItemInputDto(
@@ -79,7 +80,8 @@ public record OrderItemInputDto(
     bool IsFoodVoucherEligible = true,
     bool IsHappyHourApplied = false,
     decimal? OriginalUnitPrice = null,
-    Guid? AppliedHappyHourScheduleId = null
+    Guid? AppliedHappyHourScheduleId = null,
+    int? SeatNumber = null
 );
 
 public interface ITableManagementService
