@@ -10,7 +10,7 @@ struct OrderScreen: View {
 
     struct ModifierRequest: Identifiable {
         let product: Product
-        var course: CourseType = .direct
+        var course: CourseType
         var id: UUID { product.id }
     }
 
@@ -18,13 +18,13 @@ struct OrderScreen: View {
         GeometryReader { proxy in
             let catalog = CatalogPane { product, course in
                 if product.hasModifiers {
-                    modifierProduct = ModifierRequest(product: product, course: course)
+                    modifierProduct = ModifierRequest(product: product, course: course ?? model.ticket.activeCourse)
                 } else {
                     model.ticket.add(product, course: course)
                     Haptics.tap()
                 }
             } onCustomize: { product, course in
-                modifierProduct = ModifierRequest(product: product, course: course)
+                modifierProduct = ModifierRequest(product: product, course: course ?? model.ticket.activeCourse)
             }
             // Côté physique du ticket : à gauche pour un droitier (bandeau de navigation à droite), quel que soit le sens de lecture.
             let ticketLast = (HandPreference(rawValue: hand) == .left) == (layoutDirection == .leftToRight)
@@ -46,12 +46,13 @@ struct OrderScreen: View {
 
 struct CatalogPane: View {
     @Environment(AppModel.self) private var model
-    let onSelect: (Product, CourseType) -> Void
-    let onCustomize: (Product, CourseType) -> Void
+    /// Suite nil = suite active du ticket ; le menu contextuel d'une tuile impose la sienne.
+    let onSelect: (Product, CourseType?) -> Void
+    let onCustomize: (Product, CourseType?) -> Void
     @State private var showAllergenFilter = false
 
     /// Mode « Ruptures » : le toucher bascule la disponibilité ; un plat en rupture ne s'ajoute pas (le serveur le refuserait).
-    private func select(_ product: Product, _ course: CourseType) {
+    private func select(_ product: Product, _ course: CourseType?) {
         if model.catalog.isStockOutMode {
             Task { await model.catalog.toggleAvailability(product) }
         } else if !product.isOutOfStock {
@@ -93,7 +94,7 @@ struct CatalogPane: View {
                         Label("order.quick_products", systemImage: "bolt.fill").font(.posCaption).foregroundStyle(Theme.warning)
                         ForEach(catalog.quickKeys) { product in
                             Button {
-                                select(product, .direct)
+                                select(product, nil)
                             } label: {
                                 Text("\(product.name) · \u{2066}\(effectivePrice(product).formatted)\u{2069}")
                                     .font(.posLabel)
@@ -110,6 +111,9 @@ struct CatalogPane: View {
                     .padding(.horizontal, 16)
                 }
             }
+
+            ActiveCoursePicker()
+                .padding(.horizontal, Theme.Space.l)
 
             ProductGrid(onSelect: select, onCustomize: onCustomize)
                 .padding(.horizontal, Theme.Space.l)
@@ -132,8 +136,8 @@ struct CatalogPane: View {
 
 struct ProductGrid: View {
     @Environment(AppModel.self) private var model
-    let onSelect: (Product, CourseType) -> Void
-    let onCustomize: (Product, CourseType) -> Void
+    let onSelect: (Product, CourseType?) -> Void
+    let onCustomize: (Product, CourseType?) -> Void
 
     var body: some View {
         let catalog = model.catalog
@@ -148,11 +152,11 @@ struct ProductGrid: View {
                     if let product = cell.product {
                         ProductTile(product: product, label: cell.label ?? product.name, colorHex: cell.colorHex)
                             .frame(height: height)
-                            .onTapGesture { onSelect(product, .direct) }
+                            .onTapGesture { onSelect(product, nil) }
                             .contextMenu {
                                 Button("order.add_as_suite", systemImage: "arrow.turn.down.right") { onSelect(product, .suite) }
                                 Button("order.add_as_dessert", systemImage: "birthday.cake") { onSelect(product, .dessert) }
-                                Button("order.customize", systemImage: "slider.horizontal.3") { onCustomize(product, .direct) }
+                                Button("order.customize", systemImage: "slider.horizontal.3") { onCustomize(product, nil) }
                             }
                     } else {
                         RoundedRectangle(cornerRadius: Theme.smallRadius, style: .continuous)
@@ -284,5 +288,18 @@ struct PageControl: View {
                 .accessibilityIdentifier("grid.next")
         }
         .font(.headline)
+    }
+}
+
+/// Suite appliquée aux prochains articles touchés (vaut pour toute la table jusqu'à changement).
+struct ActiveCoursePicker: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        Picker("order.service_label", selection: Binding(get: { model.ticket.activeCourse }, set: { model.ticket.activeCourse = $0 })) {
+            ForEach(CourseType.allCases, id: \.self) { Text($0.label).tag($0) }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("order.activeCourse")
     }
 }

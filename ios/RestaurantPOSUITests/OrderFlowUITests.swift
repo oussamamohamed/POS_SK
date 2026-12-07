@@ -138,6 +138,26 @@ final class OrderFlowUITests: PosUITestCase {
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "-5,00")).firstMatch.waitForExistence(timeout: 5), "Badge de remise en montant attendu sur la ligne")
     }
 
+    /// Table à deux sièges : chaque article va au siège actif, l'envoi est compté, le paiement par article coche un siège.
+    func testSeatSplitPayment() {
+        launch()
+        openTable("T7")
+        tap("ticket.addSeat")
+        tap("ticket.addSeat")
+        tap("seat.header.1")
+        addProduct("Pizza Margherita AOP")
+        tap("seat.header.2")
+        addProduct("Tiramisu Maison")
+        waitLabel("ticket.send", contains: "Envoyer – 2 articles")
+        tap("ticket.send")
+        waitToast(containing: "envoyée en cuisine")
+        tap("table.T7")
+        tap("ticket.pay")
+        app.buttons["Par article"].tap()
+        tap("item.seat.1")
+        waitLabel("payment.amount", contains: "12,50")
+    }
+
     func testSplitBillInThreeParts() {
         launch()
         openTable("T6")

@@ -166,6 +166,7 @@ struct KitchenTicketCard: View {
                                 .font(Font.posMono(15, .semibold))
                                 .frame(minWidth: 28, alignment: .leading)
                             Text(item.productName).font(Font.pos(15, .semibold))
+                            if let seat = item.seatNumber { Badge(text: "S\(seat)", marker: false) }
                             if item.status == .cancelled {
                                 Badge(text: String(localized: "kitchen.cancelled_tag"), color: Theme.danger)
                             } else if item.cancelledQuantity > 0 {

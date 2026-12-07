@@ -15,12 +15,34 @@ struct ItemSelectionView: View {
             if payable.isEmpty {
                 Text("payment.item_empty").foregroundStyle(Theme.inkMuted)
             }
+            seatButtons(ticket)
             ScrollView {
                 VStack(spacing: 8) {
                     ForEach(payable) { line in row(line, ticket) }
                 }
             }
             .accessibilityIdentifier("item.list")
+        }
+    }
+
+    /// Un bouton par siège ayant encore un reste à payer : coche (ou décoche) tout son reste.
+    @ViewBuilder private func seatButtons(_ ticket: TicketStore) -> some View {
+        let seats = ticket.seats.filter { seat in
+            payable.contains { $0.seatNumber == seat && (ticket.lineRemaining($0.serverLineId!) ?? .zero).cents > 0 }
+        }
+        if !seats.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(seats, id: \.self) { seat in
+                        Button("payment.by_item.seat_n \(seat)") {
+                            ticket.toggleSeatForPayment(seat)
+                            refresh()
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("item.seat.\(seat)")
+                    }
+                }
+            }
         }
     }
 

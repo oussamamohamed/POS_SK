@@ -18,32 +18,12 @@ struct TicketPanel: View {
         VStack(spacing: 0) {
             header
             Theme.line.frame(height: 1)
-            if ticket.isEmpty {
+            if ticket.isEmpty && !ticket.usesSeats {
                 EmptyStateView(title: String(localized: "order.empty_ticket_title \(ticket.title)"), systemImage: "fork.knife", message: String(localized: "order.empty_ticket_message"))
                     .frame(maxHeight: .infinity)
             } else {
                 List {
-                    ForEach(activeCourses, id: \.self) { course in
-                        Section {
-                            ForEach(ticket.lines.filter { $0.course == course }) { line in
-                                TicketLineRow(line: line, destination: ticket.destination)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        if !line.isDispatched {
-                                            Button(role: .destructive) { ticket.remove(line.id) } label: { Label("common.delete", systemImage: "trash") }
-                                        } else if ticket.canVoid(line) {
-                                            Button(role: .destructive) { ticket.voidCandidate = line.id } label: { Label("order.line_void_action", systemImage: "xmark.circle") }
-                                        }
-                                    }
-                                    .listRowInsets(EdgeInsets(top: Theme.Space.s, leading: Theme.Space.l, bottom: Theme.Space.s, trailing: Theme.Space.l))
-                                    .listRowBackground(Theme.surface)
-                                    .listRowSeparatorTint(Theme.line)
-                            }
-                        } header: {
-                            CourseTag(course: course)
-                                .padding(.vertical, Theme.Space.xs)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                    }
+                    if ticket.usesSeats { seatSections } else { courseSections }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
@@ -82,6 +62,58 @@ struct TicketPanel: View {
                 Task { await ticket.openCounter(destination: .takeaway) }
             }
         }
+    }
+
+    /// Sans siège : une section par suite, comme avant.
+    @ViewBuilder private var courseSections: some View {
+        let ticket = model.ticket
+        ForEach(activeCourses, id: \.self) { course in
+            Section {
+                ForEach(ticket.lines.filter { $0.course == course }) { lineRow($0) }
+            } header: {
+                CourseTag(course: course)
+                    .padding(.vertical, Theme.Space.xs)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// Avec sièges : « Partagé » d'abord, puis un siège par section ; la suite reste visible sur chaque ligne.
+    @ViewBuilder private var seatSections: some View {
+        let ticket = model.ticket
+        ForEach([nil] + ticket.seats.map { Optional($0) }, id: \.self) { seat in
+            let lines = ticket.lines.filter { $0.seatNumber == seat }
+            Section {
+                ForEach(lines) { lineRow($0) }
+            } header: {
+                SeatHeader(seat: seat, isActive: ticket.activeSeat == seat)
+            }
+        }
+    }
+
+    private func lineRow(_ line: CartLine) -> some View {
+        let ticket = model.ticket
+        return TicketLineRow(line: line, destination: ticket.destination)
+            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                if !line.isDispatched {
+                    Button(role: .destructive) { ticket.remove(line.id) } label: { Label("common.delete", systemImage: "trash") }
+                } else if ticket.canVoid(line) {
+                    Button(role: .destructive) { ticket.voidCandidate = line.id } label: { Label("order.line_void_action", systemImage: "xmark.circle") }
+                }
+            }
+            .contextMenu {
+                if ticket.usesSeats, !line.isDispatched {
+                    Menu("order.change_seat", systemImage: "chair") {
+                        Button("order.seat_shared") { Task { await ticket.setSeat(line.id, to: nil) } }
+                        ForEach(ticket.seats, id: \.self) { seat in
+                            Button("order.seat_n \(seat)") { Task { await ticket.setSeat(line.id, to: seat) } }
+                        }
+                    }
+                }
+            }
+            .listRowInsets(EdgeInsets(top: Theme.Space.s, leading: Theme.Space.l, bottom: Theme.Space.s, trailing: Theme.Space.l))
+            .listRowBackground(Theme.surface)
+            .listRowSeparatorTint(Theme.line)
     }
 
     /// Suites présentes dans le ticket, dans l'ordre de service.
@@ -137,6 +169,16 @@ struct TicketPanel: View {
                 .buttonStyle(ActionButtonStyle(kind: .neutral))
                 .accessibilityLabel("order.floor_plan_label")
                 .accessibilityIdentifier("ticket.toFloor")
+            }
+            if !ticket.isCounter {
+                Button { ticket.addSeat() } label: {
+                    Label("order.add_seat", systemImage: "plus")
+                        .font(.posLabel)
+                        .padding(.horizontal, Theme.Space.m)
+                        .frame(minHeight: Theme.touchMin)
+                }
+                .buttonStyle(ActionButtonStyle(kind: .neutral))
+                .accessibilityIdentifier("ticket.addSeat")
             }
             if ticket.isCounter {
                 Picker("order.destination_label", selection: Binding(get: { ticket.destination }, set: { value in Task { await ticket.switchDestination(value) } })) {
@@ -224,8 +266,9 @@ struct TicketPanel: View {
                 FastCashBar { counterOutcome = $0 }
             }
 
-            HStack(spacing: Theme.Space.s) {
-                ActionButton(title: String(localized: "order.send_kitchen_button"), systemImage: "paperplane.fill", isLoading: ticket.isBusy, kind: .tonal, height: Theme.touchLarge) {
+            // Deux lignes : « Envoyer – N articles » et « Encaisser … » ne tiennent pas côte à côte dans 400 pt.
+            VStack(spacing: Theme.Space.s) {
+                ActionButton(title: sendTitle, systemImage: "paperplane.fill", isLoading: ticket.isBusy, kind: .tonal, height: Theme.touchLarge) {
                     Task {
                         if await ticket.sendToKitchen(), !ticket.isCounter {
                             Haptics.success()
@@ -235,7 +278,6 @@ struct TicketPanel: View {
                 }
                 .disabled(!ticket.hasUndispatched)
                 .accessibilityIdentifier("ticket.send")
-                .frame(maxWidth: 150)
 
                 ActionButton(title: String(localized: "order.pay_button \(ticket.amountDue.formatted)"), systemImage: "creditcard.fill", kind: .primary, height: Theme.touchLarge) {
                     sheet = .payment
@@ -248,6 +290,12 @@ struct TicketPanel: View {
         .padding(.top, Theme.Space.m)
         .padding(.bottom, Theme.Space.l)
         .background(Theme.sunken)
+    }
+
+    /// « Envoyer – N articles » ; « Envoyer » seul quand il n'y a rien à envoyer.
+    private var sendTitle: String {
+        let count = model.ticket.pendingSendCount
+        return count > 0 ? String(localized: "order.send_kitchen_button_count \(count)") : String(localized: "order.send_kitchen_button")
     }
 
     private func smallAction(_ title: String, _ icon: String, kind: ActionButton.Kind, id: String, disabled: Bool, action: @escaping () -> Void) -> some View {
@@ -294,6 +342,31 @@ struct FastCashBar: View {
                 .accessibilityIdentifier(amount == due ? "fastcash.exact" : "fastcash.\(amount.cents / 100)")
             }
         }
+    }
+}
+
+/// En-tête de section d'un siège (nil = Partagé) : le toucher en fait le siège actif ; surligné quand il l'est.
+struct SeatHeader: View {
+    @Environment(AppModel.self) private var model
+    let seat: Int?
+    let isActive: Bool
+
+    var body: some View {
+        Button { model.ticket.activeSeat = seat } label: {
+            HStack {
+                Text(seat.map { String(localized: "order.seat_n \($0)") } ?? String(localized: "order.seat_shared"))
+                    .font(Font.pos(13, .bold))
+                    .foregroundStyle(isActive ? Theme.primary : Theme.inkMuted)
+                Spacer()
+                if isActive { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.primary) }
+            }
+            .padding(.horizontal, Theme.Space.s)
+            .frame(minHeight: Theme.touchMin)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous).fill(isActive ? Theme.primary.opacity(0.12) : Theme.raised))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("seat.header.\(seat.map(String.init) ?? "shared")")
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
 

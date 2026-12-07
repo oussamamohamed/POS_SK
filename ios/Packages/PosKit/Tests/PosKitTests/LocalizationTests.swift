@@ -54,7 +54,10 @@ struct LocalizationTests {
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
         #expect(!strings.isEmpty)
         func unit(_ entry: [String: Any], _ lang: String) -> [String: Any]? {
-            ((entry["localizations"] as? [String: Any])?[lang] as? [String: Any])?["stringUnit"] as? [String: Any]
+            let localization = (entry["localizations"] as? [String: Any])?[lang] as? [String: Any]
+            // Pluriels : la variante « other » porte la signature de format.
+            let plural = ((localization?["variations"] as? [String: Any])?["plural"] as? [String: Any])?["other"] as? [String: Any]
+            return (localization?["stringUnit"] ?? plural?["stringUnit"]) as? [String: Any]
         }
         for (key, entry) in strings {
             let english = unit(entry, "en")?["value"] as? String ?? key
