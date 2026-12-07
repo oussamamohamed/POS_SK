@@ -408,7 +408,7 @@ test.describe('Encaissement — Cas de paiement complets', () => {
     const options = await targetSelect.locator('option').all();
     for (const o of options) {
       const val = await o.getAttribute('value');
-      if (val && val !== 'global') {
+      if (val?.startsWith('comp:')) {
         await targetSelect.selectOption(val);
         break;
       }

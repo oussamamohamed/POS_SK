@@ -412,8 +412,9 @@ public class TableManagementService : ITableManagementService
                         originalUnitPrice = input.OriginalUnitPrice.HasValue ? Money.FromDecimal(input.OriginalUnitPrice.Value, "EUR") : null;
                     }
 
+                    // Jamais dans une ligne offerte ou remisée : l'unité ajoutée resterait offerte (même règle que LocalPosAPI.addItems).
                     var existing = order.Items.FirstOrDefault(i =>
-                        !i.IsDispatched &&
+                        !i.IsDispatched && !i.IsComp && i.DiscountPercent == 0 &&
                         i.ProductId == input.ProductId &&
                         i.Course == input.Course &&
                         i.UnitPrice == unitPrice &&

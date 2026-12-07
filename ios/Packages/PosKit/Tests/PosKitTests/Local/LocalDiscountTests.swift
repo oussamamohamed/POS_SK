@@ -82,6 +82,39 @@ struct LocalDiscountTests {
         await #expect(throws: Self.compFailed) { try await api.compItem(orderId: UUID(), lineId: burgerLine.lineId, reason: "Inconnue", operatorId: nil) }
     }
 
+    /// Miroir de `LineDiscount_AppliesPercentToOneLineValidatesAndClears` (.NET).
+    @Test func lineDiscountAppliesToOneLineIsAuditedAndClears() async throws {
+        let path = temporaryDatabasePath()
+        defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) } }
+        let api = try LocalPosAPI(path: path)
+        _ = try await api.login(pin: "1234")
+        let burger = try await localProduct(api, "Burger Gourmet Rossini")
+        let cafe = try await localProduct(api, "Café Gourmand")
+        let order = try await seat(api, "T1", [localInput(burger), localInput(cafe)])
+        let burgerLine = try #require(order.lines.first { $0.productName == burger.name })
+        let cafeLine = try #require(order.lines.first { $0.productName == cafe.name })
+
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 10, reason: " ", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 101, reason: "Fidélité", operatorId: nil) }
+        await #expect(throws: APIError.server(status: 400, message: "La valeur de la remise est limitée à 2 décimales.")) {
+            try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: Decimal(string: "10.555")!, reason: "Fidélité", operatorId: nil)
+        }
+
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 10, reason: " Fidélité ", operatorId: nil)
+        let after = try #require(try await api.activeOrder(table: "T1"))
+        #expect(after.totalTtcAmount == Money(cents: 2605))
+        #expect(after.lines.first { $0.lineId == burgerLine.lineId }?.discountPercent == 10)
+        let audits = try SQLiteDatabase(path: path).query("SELECT * FROM OrderDiscountAudits")
+        #expect(audits.count == 1 && audits[0].int("DiscountType") == 0 && audits[0].int("AmountSaved") == 195)
+        #expect(audits[0].uuid("OrderItemId") == burgerLine.lineId && audits[0].string("Reason") == "Fidélité")
+
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 0, reason: "", operatorId: nil)
+        #expect(try #require(try await api.activeOrder(table: "T1")).totalTtcAmount == Money(cents: 2800))
+
+        try await api.compItem(orderId: order.orderId, lineId: cafeLine.lineId, reason: "Geste", operatorId: nil)
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: cafeLine.lineId, percent: 10, reason: "Fidélité", operatorId: nil) }
+    }
+
     @Test func discountsAreAudited() async throws {
         let path = temporaryDatabasePath()
         defer { for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) } }

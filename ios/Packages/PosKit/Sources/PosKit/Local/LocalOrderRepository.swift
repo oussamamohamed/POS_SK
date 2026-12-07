@@ -92,6 +92,11 @@ struct LocalOrderRepository {
         try db.run("UPDATE OrderItems SET IsComp = 1, CompReason = ? WHERE Id = ? AND OrderId = ? AND IsComp = 0", [.text(reason), .uuid(lineId), .uuid(orderId)]) > 0
     }
 
+    /// Remise en % d'une ligne non offerte. `false` si la ligne n'appartient pas à la commande ou est offerte.
+    func setLineDiscount(lineId: UUID, orderId: UUID, percent: Decimal) throws -> Bool {
+        try db.run("UPDATE OrderItems SET DiscountPercent = ? WHERE Id = ? AND OrderId = ? AND IsComp = 0", [.decimal(percent), .uuid(lineId), .uuid(orderId)]) > 0
+    }
+
     func moveLines(from source: UUID, to target: UUID) throws {
         try db.run("UPDATE OrderItems SET OrderId = ? WHERE OrderId = ?", [.uuid(target), .uuid(source)])
     }

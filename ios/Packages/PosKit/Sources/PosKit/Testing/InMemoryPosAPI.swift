@@ -920,6 +920,15 @@ public actor InMemoryPosAPI: PosAPI {
         orders[orderId]!.order.lines[j].isComp = true
     }
 
+    public func discountItem(orderId: UUID, lineId: UUID, percent: Decimal, reason: String, operatorId: UUID?) async throws {
+        try await step("discountItem"); try requireManager()
+        let failed = APIError.server(status: 400, message: "Opération de remise échouée.")
+        guard percent >= 0, percent <= 100, percent == 0 || !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let j = orders[orderId]?.order.lines.firstIndex(where: { $0.lineId == lineId }),
+              orders[orderId]!.order.lines[j].isComp == false else { throw failed }
+        orders[orderId]!.order.lines[j].discountPercent = percent
+    }
+
     /// Même règles que `OrderLineVoidService` (.NET) : correction d'une ligne non envoyée (tout opérateur), sinon annulation (manager/admin, motif).
     public func voidLine(orderId: UUID, lineId: UUID, quantity: Int, reason: String?, operatorId: UUID?, idempotencyKey: UUID?) async throws {
         voidLineKeys.append(idempotencyKey) // avant `step` : une clé envoyée compte même si l'appel échoue

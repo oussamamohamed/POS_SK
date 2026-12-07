@@ -468,6 +468,11 @@ public actor HTTPPosAPI: PosAPI {
         try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/comp", body: CompBody(reason: reason, operatorId: operatorId))
     }
 
+    struct LineDiscountBody: Encodable { let percent: Decimal; let reason: String; let operatorId: UUID? }
+    public func discountItem(orderId: UUID, lineId: UUID, percent: Decimal, reason: String, operatorId: UUID?) async throws {
+        try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/discount", body: LineDiscountBody(percent: percent, reason: reason, operatorId: operatorId))
+    }
+
     /// L'opérateur vient du JWT : `operatorId` n'est pas envoyé.
     struct VoidLineBody: Encodable { let quantity: Int; let reason: String }
     public func voidLine(orderId: UUID, lineId: UUID, quantity: Int, reason: String?, operatorId: UUID?, idempotencyKey: UUID?) async throws {

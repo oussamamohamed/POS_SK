@@ -529,6 +529,9 @@ body.pos-dark {
     color: var(--text-muted);
 }
 
+.summary-line[hidden] { display: none; }
+.summary-discount { color: var(--success); }
+
 .summary-total {
     display: flex;
     justify-content: space-between;

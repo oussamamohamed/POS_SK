@@ -7499,6 +7499,29 @@
         }
       }
     },
+    "order.discount_line_option %lld %@ %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خصم %%: %lld× %@ (⁦%@⁩)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discount %%: %lld× %@ (⁦%@⁩)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remise %% : %lld× %@ (⁦%@⁩)"
+          }
+        }
+      }
+    },
     "order.discount_global_option": {
       "extractionState": "manual",
       "localizations": {

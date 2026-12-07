@@ -131,6 +131,59 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
     }
 
     [Fact]
+    public async Task LineDiscount_AppliesPercentToOneLineValidatesAndClears()
+    {
+        var client = CreateAuthenticatedClient();
+        var tableNumber = "T_LDISC_" + Random.Shared.Next(100, 999);
+        await OpenTableWithItemAsync(client, tableNumber, 20.00m);
+        var order = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        var url = $"/api/orders/{order!.OrderId}/items/{order.Lines[0].LineId}/discount";
+
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(10m, " ", null))).StatusCode.Should().Be(HttpStatusCode.BadRequest, "motif obligatoire");
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(101m, "Fidélité", null))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(10.555m, "Fidélité", null))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var resp = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(10m, "Fidélité", Guid.NewGuid()));
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await resp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalTtc").GetDecimal().Should().Be(18.00m);
+        var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        after!.Lines[0].DiscountPercent.Should().Be(10m);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var audits = await scope.ServiceProvider.GetRequiredService<IOrderDiscountService>().GetDiscountAuditTrailAsync(order.OrderId);
+            audits.Should().ContainSingle(a => a.OrderItemId == order.Lines[0].LineId && a.Value == 10m && a.AmountSaved.AmountInCents == 200);
+        }
+
+        var cleared = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "", null));
+        (await cleared.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalTtc").GetDecimal().Should().Be(20.00m, "0 % retire la remise de la ligne");
+
+        (await client.PostAsJsonAsync($"/api/orders/{order.OrderId}/items/{order.Lines[0].LineId}/comp", new CompOrderItemRequest("Geste", null))).EnsureSuccessStatusCode();
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(10m, "Fidélité", null))).StatusCode.Should().Be(HttpStatusCode.BadRequest, "ligne déjà offerte");
+    }
+
+    [Fact]
+    public async Task AddingTheSameProductAfterAComp_CreatesAPaidLineInsteadOfGrowingTheOfferedOne()
+    {
+        var client = CreateAuthenticatedClient();
+        var tableNumber = "T_COMPADD_" + Random.Shared.Next(100, 999);
+        var productId = Guid.NewGuid();
+        var item = new OrderItemInputDto(productId, "Plat Test", 1, 20.00m, 10.0m, "HOT_KITCHEN", null, CourseType.Direct);
+        await client.PostAsJsonAsync($"/api/tables/{tableNumber}/open", new OpenTableRequest("Serveur 1", 2, Guid.NewGuid()));
+        (await client.PostAsJsonAsync($"/api/tables/{tableNumber}/items", new AddOrderItemsRequest([item]))).StatusCode.Should().Be(HttpStatusCode.OK);
+        var order = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        var compResp = await client.PostAsJsonAsync($"/api/orders/{order!.OrderId}/items/{order.Lines[0].LineId}/comp", new CompOrderItemRequest("Geste commercial", Guid.NewGuid()));
+        compResp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await client.PostAsJsonAsync($"/api/tables/{tableNumber}/items", new AddOrderItemsRequest([item]))).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        after!.Lines.Should().HaveCount(2, "l'unité ajoutée n'est pas fusionnée dans la ligne offerte");
+        after.Lines.Single(l => l.IsComp).Quantity.Should().Be(1);
+        after.Lines.Single(l => !l.IsComp).Quantity.Should().Be(1);
+        after.TotalTtcAmount.Should().Be(20.00m, "seule l'unité ajoutée est payante");
+    }
+
+    [Fact]
     public async Task FireSuite_CreatesKitchenTicketWithReclameSuite()
     {
         var client = CreateAuthenticatedClient();

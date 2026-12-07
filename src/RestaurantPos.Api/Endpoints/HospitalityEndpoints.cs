@@ -123,6 +123,41 @@ public static class HospitalityEndpoints
             }
         }).RequireAuthorization("RequireManagerOrAdmin");
 
+        // Remise en % sur une ligne (0 = retirer) : mêmes règles que la remise globale, ligne offerte refusée.
+        orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/discount", async (
+            Guid orderId,
+            Guid itemId,
+            DiscountOrderItemRequest req,
+            IOrderDiscountService discountService,
+            System.Security.Claims.ClaimsPrincipal user) =>
+        {
+            if (req.Percent != Math.Round(req.Percent, 2))
+            {
+                return Results.BadRequest(new { Success = false, Message = Texts.T("errors.discount_value_precision") });
+            }
+
+            var subClaim = user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                ?? user.FindFirst("sub")?.Value;
+            if (!Guid.TryParse(subClaim, out var opId) && req.OperatorId.HasValue)
+            {
+                opId = req.OperatorId.Value;
+            }
+
+            try
+            {
+                var updated = await discountService.DiscountOrderItemAsync(orderId, itemId, req.Percent, req.Reason, opId);
+                return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
+            catch (Exception)
+            {
+                return Results.BadRequest(new { Success = false, Message = Texts.T("errors.discount_failed") });
+            }
+        }).RequireAuthorization("RequireManagerOrAdmin");
+
         // Ligne envoyée : annulation (manager ou admin, motif, trace, JET). Ligne non envoyée : correction (tout opérateur).
         orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/void", async (
             Guid orderId,

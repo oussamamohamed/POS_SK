@@ -2171,8 +2171,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderCart() {
         elements.cartItemsList.innerHTML = '';
         document.getElementById('btnPayByItem').style.display = state.activeTable === 'Comptoir' ? 'none' : '';
-        let totalHt = 0;
-        let totalVat = 0;
+        const centsByRate = new Map(); // taux de TVA effectif -> TTC des lignes en centimes, avant remise de commande
         if (state.cart.length === 0) {
             elements.cartItemsList.innerHTML = `
                 <div style="text-align:center;color:var(--text-dim);padding:40px 10px;">
@@ -2195,12 +2194,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? Number(item.product.taxRateTakeawayPercent)
                 : Number(item.product.taxRatePercent || 10.0);
 
-            const vatRate = effectiveVatPercent / 100.0;
-            const lineHt = lineTtc / (1.0 + vatRate);
-            const lineVat = lineTtc - lineHt;
-
-            totalHt += lineHt;
-            totalVat += lineVat;
+            centsByRate.set(effectiveVatPercent, (centsByRate.get(effectiveVatPercent) || 0) + lineCents(item));
 
             const courseClass = (item.course || 'Direct').toLowerCase();
 
@@ -2213,6 +2207,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ${item.isHappyHourApplied ? `<span class="cart-item-badge-hh" title="${t('order.hh_badge_title')}">🍻 [HH]</span>` : ''}
                         <span class="course-badge ${escapeHtml(courseClass)}" data-idx="${index}" title="${t('order.course_badge_title')}">${courseLabel(item.course || 'Direct')}</span>
                         ${item.isComp ? `<span class="comp-badge">${t('order.comp_badge')}</span>` : ''}
+                        ${!item.isComp && item.discountPercent > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountPercent)}%</span>` : ''}
                         ${item.isDispatched
                             ? `<span class="badge-dispatched" title="${t('order.dispatched_badge_title')}">${t('order.dispatched_badge')}</span>`
                             : item.lineId
@@ -2235,8 +2230,14 @@ document.addEventListener('DOMContentLoaded', async () => {
             elements.cartItemsList.appendChild(row);
         });
 
-        elements.summaryHt.textContent = `${totalHt.toFixed(2)} €`;
-        elements.summaryVat.textContent = `${totalVat.toFixed(2)} €`;
+        // Comme le serveur : la remise de commande est répartie au prorata du TTC de chaque taux, puis HT = TTC / (1 + taux), TVA = TTC − HT.
+        const totalCents = Math.round(calculateTotalTtc() * 100);
+        const rates = [...centsByRate.keys()].sort((a, b) => a - b);
+        const shares = allocateCents(totalCents, rates.map(r => centsByRate.get(r)));
+        const htCents = shares.reduce((sum, share, i) => sum + Math.round(share / (1 + rates[i] / 100)), 0);
+        elements.summaryHt.textContent = `${(htCents / 100).toFixed(2)} €`;
+        elements.summaryVat.textContent = `${((totalCents - htCents) / 100).toFixed(2)} €`;
+        renderDiscountSummary(totalCents);
         if (document.getElementById('summaryVatLabel')) {
             document.getElementById('summaryVatLabel').textContent = isTakeawayMode()
                 ? t('order.vat_label')
@@ -2603,12 +2604,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             elements.selectDiscountTarget.innerHTML = `<option value="global">${t('order.discount_target_global')}</option>`;
             state.cart.filter(item => item.lineId && !item.isComp).forEach(item => {
-                const opt = document.createElement('option');
-                opt.value = item.lineId;
                 const lineTotal = (Number(item.product.price) + Number(item.modifiersPriceExtra || 0)) * item.quantity;
-                opt.textContent = t('order.discount_target_comp', { qty: item.quantity, name: item.product.name, total: lineTotal.toFixed(2) });
-                elements.selectDiscountTarget.appendChild(opt);
+                const params = { qty: item.quantity, name: item.product.name, total: lineTotal.toFixed(2) };
+                for (const [kind, key] of [['pct', 'order.discount_target_line'], ['comp', 'order.discount_target_comp']]) {
+                    const opt = document.createElement('option');
+                    opt.value = `${kind}:${item.lineId}`;
+                    opt.textContent = t(key, params);
+                    elements.selectDiscountTarget.appendChild(opt);
+                }
             });
+            elements.selectDiscountTarget.dispatchEvent(new Event('change'));
             elements.discountModal.classList.add('active');
         });
 
@@ -2620,9 +2625,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
 
         elements.selectDiscountTarget.addEventListener('change', () => {
-            const isGlobal = elements.selectDiscountTarget.value === 'global';
-            elements.groupDiscountType.style.display = isGlobal ? 'flex' : 'none';
-            elements.groupDiscountValue.style.display = isGlobal ? 'flex' : 'none';
+            const target = elements.selectDiscountTarget.value;
+            const isComp = target.startsWith('comp:');
+            const isLine = target.startsWith('pct:'); // remise de ligne : pourcentage seulement (le montant demanderait un reçu v4)
+            elements.groupDiscountType.style.display = isComp ? 'none' : 'flex';
+            elements.groupDiscountValue.style.display = isComp ? 'none' : 'flex';
+            document.querySelectorAll('#groupDiscountType [data-disc-type="Fixed"]').forEach(b => { b.style.display = isLine ? 'none' : ''; });
+            elements.selectDiscountUnit.disabled = isLine;
+            if (isLine) elements.selectDiscountUnit.value = 'Percentage';
         });
 
         document.querySelectorAll('#groupDiscountType .btn-cap-quick').forEach(btn => {
@@ -2640,7 +2650,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         elements.btnResetDiscount.addEventListener('click', async () => {
             if (state.activeOrderId) {
-                const res = await fetch(`/api/orders/${state.activeOrderId}/discount`, { method: 'DELETE' });
+                const target = elements.selectDiscountTarget.value;
+                const res = target.startsWith('pct:')
+                    ? await postLineDiscount(target.slice(4), 0, '')
+                    : await fetch(`/api/orders/${state.activeOrderId}/discount`, { method: 'DELETE' });
                 if (res.ok) {
                     state.globalDiscount = null;
                     showToast(t('order.discount_removed_toast'), 'info');
@@ -2684,9 +2697,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                     } else {
                         await showServerError(res, 'order.discount_apply_error');
                     }
+                } else if (target.startsWith('pct:')) {
+                    const val = Math.round(parseFloat(elements.inputDiscountVal.value) * 100) / 100;
+                    const res = await postLineDiscount(target.slice(4), val, reason);
+                    if (res.ok) {
+                        showToast(t('order.discount_applied_toast', { val: val, unit: '%' }), 'success');
+                    } else {
+                        await showServerError(res, 'order.discount_apply_error');
+                    }
                 } else {
-                    // Comp item
-                    const itemId = target;
+                    const itemId = target.slice(5); // comp:<lineId>
                     const res = await fetch(`/api/orders/${state.activeOrderId}/items/${itemId}/comp`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -3150,15 +3170,51 @@ document.addEventListener('DOMContentLoaded', async () => {
         return Math.floor((cents * (10000 - Math.round(percent * 100)) + 5000) / 10000);
     }
 
+    /** TTC d'une ligne en centimes, remise de ligne comprise (0 si offerte). */
+    function postLineDiscount(lineId, percent, reason) {
+        return fetch(`/api/orders/${state.activeOrderId}/items/${lineId}/discount`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ percent, reason })
+        });
+    }
+
+    function lineCents(item) {
+        if (item.isComp) return 0;
+        const unitCents = Math.round(Number(item.product.price || 0) * 100) + Math.round(Number(item.modifiersPriceExtra || 0) * 100);
+        const line = unitCents * item.quantity;
+        return item.discountPercent > 0 ? Math.max(0, discountedCents(line, item.discountPercent)) : line;
+    }
+
+    /** Répartit `total` (centimes) au prorata de `weights` : plus fort reste, somme exacte. Miroir de `TaxAllocation.Allocate` (.NET) et `OrderMath.allocate` (iPad). */
+    function allocateCents(total, weights) {
+        const sum = weights.reduce((a, b) => a + b, 0);
+        if (total <= 0 || sum <= 0) return weights.map(() => 0);
+        if (total >= sum) return weights.slice();
+        const shares = weights.map(w => Math.floor(total * w / sum));
+        const order = weights.map((w, i) => ({ i, rem: (total * w) % sum })).sort((a, b) => b.rem - a.rem || a.i - b.i);
+        for (const { i } of order.slice(0, total - shares.reduce((a, b) => a + b, 0))) shares[i] += 1;
+        return shares;
+    }
+
+    /** Lignes « Sous-total » et « Remise » du ticket quand une remise de commande est active (comme l'iPad). */
+    function renderDiscountSummary(totalCents) {
+        const discount = state.globalDiscount;
+        const subtotalCents = state.cart.reduce((sum, item) => sum + lineCents(item), 0);
+        document.getElementById('summarySubtotalRow').hidden = !discount;
+        document.getElementById('summaryDiscountRow').hidden = !discount;
+        if (!discount) return;
+        const isComp = discount.type === 2 || discount.type === 'Comp';
+        const isPercent = discount.type === 0 || discount.type === 'Percentage';
+        const label = isComp ? t('order.comp_badge') : isPercent ? `-${discount.value}%` : `-${Number(discount.value).toFixed(2)} €`;
+        document.getElementById('summarySubtotal').textContent = `${(subtotalCents / 100).toFixed(2)} €`;
+        document.getElementById('summaryDiscountLabel').textContent = t('order.discount_row_label', { label }) + (discount.reason ? ` · ${discount.reason}` : '');
+        document.getElementById('summaryDiscount').textContent = `−${((subtotalCents - totalCents) / 100).toFixed(2)} €`;
+    }
+
     /** Total TTC calculé en centimes entiers avec les arrondis du serveur (par ligne, puis remise de commande). */
     function calculateTotalTtc() {
-        let cents = state.cart.reduce((sum, item) => {
-            if (item.isComp) return sum;
-            const unitCents = Math.round(Number(item.product.price || 0) * 100) + Math.round(Number(item.modifiersPriceExtra || 0) * 100);
-            let line = unitCents * item.quantity;
-            if (item.discountPercent > 0) line = Math.max(0, discountedCents(line, item.discountPercent));
-            return sum + line;
-        }, 0);
+        let cents = state.cart.reduce((sum, item) => sum + lineCents(item), 0);
 
         if (state.globalDiscount) {
             if (state.globalDiscount.type === 2 || state.globalDiscount.type === 'Comp') {

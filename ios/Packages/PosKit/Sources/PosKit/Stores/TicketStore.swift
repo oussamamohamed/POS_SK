@@ -404,6 +404,24 @@ public final class TicketStore {
         return ok
     }
 
+    /// Remise en % d'une ligne enregistrée ; 0 la retire.
+    public func discountLine(lineId: UUID, percent: Decimal, reason: String) async -> Bool {
+        guard let line = lines.first(where: { $0.id == lineId }), let serverLineId = line.serverLineId else {
+            notifier.warning(L10n.string("order.comp_requires_save"))
+            return false
+        }
+        let ok = await run {
+            guard let orderId else { throw APIError.notFound(L10n.string("order.no_active_order")) }
+            try await api.discountItem(orderId: orderId, lineId: serverLineId, percent: percent, reason: reason, operatorId: session.currentOperator?.id)
+            if let order = try await api.activeOrder(table: tableNumber) { hydrate(order) }
+        }
+        if ok {
+            if percent > 0 { notifier.success(String(format: L10n.string("order.discount_applied"), GlobalDiscount(type: .percentage, value: percent).label)) }
+            else { notifier.info(L10n.string("order.discount_removed")) }
+        }
+        return ok
+    }
+
     // MARK: - Transfert / fusion
 
     public func transfer(to target: String, merge: Bool) async -> Bool {

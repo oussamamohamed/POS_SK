@@ -129,7 +129,8 @@ struct DiscountSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    enum Target: Hashable { case global, line(UUID) }
+    /// `line` = offrir la ligne ; `linePercent` = remise en % sur la ligne (pas de montant : il demanderait un reçu v4).
+    enum Target: Hashable { case global, line(UUID), linePercent(UUID) }
     enum Unit: String, CaseIterable { case percent = "%", euro = "€" }
 
     // nf525-texte-fixe : motifs envoyés au serveur et stockés dans l'audit, toujours en français.
@@ -162,15 +163,17 @@ struct DiscountSheet: View {
             Picker("order.discount_target_label", selection: $target) {
                 Text("order.discount_global_option").tag(Target.global)
                 ForEach(ticket.compEligibleLines) { line in
+                    Text("order.discount_line_option \(line.quantity) \(line.name) \(OrderMath.lineTotal(line).formatted)").tag(Target.linePercent(line.id))
                     Text("order.discount_comp_option \(line.quantity) \(line.name) \(OrderMath.lineTotal(line).formatted)").tag(Target.line(line.id))
                 }
             }
             .pickerStyle(.menu)
             .accessibilityIdentifier("discount.target")
+            .onChange(of: target) { if case .linePercent = target { unit = .percent } }
 
-            if target == .global {
+            if !isComp {
                 HStack(spacing: 8) {
-                    ForEach([("5 %", "5", Unit.percent), ("10 %", "10", .percent), ("20 %", "20", .percent), ("5 €", "5", .euro), ("10 €", "10", .euro)], id: \.0) { preset in
+                    ForEach(presets, id: \.0) { preset in
                         ChipButton(title: preset.0, isSelected: valueText == preset.1 && unit == preset.2) {
                             valueText = preset.1
                             unit = preset.2
@@ -188,6 +191,7 @@ struct DiscountSheet: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 140)
+                    .disabled(target != .global)
                 }
             }
 
@@ -201,13 +205,13 @@ struct DiscountSheet: View {
 
             Spacer()
             HStack(spacing: 12) {
-                if ticket.discount != nil {
+                if let removal = removal(ticket) {
                     ActionButton(title: String(localized: "order.remove_discount_button"), systemImage: "arrow.uturn.backward", kind: .danger) {
-                        Task { await ticket.removeDiscount(); dismiss() }
+                        Task { await removal(); dismiss() }
                     }
                     .accessibilityIdentifier("discount.remove")
                 }
-                ActionButton(title: String(localized: target == .global ? "order.apply_discount_button" : "order.comp_item_button"), systemImage: "checkmark", kind: .primary) {
+                ActionButton(title: String(localized: isComp ? "order.comp_item_button" : "order.apply_discount_button"), systemImage: "checkmark", kind: .primary) {
                     Task { await apply() }
                 }
                 .accessibilityIdentifier("discount.apply")
@@ -217,22 +221,47 @@ struct DiscountSheet: View {
         .presentationDetents([.medium, .large])
     }
 
+    private var isComp: Bool { if case .line = target { true } else { false } }
+
+    /// Préréglages : les montants en € ne valent que pour la remise globale.
+    private var presets: [(String, String, Unit)] {
+        let all: [(String, String, Unit)] = [("5 %", "5", .percent), ("10 %", "10", .percent), ("20 %", "20", .percent), ("5 €", "5", .euro), ("10 €", "10", .euro)]
+        return target == .global ? all : all.filter { $0.2 == .percent }
+    }
+
+    /// Action « Supprimer la remise » pour la cible choisie, `nil` s'il n'y a rien à retirer.
+    private func removal(_ ticket: TicketStore) -> (() async -> Void)? {
+        switch target {
+        case .global:
+            guard ticket.discount != nil else { return nil }
+            return { await ticket.removeDiscount() }
+        case .linePercent(let id):
+            guard let line = ticket.lines.first(where: { $0.id == id }), line.discountPercent > 0 else { return nil }
+            return { _ = await ticket.discountLine(lineId: id, percent: 0, reason: "") }
+        case .line:
+            return nil
+        }
+    }
+
     private func apply() async {
         // Motif envoyé au serveur et stocké dans l'audit : toujours en français, jamais traduit.
         let finalReason = reason == "Autre motif" ? (customReason.isEmpty ? "Remise accordée" : customReason) : reason
+        if case .line(let id) = target {
+            if await model.ticket.comp(lineId: id, reason: finalReason) { dismiss() }
+            return
+        }
+        guard let value = Decimal(string: valueText.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX")) else {
+            model.notifier.warning(String(localized: "order.invalid_discount_value"))
+            return
+        }
+        // Même règle que le web (Math.round(x*100)/100) et LocalPosAPI : 2 décimales max, sinon le serveur répond 400.
+        var raw = value, rounded = Decimal()
+        NSDecimalRound(&rounded, &raw, 2, .plain)
         let ok: Bool
-        switch target {
-        case .global:
-            guard let value = Decimal(string: valueText.replacingOccurrences(of: ",", with: "."), locale: Locale(identifier: "en_US_POSIX")) else {
-                model.notifier.warning(String(localized: "order.invalid_discount_value"))
-                return
-            }
-            // Même règle que le web (Math.round(x*100)/100) et LocalPosAPI : 2 décimales max, sinon le serveur répond 400.
-            var raw = value, rounded = Decimal()
-            NSDecimalRound(&rounded, &raw, 2, .plain)
+        if case .linePercent(let id) = target {
+            ok = await model.ticket.discountLine(lineId: id, percent: rounded, reason: finalReason)
+        } else {
             ok = await model.ticket.applyGlobalDiscount(type: unit == .percent ? .percentage : .fixedAmount, value: rounded, reason: finalReason)
-        case .line(let id):
-            ok = await model.ticket.comp(lineId: id, reason: finalReason)
         }
         if ok { dismiss() }
     }
