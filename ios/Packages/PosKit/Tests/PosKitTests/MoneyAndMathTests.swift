@@ -53,8 +53,8 @@ struct MoneyTests {
 
 @Suite("OrderMath — miroir des règles .NET")
 struct OrderMathTests {
-    func line(_ cents: Int, qty: Int = 1, vat: Decimal = 10, takeaway: Decimal? = nil, extra: Int = 0, comp: Bool = false, discount: Decimal = 0) -> CartLine {
-        CartLine(productId: UUID(), name: "Article", unitPrice: Money(cents: cents), taxRatePercent: vat, taxRateTakeawayPercent: takeaway, modifiersExtra: Money(cents: extra), quantity: qty, isComp: comp, discountPercent: discount)
+    func line(_ cents: Int, qty: Int = 1, vat: Decimal = 10, takeaway: Decimal? = nil, extra: Int = 0, comp: Bool = false, discount: Decimal = 0, amount: Int = 0) -> CartLine {
+        CartLine(productId: UUID(), name: "Article", unitPrice: Money(cents: cents), taxRatePercent: vat, taxRateTakeawayPercent: takeaway, modifiersExtra: Money(cents: extra), quantity: qty, isComp: comp, discountPercent: discount, discountAmount: Money(cents: amount))
     }
 
     @Test func lineTotalIncludesOptionsAndQuantity() {
@@ -68,6 +68,29 @@ struct OrderMathTests {
     @Test func lineDiscountRoundsToCent() {
         // 3 × 3,33 € = 9,99 € ; -15 % = 8,4915 → 8,49 €
         #expect(OrderMath.lineTotal(line(333, qty: 3, discount: 15)) == Money(cents: 849))
+    }
+
+    @Test func lineAmountDiscountIsDeductedFromTheWholeLine() {
+        // 3 × 2,50 € = 7,50 € ; -2,00 € = 5,50 €
+        #expect(OrderMath.lineTotal(line(250, qty: 3, amount: 200)) == Money(cents: 550))
+    }
+
+    @Test func lineAmountDiscountIsCappedAtTheLine() {
+        #expect(OrderMath.lineTotal(line(500, amount: 800)) == .zero)
+    }
+
+    @Test func orderDiscountsCountsLineAmount() {
+        let l = OrderLine(productId: UUID(), productName: "A", quantity: 1, unitPrice: Money(cents: 1500), taxRatePercent: 10, discountAmount: Money(cents: 500))
+        let order = ActiveOrder(tableNumber: "T1", lines: [l], destination: .eatIn)
+        #expect(OrderDiscounts.of(order).discounts == 500)
+    }
+
+    @Test func orderLineWithoutDiscountAmountDecodesToNil() throws {
+        let id = UUID().uuidString
+        let old = try JSONDecoder().decode(OrderLine.self, from: Data(#"{"lineId":"\#(id)","productId":"\#(id)","productName":"A"}"#.utf8))
+        #expect(old.discountAmount == nil)
+        let new = try JSONDecoder().decode(OrderLine.self, from: Data(#"{"lineId":"\#(id)","productId":"\#(id)","productName":"A","discountAmount":2.5}"#.utf8))
+        #expect(new.discountAmount == Money(cents: 250))
     }
 
     @Test func vatSplitMatchesServer() {

@@ -11,7 +11,7 @@ public enum OrderDiscounts {
         var discounts = totals.subtotalTtc.cents - totals.totalTtc.cents, comps = 0
         for line in lines {
             let base = line.effectiveUnitPrice.cents * line.quantity
-            if line.isComp { comps += base } else if line.discountPercent > 0 { discounts += base - OrderMath.lineTotal(line).cents }
+            if line.isComp { comps += base } else if line.discountPercent > 0 || line.discountAmount.cents > 0 { discounts += base - OrderMath.lineTotal(line).cents }
         }
         return (discounts, comps)
     }

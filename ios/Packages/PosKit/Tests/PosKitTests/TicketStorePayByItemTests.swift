@@ -54,4 +54,20 @@ struct TicketStorePayByItemTests {
         let last = try #require(await model.ticket.payByItem(method: .cash))
         #expect(last.isComplete)
     }
+
+    @Test func amountDiscountReducesTheLineAndSupportIsDetected() async throws {
+        let (model, line) = try await seated()
+        #expect(model.ticket.supportsLineAmountDiscount)
+        #expect(await model.ticket.discountLine(lineId: line, type: .fixedAmount, value: 5, reason: "Geste"))
+        #expect(OrderMath.lineTotal(model.ticket.lines[0]) == Money(cents: 1450))
+        #expect(await model.ticket.discountLine(lineId: line, type: .percentage, value: 10, reason: "Fidélité"))
+        #expect(model.ticket.lines[0].discountAmount == .zero && model.ticket.lines[0].discountPercent == 10)
+    }
+
+    @Test func supportIsFalseWhenServerOmitsDiscountAmount() async {
+        let (model, _) = await makeModel()
+        let line = OrderLine(productId: UUID(), productName: "A", quantity: 1, unitPrice: Money(cents: 100), taxRatePercent: 10)
+        model.ticket.hydrate(ActiveOrder(tableNumber: "T1", lines: [line]))
+        #expect(!model.ticket.supportsLineAmountDiscount)
+    }
 }

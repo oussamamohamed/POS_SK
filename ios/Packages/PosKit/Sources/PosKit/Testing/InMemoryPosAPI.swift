@@ -835,7 +835,7 @@ public actor InMemoryPosAPI: PosAPI {
             if let j = order.lines.firstIndex(where: { !$0.isDispatched && $0.productId == input.productId && $0.course == input.course && $0.unitPrice == input.unitPrice && $0.isHappyHourApplied == input.isHappyHourApplied && $0.modifiersPriceExtra == input.modifiersPriceExtra && $0.modifiersSummary == input.modifiers }) {
                 order.lines[j].quantity += input.quantity
             } else {
-                order.lines.append(OrderLine(productId: input.productId, productName: input.productName, quantity: input.quantity, unitPrice: input.unitPrice, taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers, course: input.course, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent, isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice, appliedHappyHourScheduleId: input.appliedHappyHourScheduleId))
+                order.lines.append(OrderLine(productId: input.productId, productName: input.productName, quantity: input.quantity, unitPrice: input.unitPrice, taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers, course: input.course, discountAmount: .zero, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent, isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice, appliedHappyHourScheduleId: input.appliedHappyHourScheduleId))
             }
         }
         orders[id]!.order = order
@@ -920,13 +920,16 @@ public actor InMemoryPosAPI: PosAPI {
         orders[orderId]!.order.lines[j].isComp = true
     }
 
-    public func discountItem(orderId: UUID, lineId: UUID, percent: Decimal, reason: String, operatorId: UUID?) async throws {
+    public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws {
         try await step("discountItem"); try requireManager()
         let failed = APIError.server(status: 400, message: "Opération de remise échouée.")
-        guard percent >= 0, percent <= 100, percent == 0 || !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        guard type == .percentage || type == .fixedAmount, value >= 0, type == .fixedAmount || value <= 100,
+              value == 0 || !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let j = orders[orderId]?.order.lines.firstIndex(where: { $0.lineId == lineId }),
               orders[orderId]!.order.lines[j].isComp == false else { throw failed }
-        orders[orderId]!.order.lines[j].discountPercent = percent
+        // Pourcentage et montant s'excluent : poser l'un efface l'autre.
+        orders[orderId]!.order.lines[j].discountPercent = type == .percentage ? value : 0
+        orders[orderId]!.order.lines[j].discountAmount = type == .fixedAmount ? Money(euros: value) : .zero
     }
 
     /// Même règles que `OrderLineVoidService` (.NET) : correction d'une ligne non envoyée (tout opérateur), sinon annulation (manager/admin, motif).

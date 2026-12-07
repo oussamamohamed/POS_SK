@@ -237,7 +237,7 @@ struct DiscountSheet: View {
             return { await ticket.removeDiscount() }
         case .linePercent(let id):
             guard let line = ticket.lines.first(where: { $0.id == id }), line.discountPercent > 0 else { return nil }
-            return { _ = await ticket.discountLine(lineId: id, percent: 0, reason: "") }
+            return { _ = await ticket.discountLine(lineId: id, type: .percentage, value: 0, reason: "") }
         case .line:
             return nil
         }
@@ -259,7 +259,7 @@ struct DiscountSheet: View {
         NSDecimalRound(&rounded, &raw, 2, .plain)
         let ok: Bool
         if case .linePercent(let id) = target {
-            ok = await model.ticket.discountLine(lineId: id, percent: rounded, reason: finalReason)
+            ok = await model.ticket.discountLine(lineId: id, type: .percentage, value: rounded, reason: finalReason)
         } else {
             ok = await model.ticket.applyGlobalDiscount(type: unit == .percent ? .percentage : .fixedAmount, value: rounded, reason: finalReason)
         }

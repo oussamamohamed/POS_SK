@@ -468,9 +468,10 @@ public actor HTTPPosAPI: PosAPI {
         try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/comp", body: CompBody(reason: reason, operatorId: operatorId))
     }
 
-    struct LineDiscountBody: Encodable { let percent: Decimal; let reason: String; let operatorId: UUID? }
-    public func discountItem(orderId: UUID, lineId: UUID, percent: Decimal, reason: String, operatorId: UUID?) async throws {
-        try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/discount", body: LineDiscountBody(percent: percent, reason: reason, operatorId: operatorId))
+    /// `percent` n'est envoyé que pour un pourcentage (les anciens serveurs ne lisent que lui) ; absent pour un montant.
+    struct LineDiscountBody: Encodable { let type: DiscountType; let value: Decimal; let percent: Decimal?; let reason: String; let operatorId: UUID? }
+    public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws {
+        try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/discount", body: LineDiscountBody(type: type, value: value, percent: type == .percentage ? value : nil, reason: reason, operatorId: operatorId))
     }
 
     /// L'opérateur vient du JWT : `operatorId` n'est pas envoyé.

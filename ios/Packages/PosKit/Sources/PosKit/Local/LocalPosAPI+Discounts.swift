@@ -65,8 +65,9 @@ extension LocalPosAPI {
 
     /// Remise en % sur une ligne (`DiscountOrderItemAsync`) : 0 la retire sans trace ; sinon motif obligatoire, ligne offerte refusée,
     /// économie journalisée = TTC de la ligne avant − après.
-    public func discountItem(orderId: UUID, lineId: UUID, percent: Decimal, reason: String, operatorId: UUID?) async throws {
+    public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value percent: Decimal, reason: String, operatorId: UUID?) async throws {
         try requireManager()
+        guard type == .percentage else { throw Self.discountFailed } // montant : Task 7
         let trimmed = reason.trimmingCharacters(in: .whitespacesAndNewlines)
         var cents = percent * 100, wholeCents = Decimal()
         NSDecimalRound(&wholeCents, &cents, 0, .plain)

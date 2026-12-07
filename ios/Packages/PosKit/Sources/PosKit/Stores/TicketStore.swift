@@ -10,6 +10,8 @@ public final class TicketStore {
     public private(set) var destination: OrderDestination = .takeaway
     public private(set) var lines: [CartLine] = []
     public private(set) var discount: GlobalDiscount?
+    /// Vrai si le serveur renvoie `discountAmount` (remise en montant par ligne) ; faux pour un serveur antérieur.
+    public private(set) var supportsLineAmountDiscount = false
     /// Reste dû communiqué par le serveur après un paiement partiel (split).
     public private(set) var remainingBalance: Money?
     /// Le ticket du dernier encaissement a-t-il été mis en file d'impression ? nil = non demandé / inconnu.
@@ -107,6 +109,7 @@ public final class TicketStore {
         destination = order.destination
         discount = order.globalDiscount
         lines = order.lines.map(CartLine.init(serverLine:)) + drafts
+        supportsLineAmountDiscount = order.lines.contains { $0.discountAmount != nil }
         lineNet = Dictionary(order.lines.compactMap { l in l.netAmount.map { (l.lineId, $0) } }, uniquingKeysWith: { $1 })
         linePaid = Dictionary(order.lines.compactMap { l in l.paidAmount.map { (l.lineId, $0) } }, uniquingKeysWith: { $1 })
         itemSelection.removeAll { choice in !order.lines.contains { $0.lineId == choice.orderItemId } }
@@ -166,6 +169,7 @@ public final class TicketStore {
         copy.isDispatched = false
         copy.isComp = false
         copy.discountPercent = 0
+        copy.discountAmount = .zero
         if let draftIndex = lines.firstIndex(where: { $0.canMerge(with: copy) }) {
             lines[draftIndex].quantity += 1
         } else {
@@ -404,19 +408,19 @@ public final class TicketStore {
         return ok
     }
 
-    /// Remise en % d'une ligne enregistrée ; 0 la retire.
-    public func discountLine(lineId: UUID, percent: Decimal, reason: String) async -> Bool {
+    /// Remise d'une ligne enregistrée, en % ou en montant (€ TTC de la ligne entière) ; 0 la retire.
+    public func discountLine(lineId: UUID, type: DiscountType, value: Decimal, reason: String) async -> Bool {
         guard let line = lines.first(where: { $0.id == lineId }), let serverLineId = line.serverLineId else {
             notifier.warning(L10n.string("order.comp_requires_save"))
             return false
         }
         let ok = await run {
             guard let orderId else { throw APIError.notFound(L10n.string("order.no_active_order")) }
-            try await api.discountItem(orderId: orderId, lineId: serverLineId, percent: percent, reason: reason, operatorId: session.currentOperator?.id)
+            try await api.discountItem(orderId: orderId, lineId: serverLineId, type: type, value: value, reason: reason, operatorId: session.currentOperator?.id)
             if let order = try await api.activeOrder(table: tableNumber) { hydrate(order) }
         }
         if ok {
-            if percent > 0 { notifier.success(String(format: L10n.string("order.discount_applied"), GlobalDiscount(type: .percentage, value: percent).label)) }
+            if value > 0 { notifier.success(String(format: L10n.string("order.discount_applied"), GlobalDiscount(type: type, value: value).label)) }
             else { notifier.info(L10n.string("order.discount_removed")) }
         }
         return ok

@@ -103,6 +103,18 @@ struct HTTPPosAPITests {
         #expect(items[0]["modifiers"] as? [String] == ["À Point"])
     }
 
+    @Test func lineDiscountEncodesPercentWithPercentAndAmountWithout() async throws {
+        let api = makeAPI { _ in .init(status: 200, body: "{}") }
+        let (orderId, lineId) = (UUID(), UUID())
+        try await api.discountItem(orderId: orderId, lineId: lineId, type: .percentage, value: 10, reason: "Fidélité", operatorId: nil)
+        #expect(last.url?.path == "/api/orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/discount")
+        var b = try body(last)
+        #expect(b["type"] as? Int == 0 && b["value"] as? Int == 10 && b["percent"] as? Int == 10 && b["reason"] as? String == "Fidélité")
+        try await api.discountItem(orderId: orderId, lineId: lineId, type: .fixedAmount, value: 2, reason: "Geste", operatorId: nil)
+        b = try body(last)
+        #expect(b["type"] as? Int == 1 && b["value"] as? Int == 2 && b["percent"] == nil)
+    }
+
     @Test func voidLineSendsTheIdempotencyKeyHeaderOnlyWhenGiven() async throws {
         let api = makeAPI { _ in .init(status: 200, body: #"{"success":true,"voidId":null,"totalTtc":0}"#) }
         let (orderId, lineId, key) = (UUID(), UUID(), UUID())

@@ -60,6 +60,8 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
     public var course: CourseType
     public var isComp: Bool
     public var discountPercent: Decimal
+    /// Remise en montant de la ligne entière ; nil = serveur antérieur (sans remise en montant).
+    public var discountAmount: Money?
     public var modifiersPriceExtra: Money
     public var taxRateTakeawayPercent: Decimal?
     public var isHappyHourApplied: Bool
@@ -71,7 +73,7 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
 
     public var id: UUID { lineId }
 
-    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil, netAmount: Money? = nil, paidAmount: Money? = nil) {
+    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money? = nil, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil, netAmount: Money? = nil, paidAmount: Money? = nil) {
         self.lineId = lineId
         self.productId = productId
         self.productName = productName
@@ -84,6 +86,7 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         self.course = course
         self.isComp = isComp
         self.discountPercent = discountPercent
+        self.discountAmount = discountAmount
         self.modifiersPriceExtra = modifiersPriceExtra
         self.taxRateTakeawayPercent = taxRateTakeawayPercent
         self.isHappyHourApplied = isHappyHourApplied
@@ -108,6 +111,7 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         course = try c.decodeIfPresent(CourseType.self, forKey: .course) ?? .direct
         isComp = try c.decodeIfPresent(Bool.self, forKey: .isComp) ?? false
         discountPercent = try c.decodeIfPresent(Decimal.self, forKey: .discountPercent) ?? 0
+        discountAmount = try c.decodeIfPresent(Money.self, forKey: .discountAmount)
         modifiersPriceExtra = try c.decodeIfPresent(Money.self, forKey: .modifiersPriceExtra) ?? .zero
         taxRateTakeawayPercent = try c.decodeIfPresent(Decimal.self, forKey: .taxRateTakeawayPercent)
         isHappyHourApplied = try c.decodeIfPresent(Bool.self, forKey: .isHappyHourApplied) ?? false

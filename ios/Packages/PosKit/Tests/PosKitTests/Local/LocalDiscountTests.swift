@@ -94,13 +94,13 @@ struct LocalDiscountTests {
         let burgerLine = try #require(order.lines.first { $0.productName == burger.name })
         let cafeLine = try #require(order.lines.first { $0.productName == cafe.name })
 
-        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 10, reason: " ", operatorId: nil) }
-        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 101, reason: "Fidélité", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: 10, reason: " ", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: 101, reason: "Fidélité", operatorId: nil) }
         await #expect(throws: APIError.server(status: 400, message: "La valeur de la remise est limitée à 2 décimales.")) {
-            try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: Decimal(string: "10.555")!, reason: "Fidélité", operatorId: nil)
+            try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: Decimal(string: "10.555")!, reason: "Fidélité", operatorId: nil)
         }
 
-        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 10, reason: " Fidélité ", operatorId: nil)
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: 10, reason: " Fidélité ", operatorId: nil)
         let after = try #require(try await api.activeOrder(table: "T1"))
         #expect(after.totalTtcAmount == Money(cents: 2605))
         #expect(after.lines.first { $0.lineId == burgerLine.lineId }?.discountPercent == 10)
@@ -108,11 +108,11 @@ struct LocalDiscountTests {
         #expect(audits.count == 1 && audits[0].int("DiscountType") == 0 && audits[0].int("AmountSaved") == 195)
         #expect(audits[0].uuid("OrderItemId") == burgerLine.lineId && audits[0].string("Reason") == "Fidélité")
 
-        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, percent: 0, reason: "", operatorId: nil)
+        try await api.discountItem(orderId: order.orderId, lineId: burgerLine.lineId, type: .percentage, value: 0, reason: "", operatorId: nil)
         #expect(try #require(try await api.activeOrder(table: "T1")).totalTtcAmount == Money(cents: 2800))
 
         try await api.compItem(orderId: order.orderId, lineId: cafeLine.lineId, reason: "Geste", operatorId: nil)
-        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: cafeLine.lineId, percent: 10, reason: "Fidélité", operatorId: nil) }
+        await #expect(throws: Self.discountFailed) { try await api.discountItem(orderId: order.orderId, lineId: cafeLine.lineId, type: .percentage, value: 10, reason: "Fidélité", operatorId: nil) }
     }
 
     @Test func discountsAreAudited() async throws {

@@ -24,11 +24,12 @@ public struct CartLine: Identifiable, Hashable, Sendable {
     public var isDispatched: Bool
     public var isComp: Bool
     public var discountPercent: Decimal
+    public var discountAmount: Money
     public var isHappyHourApplied: Bool
     public var originalUnitPrice: Money?
     public var happyHourScheduleId: UUID?
 
-    public init(id: UUID = UUID(), serverLineId: UUID? = nil, productId: UUID, name: String, unitPrice: Money, taxRatePercent: Decimal, taxRateTakeawayPercent: Decimal? = nil, station: String? = nil, modifiers: [String] = [], modifiersExtra: Money = .zero, kitchenComment: String? = nil, course: CourseType = .direct, quantity: Int = 1, isDispatched: Bool = false, isComp: Bool = false, discountPercent: Decimal = 0, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, happyHourScheduleId: UUID? = nil) {
+    public init(id: UUID = UUID(), serverLineId: UUID? = nil, productId: UUID, name: String, unitPrice: Money, taxRatePercent: Decimal, taxRateTakeawayPercent: Decimal? = nil, station: String? = nil, modifiers: [String] = [], modifiersExtra: Money = .zero, kitchenComment: String? = nil, course: CourseType = .direct, quantity: Int = 1, isDispatched: Bool = false, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money = .zero, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, happyHourScheduleId: UUID? = nil) {
         self.id = id
         self.serverLineId = serverLineId
         self.productId = productId
@@ -45,6 +46,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
         self.isDispatched = isDispatched
         self.isComp = isComp
         self.discountPercent = discountPercent
+        self.discountAmount = discountAmount
         self.isHappyHourApplied = isHappyHourApplied
         self.originalUnitPrice = originalUnitPrice
         self.happyHourScheduleId = happyHourScheduleId
@@ -56,7 +58,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
             unitPrice: l.unitPrice, taxRatePercent: l.taxRatePercent, taxRateTakeawayPercent: l.taxRateTakeawayPercent,
             station: l.preparationStationId, modifiers: l.modifiersSummary, modifiersExtra: l.modifiersPriceExtra,
             course: l.course, quantity: l.quantity, isDispatched: l.isDispatched, isComp: l.isComp,
-            discountPercent: l.discountPercent, isHappyHourApplied: l.isHappyHourApplied,
+            discountPercent: l.discountPercent, discountAmount: l.discountAmount ?? .zero, isHappyHourApplied: l.isHappyHourApplied,
             originalUnitPrice: l.originalUnitPrice, happyHourScheduleId: l.appliedHappyHourScheduleId
         )
     }
@@ -117,6 +119,7 @@ public enum OrderMath {
     public static func lineTotal(_ line: CartLine) -> Money {
         if line.isComp { return .zero }
         let base = line.effectiveUnitPrice * line.quantity
+        if line.discountAmount.cents > 0 { return (base - line.discountAmount).clampedAtZero() }
         guard line.discountPercent > 0 else { return base }
         return base.multiplied(by: 1 - line.discountPercent / 100).clampedAtZero()
     }
