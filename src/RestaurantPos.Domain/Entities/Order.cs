@@ -147,6 +147,8 @@ public class OrderItem : System.ComponentModel.INotifyPropertyChanged
     // Course & Discounts
     public CourseType Course { get; set; } = CourseType.Direct;
     public decimal DiscountPercent { get; set; }
+    /// <summary>Remise en montant sur toute la ligne, en centimes (ignorée si offert ou si un % est posé ; plafonnée au total de la ligne).</summary>
+    public long DiscountAmountCents { get; set; }
     public bool IsComp { get; set; }
     public string? CompReason { get; set; }
 
@@ -169,6 +171,8 @@ public class OrderItem : System.ComponentModel.INotifyPropertyChanged
             long discountedCents = (long)Math.Round(baseCents * (1.0m - (DiscountPercent / 100.0m)), MidpointRounding.AwayFromZero);
             return Money.FromCents(Math.Max(0, discountedCents));
         }
+        if (DiscountAmountCents > 0)
+            return Money.FromCents(Math.Max(0, (effectiveUnitPrice * Quantity).AmountInCents - DiscountAmountCents));
         return effectiveUnitPrice * Quantity;
     }
 }

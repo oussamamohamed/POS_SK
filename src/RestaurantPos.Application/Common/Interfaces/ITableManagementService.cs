@@ -54,6 +54,7 @@ public record ActiveOrderLineDto(
     CourseType Course = CourseType.Direct,
     bool IsComp = false,
     decimal DiscountPercent = 0.0m,
+    decimal DiscountAmount = 0.0m,
     decimal ModifiersPriceExtra = 0.0m,
     decimal? TaxRateTakeawayPercent = null,
     bool IsFoodVoucherEligible = true,

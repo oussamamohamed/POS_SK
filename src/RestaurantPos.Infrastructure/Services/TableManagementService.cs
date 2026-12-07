@@ -286,6 +286,7 @@ public class TableManagementService : ITableManagementService
             item.Course,
             item.IsComp,
             item.DiscountPercent,
+            Money.FromCents(item.DiscountAmountCents).ToDecimal(),
             item.ModifiersPriceExtra.ToDecimal(),
             item.TaxRateTakeawayPercent,
             item.IsFoodVoucherEligible,
@@ -414,7 +415,7 @@ public class TableManagementService : ITableManagementService
 
                     // Jamais dans une ligne offerte ou remisée : l'unité ajoutée resterait offerte (même règle que LocalPosAPI.addItems).
                     var existing = order.Items.FirstOrDefault(i =>
-                        !i.IsDispatched && !i.IsComp && i.DiscountPercent == 0 &&
+                        !i.IsDispatched && !i.IsComp && i.DiscountPercent == 0 && i.DiscountAmountCents == 0 &&
                         i.ProductId == input.ProductId &&
                         i.Course == input.Course &&
                         i.UnitPrice == unitPrice &&

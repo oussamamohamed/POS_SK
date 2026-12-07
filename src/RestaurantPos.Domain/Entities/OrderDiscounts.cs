@@ -18,7 +18,7 @@ public static class OrderDiscounts
         {
             long baseCents = (item.UnitPrice.AmountInCents + item.ModifiersPriceExtra.AmountInCents) * item.Quantity;
             if (item.IsComp) comps += baseCents;
-            else if (item.DiscountPercent > 0) discounts += baseCents - item.CalculateTotalTtc().AmountInCents;
+            else if (item.DiscountPercent > 0 || item.DiscountAmountCents > 0) discounts += baseCents - item.CalculateTotalTtc().AmountInCents;
         }
         return (discounts, comps);
     }
