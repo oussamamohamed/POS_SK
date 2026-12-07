@@ -194,7 +194,8 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
             new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, -1m),
             new DiscountOrderItemRequest(0m, " ", null, DiscountType.FixedAmount, 2m),
             new DiscountOrderItemRequest(0m, "x", null, DiscountType.Comp, 2m),
-            new DiscountOrderItemRequest(0m, "x", null, (DiscountType)7, 5m)
+            new DiscountOrderItemRequest(0m, "x", null, (DiscountType)7, 5m),
+            new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount) // type sans valeur : ne retire pas la remise en silence
         };
         foreach (var bad in rejected)
         {

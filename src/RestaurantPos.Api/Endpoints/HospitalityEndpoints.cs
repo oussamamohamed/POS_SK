@@ -131,6 +131,12 @@ public static class HospitalityEndpoints
             IOrderDiscountService discountService,
             System.Security.Claims.ClaimsPrincipal user) =>
         {
+            // Un type sans valeur retirerait la remise en silence (Percent vaut 0) : refusé.
+            if (req.Type is not null && req.Value is null)
+            {
+                return Results.BadRequest(new { Success = false, Message = Texts.T("errors.discount_failed") });
+            }
+
             var type = req.Type ?? DiscountType.Percentage;
             var value = req.Value ?? req.Percent;
             if (value != Math.Round(value, 2))
