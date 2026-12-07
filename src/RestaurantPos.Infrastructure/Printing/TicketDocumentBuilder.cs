@@ -324,6 +324,12 @@ public static class TicketDocumentBuilder
             lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", Amount(line.LineTtcCents)));
             if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
             lines.Add(new TicketText($"{Amount(line.UnitPriceCents)} x {line.Quantity}, {line.TaxRatePercent.ToString("0.##", CultureInfo.InvariantCulture)} %"));
+            // Écart entre la base (prix unitaire x quantité) et le total figé : négatif pour une vente, positif pour un avoir.
+            if (!line.IsComp && (line.DiscountPercent > 0 || line.DiscountAmountCents > 0))
+            {
+                var pct = line.DiscountPercent > 0 ? $" -{line.DiscountPercent.ToString("0.##", CultureInfo.InvariantCulture)} %" : "";
+                lines.Add(new TicketColumns("  " + Texts.Get(c, "receipt.line_discount") + pct, Amount(line.LineTtcCents - line.UnitPriceCents * line.Quantity)));
+            }
         }
 
         var covered = receipt.Lines.Sum(l => l.CoveredTtcCents);

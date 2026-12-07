@@ -367,6 +367,9 @@
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>تفصيل الضريبة (NF525)</value>
   </data>
+  <data name="receipt.line_discount" xml:space="preserve">
+    <value>خصم</value>
+  </data>
   <data name="receipt.partial_payment" xml:space="preserve">
     <value>دفع جزئي</value>
   </data>

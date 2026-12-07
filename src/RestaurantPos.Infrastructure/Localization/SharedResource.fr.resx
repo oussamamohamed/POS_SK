@@ -373,6 +373,9 @@
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>VENTILATION TVA (NF525)</value>
   </data>
+  <data name="receipt.line_discount" xml:space="preserve">
+    <value>Remise</value>
+  </data>
   <data name="receipt.partial_payment" xml:space="preserve">
     <value>PAIEMENT PARTIEL</value>
   </data>

@@ -342,6 +342,29 @@ public class TicketDocumentBuilderTests
     }
 
     [Fact]
+    public void FrozenLines_ShowTheLineDiscount()
+    {
+        var receipt = FrozenReceipt();
+        receipt.HashVersion = 4;
+        receipt.Lines.Clear();
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 1, Label = "Pizza", Quantity = 3, UnitPriceCents = 250, DiscountPercent = 10m, TaxRatePercent = 10m, LineTtcCents = 675, LineHtCents = 614, CoveredTtcCents = 675 });
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 2, Label = "Vin", Quantity = 1, UnitPriceCents = 1000, DiscountAmountCents = 200, TaxRatePercent = 20m, LineTtcCents = 800, LineHtCents = 667, CoveredTtcCents = 800 });
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 3, Label = "Dessert", Quantity = 1, UnitPriceCents = 500, DiscountPercent = 100m, IsComp = true, TaxRatePercent = 10m, LineTtcCents = 0, CoveredTtcCents = 0 });
+        var text = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
+        text.Should().Contain("2.50 x 3, 10 %\n  Remise -10 % | -0.75")
+            .And.Contain("10.00 x 1, 20 %\n  Remise | -2.00")
+            .And.NotContain("Remise -100");
+        text.Split("Remise").Length.Should().Be(3, "une seule ligne Remise par ligne remisée, aucune pour l'offert");
+
+        foreach (var line in receipt.Lines) (line.Quantity, line.LineTtcCents, line.CoveredTtcCents) = (-line.Quantity, -line.LineTtcCents, -line.CoveredTtcCents);
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("  Remise | 2.00");
+
+        var byItem = ByItemReceipt();
+        byItem.Lines[1].DiscountAmountCents = 100;
+        AllText(TicketDocumentBuilder.Receipt(byItem, SampleOrder(), "fr")).Should().NotContain("Remise");
+    }
+
+    [Fact]
     public void VoidOfByItemReceipt_ShowsNegativeShare()
     {
         AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(-1), SampleOrder(), "fr")).Should().Contain("-1/3 Bordeaux | -8.00");

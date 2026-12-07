@@ -254,6 +254,21 @@ public class TicketDocumentReferenceFixtureTests
         (byItemVoid.Lines[0].PaidQuantity, byItemVoid.Lines[0].SharedBy) = (-2, 3);
         byItemVoid.Lines[1].CoveredTtcCents = 0;
 
+        // Version 4 : remise de ligne en pourcentage, en montant, plafonnée (LineTtc plancher 0).
+        FiscalReceipt Discounted(string number, int qty, long unit, decimal pct, long amount, long lineTtc)
+        {
+            var r = FrozenReceipt(arOrder, number, "2025-07-15T12:25:00.000Z", 1, "Chez Léa", "NF525-2024-0042");
+            r.HashVersion = 4;
+            r.Lines[0].Quantity = qty;
+            (r.Lines[0].UnitPriceCents, r.Lines[0].DiscountPercent, r.Lines[0].DiscountAmountCents) = (unit, pct, amount);
+            (r.Lines[0].LineTtcCents, r.Lines[0].CoveredTtcCents) = (lineTtc, lineTtc);
+            return r;
+        }
+
+        var discPercent = Discounted("T01-000049", 1, 750, 10m, 0, 675);
+        var discAmount = Discounted("T01-000050", 3, 250, 0m, 200, 550);
+        var discCapped = Discounted("T01-000051", 1, 500, 0m, 800, 0);
+
         Scenario Frozen(string name, string lang, FiscalReceipt r, Order o, RestaurantSettingsDto? s, int? dup = null) =>
             new(name, "receipt", lang, new { receipt = InFrozenReceipt(r), order = InOrder(o), settings = InSettings(s), duplicateNumber = dup },
                 TicketDocumentBuilder.Receipt(r, o, lang, s, dup));
@@ -266,6 +281,9 @@ public class TicketDocumentReferenceFixtureTests
             Frozen("receipt_v3_by_item_fr", "fr", byItem, fullOrder, fullSettings),
             Frozen("receipt_v3_by_item_duplicate_en", "en", byItem, fullOrder, fullSettings, 1),
             Frozen("receipt_v3_by_item_void_ar", "ar", byItemVoid, fullOrder, null),
+            Frozen("receipt_line_discount_percent", "fr", discPercent, arOrder, fullSettings),
+            Frozen("receipt_line_discount_amount", "en", discAmount, arOrder, fullSettings),
+            Frozen("receipt_line_discount_capped", "ar", discCapped, arOrder, fullSettings),
             new("fallback_v2", "receiptFallback", "fr", new { receipt = InFrozenReceipt(frozen), settings = InSettings(null), duplicateNumber = (int?)2 },
                 TicketDocumentBuilder.ReceiptFallback(frozen, "fr", null, 2)),
             Receipt("receipt_fr_full", "fr", receipt, fullOrder, fullSettings),
@@ -534,7 +552,10 @@ public class TicketDocumentReferenceFixtureTests
             lineTtcCents = l.LineTtcCents,
             paidQuantity = l.PaidQuantity,
             sharedBy = l.SharedBy,
-            coveredTtcCents = l.CoveredTtcCents
+            coveredTtcCents = l.CoveredTtcCents,
+            discountPercent = l.DiscountPercent.ToString(CultureInfo.InvariantCulture),
+            discountAmountCents = l.DiscountAmountCents,
+            isComp = l.IsComp
         }).ToArray()
     };
 

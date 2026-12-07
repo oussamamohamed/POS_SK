@@ -46,6 +46,7 @@
       "receipt.fiscal_signature": "NF525 FISCAL SIGNATURE",
       "receipt.items_count": "Items: {count} line(s)",
       "receipt.keep_until_pickup": "KEEP THIS VOUCHER UNTIL PICKUP",
+      "receipt.line_discount": "Discount",
       "receipt.mode": "Mode",
       "receipt.mode_eat_in": "EAT IN",
       "receipt.mode_takeaway": "TAKEAWAY",
@@ -133,6 +134,7 @@
       "receipt.fiscal_signature": "SIGNATURE FISCALE NF525",
       "receipt.items_count": "Articles : {count} ligne(s)",
       "receipt.keep_until_pickup": "CONSERVEZ CE BON JUSQU'AU RETRAIT",
+      "receipt.line_discount": "Remise",
       "receipt.mode": "Mode",
       "receipt.mode_eat_in": "SUR PLACE",
       "receipt.mode_takeaway": "À EMPORTER",
@@ -220,6 +222,7 @@
       "receipt.fiscal_signature": "التوقيع الضريبي NF525",
       "receipt.items_count": "الأصناف: {count} سطر",
       "receipt.keep_until_pickup": "احتفظ بهذه القسيمة حتى الاستلام",
+      "receipt.line_discount": "خصم",
       "receipt.mode": "النوع",
       "receipt.mode_eat_in": "في المطعم",
       "receipt.mode_takeaway": "سفري",
@@ -896,7 +899,10 @@
               "lineTtcCents": 3200,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 3200
+              "coveredTtcCents": 3200,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -908,7 +914,10 @@
               "lineTtcCents": 1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 1100
+              "coveredTtcCents": 1100,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -1128,7 +1137,10 @@
               "lineTtcCents": 3200,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 1000
+              "coveredTtcCents": 1000,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -1140,7 +1152,10 @@
               "lineTtcCents": 1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 0
+              "coveredTtcCents": 0,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -1387,7 +1402,10 @@
               "lineTtcCents": -500,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": -200
+              "coveredTtcCents": -200,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -1587,7 +1605,10 @@
               "lineTtcCents": 3200,
               "paidQuantity": 2,
               "sharedBy": 3,
-              "coveredTtcCents": 967
+              "coveredTtcCents": 967,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -1599,7 +1620,10 @@
               "lineTtcCents": 1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 0
+              "coveredTtcCents": 0,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -1823,7 +1847,10 @@
               "lineTtcCents": 3200,
               "paidQuantity": 2,
               "sharedBy": 3,
-              "coveredTtcCents": 967
+              "coveredTtcCents": 967,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -1835,7 +1862,10 @@
               "lineTtcCents": 1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 0
+              "coveredTtcCents": 0,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -2070,7 +2100,10 @@
               "lineTtcCents": -3200,
               "paidQuantity": -2,
               "sharedBy": 3,
-              "coveredTtcCents": -967
+              "coveredTtcCents": -967,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -2082,7 +2115,10 @@
               "lineTtcCents": -1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 0
+              "coveredTtcCents": 0,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
@@ -2275,6 +2311,633 @@
       }
     },
     {
+      "name": "receipt_line_discount_percent",
+      "kind": "receipt",
+      "language": "fr",
+      "input": {
+        "receipt": {
+          "receiptNumber": "T01-000049",
+          "createdAtUtc": "2025-07-15T12:25:00.000Z",
+          "terminalId": "T01",
+          "totalTtcCents": 1450,
+          "totalHtCents": 1318,
+          "taxBreakdownJson": "{\"10\":132}",
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "hashVersion": 4,
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "label": "Burger maison",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 750,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 675,
+              "paidQuantity": 0,
+              "sharedBy": 1,
+              "coveredTtcCents": 675,
+              "discountPercent": "10",
+              "discountAmountCents": 0,
+              "isComp": false
+            }
+          ]
+        },
+        "order": {
+          "destination": 1,
+          "tableNumber": "3",
+          "pickupNumber": null,
+          "pickupBuzzer": null,
+          "items": [
+            {
+              "quantity": 1,
+              "productName": "Burger maison",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 1450,
+              "selectedModifiers": [],
+              "course": 0
+            }
+          ]
+        },
+        "settings": {
+          "companyName": "Chez Léa",
+          "addressLines": "5 Rue des Lilas\n69002 Lyon",
+          "siret": "12345678900011",
+          "vatNumber": "FR98123456789",
+          "certificateNumber": "NF525-2024-0042"
+        },
+        "duplicateNumber": null
+      },
+      "expected": {
+        "language": "fr",
+        "rightToLeft": false,
+        "lines": [
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Chez Léa",
+            "align": 1,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "5 Rue des Lilas",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "69002 Lyon",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "SIRET: 12345678900011",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "TVA: FR98123456789",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Logiciel: RestaurantPOS v2.0.0",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Certificat: NF525-2024-0042",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Ticket",
+            "value": "T01-000049"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Date",
+            "value": "15/07/2025 12:25:00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Caisse",
+            "value": "T01"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Mode",
+            "value": "SUR PLACE"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "1x Burger maison",
+            "value": "6.75"
+          },
+          {
+            "type": "TicketText",
+            "text": "7.50 x 1, 5.5 %",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "  Remise -10 %",
+            "value": "-0.75"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "TOTAL TTC",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "TOTAL HT",
+            "value": "13.18"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "VENTILATION TVA (NF525)",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "{\"10\":132}",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "SIGNATURE FISCALE NF525",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "align": 0,
+            "bold": false,
+            "large": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "receipt_line_discount_amount",
+      "kind": "receipt",
+      "language": "en",
+      "input": {
+        "receipt": {
+          "receiptNumber": "T01-000050",
+          "createdAtUtc": "2025-07-15T12:25:00.000Z",
+          "terminalId": "T01",
+          "totalTtcCents": 1450,
+          "totalHtCents": 1318,
+          "taxBreakdownJson": "{\"10\":132}",
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "hashVersion": 4,
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "label": "Burger maison",
+              "details": "",
+              "quantity": 3,
+              "unitPriceCents": 250,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 550,
+              "paidQuantity": 0,
+              "sharedBy": 1,
+              "coveredTtcCents": 550,
+              "discountPercent": "0",
+              "discountAmountCents": 200,
+              "isComp": false
+            }
+          ]
+        },
+        "order": {
+          "destination": 1,
+          "tableNumber": "3",
+          "pickupNumber": null,
+          "pickupBuzzer": null,
+          "items": [
+            {
+              "quantity": 1,
+              "productName": "Burger maison",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 1450,
+              "selectedModifiers": [],
+              "course": 0
+            }
+          ]
+        },
+        "settings": {
+          "companyName": "Chez Léa",
+          "addressLines": "5 Rue des Lilas\n69002 Lyon",
+          "siret": "12345678900011",
+          "vatNumber": "FR98123456789",
+          "certificateNumber": "NF525-2024-0042"
+        },
+        "duplicateNumber": null
+      },
+      "expected": {
+        "language": "en",
+        "rightToLeft": false,
+        "lines": [
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Chez Léa",
+            "align": 1,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "5 Rue des Lilas",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "69002 Lyon",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "SIRET: 12345678900011",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "TVA: FR98123456789",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Logiciel: RestaurantPOS v2.0.0",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Certificat: NF525-2024-0042",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Receipt",
+            "value": "T01-000050"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Date",
+            "value": "15/07/2025 12:25:00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Terminal",
+            "value": "T01"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Mode",
+            "value": "EAT IN"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "3x Burger maison",
+            "value": "5.50"
+          },
+          {
+            "type": "TicketText",
+            "text": "2.50 x 3, 5.5 %",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "  Discount",
+            "value": "-2.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "TOTAL INCL. VAT",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "TOTAL EXCL. VAT",
+            "value": "13.18"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "VAT BREAKDOWN (NF525)",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "{\"10\":132}",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "NF525 FISCAL SIGNATURE",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "align": 0,
+            "bold": false,
+            "large": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "receipt_line_discount_capped",
+      "kind": "receipt",
+      "language": "ar",
+      "input": {
+        "receipt": {
+          "receiptNumber": "T01-000051",
+          "createdAtUtc": "2025-07-15T12:25:00.000Z",
+          "terminalId": "T01",
+          "totalTtcCents": 1450,
+          "totalHtCents": 1318,
+          "taxBreakdownJson": "{\"10\":132}",
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "hashVersion": 4,
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "lines": [
+            {
+              "lineNumber": 1,
+              "label": "Burger maison",
+              "details": "",
+              "quantity": 1,
+              "unitPriceCents": 500,
+              "taxRatePercent": "5.5",
+              "lineTtcCents": 0,
+              "paidQuantity": 0,
+              "sharedBy": 1,
+              "coveredTtcCents": 0,
+              "discountPercent": "0",
+              "discountAmountCents": 800,
+              "isComp": false
+            }
+          ]
+        },
+        "order": {
+          "destination": 1,
+          "tableNumber": "3",
+          "pickupNumber": null,
+          "pickupBuzzer": null,
+          "items": [
+            {
+              "quantity": 1,
+              "productName": "Burger maison",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 1450,
+              "selectedModifiers": [],
+              "course": 0
+            }
+          ]
+        },
+        "settings": {
+          "companyName": "Chez Léa",
+          "addressLines": "5 Rue des Lilas\n69002 Lyon",
+          "siret": "12345678900011",
+          "vatNumber": "FR98123456789",
+          "certificateNumber": "NF525-2024-0042"
+        },
+        "duplicateNumber": null
+      },
+      "expected": {
+        "language": "ar",
+        "rightToLeft": true,
+        "lines": [
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Chez Léa",
+            "align": 1,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "5 Rue des Lilas",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "69002 Lyon",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "SIRET: 12345678900011",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "TVA: FR98123456789",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Logiciel: RestaurantPOS v2.0.0",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Certificat: NF525-2024-0042",
+            "align": 1,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "الإيصال",
+            "value": "T01-000051"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "التاريخ",
+            "value": "15/07/2025 12:25:00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "الصندوق",
+            "value": "T01"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "النوع",
+            "value": "في المطعم"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "1x Burger maison",
+            "value": "0.00"
+          },
+          {
+            "type": "TicketText",
+            "text": "5.00 x 1, 5.5 %",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "  خصم",
+            "value": "-5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "المجموع شامل الضريبة",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "المجموع دون الضريبة",
+            "value": "13.18"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "تفصيل الضريبة (NF525)",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "{\"10\":132}",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "التوقيع الضريبي NF525",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "align": 0,
+            "bold": false,
+            "large": false
+          }
+        ]
+      }
+    },
+    {
       "name": "fallback_v2",
       "kind": "receiptFallback",
       "language": "fr",
@@ -2300,7 +2963,10 @@
               "lineTtcCents": 3200,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 3200
+              "coveredTtcCents": 3200,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             },
             {
               "lineNumber": 2,
@@ -2312,7 +2978,10 @@
               "lineTtcCents": 1100,
               "paidQuantity": 0,
               "sharedBy": 1,
-              "coveredTtcCents": 1100
+              "coveredTtcCents": 1100,
+              "discountPercent": "0",
+              "discountAmountCents": 0,
+              "isComp": false
             }
           ]
         },
