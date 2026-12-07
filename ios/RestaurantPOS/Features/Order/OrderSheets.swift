@@ -129,8 +129,8 @@ struct DiscountSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    /// `line` = offrir la ligne ; `linePercent` = remise en % sur la ligne (pas de montant : il demanderait un reçu v4).
-    enum Target: Hashable { case global, line(UUID), linePercent(UUID) }
+    /// `line` = offrir la ligne ; `lineDiscount` = remise sur la ligne (% ou €, € si le serveur le gère).
+    enum Target: Hashable { case global, line(UUID), lineDiscount(UUID) }
     enum Unit: String, CaseIterable { case percent = "%", euro = "€" }
 
     // nf525-texte-fixe : motifs envoyés au serveur et stockés dans l'audit, toujours en français.
@@ -163,13 +163,13 @@ struct DiscountSheet: View {
             Picker("order.discount_target_label", selection: $target) {
                 Text("order.discount_global_option").tag(Target.global)
                 ForEach(ticket.compEligibleLines) { line in
-                    Text("order.discount_line_option \(line.quantity) \(line.name) \(OrderMath.lineTotal(line).formatted)").tag(Target.linePercent(line.id))
+                    Text("order.discount_line_option \(line.quantity) \(line.name) \(OrderMath.lineTotal(line).formatted)").tag(Target.lineDiscount(line.id))
                     Text("order.discount_comp_option \(line.quantity) \(line.name) \(OrderMath.lineTotal(line).formatted)").tag(Target.line(line.id))
                 }
             }
             .pickerStyle(.menu)
             .accessibilityIdentifier("discount.target")
-            .onChange(of: target) { if case .linePercent = target { unit = .percent } }
+            .onChange(of: target) { if case .lineDiscount = target, !ticket.supportsLineAmountDiscount { unit = .percent } }
 
             if !isComp {
                 HStack(spacing: 8) {
@@ -191,7 +191,7 @@ struct DiscountSheet: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 140)
-                    .disabled(target != .global)
+                    .disabled(target != .global && !ticket.supportsLineAmountDiscount)
                 }
             }
 
@@ -223,10 +223,10 @@ struct DiscountSheet: View {
 
     private var isComp: Bool { if case .line = target { true } else { false } }
 
-    /// Préréglages : les montants en € ne valent que pour la remise globale.
+    /// Préréglages : les montants en € valent pour la remise globale et, si le serveur le gère, pour une ligne.
     private var presets: [(String, String, Unit)] {
         let all: [(String, String, Unit)] = [("5 %", "5", .percent), ("10 %", "10", .percent), ("20 %", "20", .percent), ("5 €", "5", .euro), ("10 €", "10", .euro)]
-        return target == .global ? all : all.filter { $0.2 == .percent }
+        return target == .global || model.ticket.supportsLineAmountDiscount ? all : all.filter { $0.2 == .percent }
     }
 
     /// Action « Supprimer la remise » pour la cible choisie, `nil` s'il n'y a rien à retirer.
@@ -235,8 +235,8 @@ struct DiscountSheet: View {
         case .global:
             guard ticket.discount != nil else { return nil }
             return { await ticket.removeDiscount() }
-        case .linePercent(let id):
-            guard let line = ticket.lines.first(where: { $0.id == id }), line.discountPercent > 0 else { return nil }
+        case .lineDiscount(let id):
+            guard let line = ticket.lines.first(where: { $0.id == id }), line.discountPercent > 0 || line.discountAmount.cents > 0 else { return nil }
             return { _ = await ticket.discountLine(lineId: id, type: .percentage, value: 0, reason: "") }
         case .line:
             return nil
@@ -258,8 +258,8 @@ struct DiscountSheet: View {
         var raw = value, rounded = Decimal()
         NSDecimalRound(&rounded, &raw, 2, .plain)
         let ok: Bool
-        if case .linePercent(let id) = target {
-            ok = await model.ticket.discountLine(lineId: id, type: .percentage, value: rounded, reason: finalReason)
+        if case .lineDiscount(let id) = target {
+            ok = await model.ticket.discountLine(lineId: id, type: unit == .percent ? .percentage : .fixedAmount, value: rounded, reason: finalReason)
         } else {
             ok = await model.ticket.applyGlobalDiscount(type: unit == .percent ? .percentage : .fixedAmount, value: rounded, reason: finalReason)
         }

@@ -345,6 +345,7 @@ struct TicketLineRow: View {
                     if line.isHappyHourApplied { Badge(text: "HH", color: Theme.happyInk, systemImage: "wineglass") }
                     if line.isComp { Badge(text: String(localized: "order.comp_badge"), color: Theme.success, systemImage: "gift") }
                     else if line.discountPercent > 0 { Badge(text: GlobalDiscount(type: .percentage, value: line.discountPercent).label, color: Theme.success, systemImage: "tag") }
+                    else if line.discountAmount.cents > 0 { Badge(text: GlobalDiscount(type: .fixedAmount, value: line.discountAmount.euros).label, color: Theme.success, systemImage: "tag") }
                     if line.isDispatched {
                         Label("order.in_kitchen_label", systemImage: "checkmark").font(Font.pos(12, .semibold)).foregroundStyle(Theme.inkSubtle)
                     } else {

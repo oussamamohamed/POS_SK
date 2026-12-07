@@ -117,6 +117,27 @@ final class OrderFlowUITests: PosUITestCase {
         waitToast(containing: "Remise appliquée")
     }
 
+    func testLineAmountDiscount() {
+        launch()
+        openTable("T5")
+        addProduct("Entrecôte 300g")
+        tap("option.À Point")
+        tap("modifiers.confirm")
+        waitLabel("ticket.total", contains: "26,00")
+        tap("ticket.discount")
+        tap("discount.target")
+        let option = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Remise :'")).firstMatch
+        XCTAssertTrue(option.waitForExistence(timeout: 5))
+        option.tap()
+        let preset = app.buttons["5 €"]
+        XCTAssertTrue(preset.waitForExistence(timeout: 5), "Préréglage en € attendu pour une remise de ligne")
+        preset.tap()
+        tap("discount.apply")
+        waitLabel("ticket.total", contains: "21,00")
+        assertExists("line.Entrecôte 300g")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "-5,00")).firstMatch.waitForExistence(timeout: 5), "Badge de remise en montant attendu sur la ligne")
+    }
+
     func testSplitBillInThreeParts() {
         launch()
         openTable("T6")

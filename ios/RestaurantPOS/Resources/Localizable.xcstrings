@@ -7505,19 +7505,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خصم %%: %lld× %@ (⁦%@⁩)"
+            "value": "خصم: %lld× %@ (⁦%@⁩)"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Discount %%: %lld× %@ (⁦%@⁩)"
+            "value": "Discount: %lld× %@ (⁦%@⁩)"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remise %% : %lld× %@ (⁦%@⁩)"
+            "value": "Remise : %lld× %@ (⁦%@⁩)"
           }
         }
       }
