@@ -57,6 +57,10 @@ struct TicketReceiptLine: Codable, Equatable, Sendable {
     /// Paiement par article (version 3) : unités choisies (0 sinon) et convives qui les partagent.
     var paidQuantity = 0
     var sharedBy = 1
+    /// Remise figée de la ligne : pourcentage (chaîne décimale), montant TTC, offert.
+    var discountPercent = "0"
+    var discountAmountCents = 0
+    var isComp = false
 }
 
 struct TicketKitchenItem: Codable, Equatable, Sendable {

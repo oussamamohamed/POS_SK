@@ -23,7 +23,9 @@ enum LocalTicketMapping {
                           TicketReceiptLine(lineNumber: $0.lineNumber, label: $0.label, details: $0.details, quantity: $0.quantity,
                                             unitPriceCents: $0.unitPriceCents, taxRatePercent: $0.taxRatePercent.description,
                                             lineTtcCents: $0.lineTtcCents, coveredTtcCents: $0.coveredTtcCents,
-                                            paidQuantity: $0.paidQuantity, sharedBy: $0.sharedBy)
+                                            paidQuantity: $0.paidQuantity, sharedBy: $0.sharedBy,
+                                            discountPercent: $0.discountPercent.description,
+                                            discountAmountCents: $0.discountAmountCents, isComp: $0.isComp)
                       })
     }
 

@@ -425,6 +425,13 @@ enum TicketBuilder {
             if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
             let rate = Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
             lines.append(.text("\(TicketFormat.amount(line.unitPriceCents)) x \(line.quantity), \(TicketFormat.rate(rate)) %"))
+            // Écart entre la base (prix unitaire x quantité) et le total figé : négatif pour une vente, positif pour un avoir.
+            let percent = Decimal(string: line.discountPercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+            if !line.isComp, percent > 0 || line.discountAmountCents > 0 {
+                let pct = percent > 0 ? " -\(TicketFormat.rate(percent)) %" : ""
+                lines.append(.columns(label: "  " + text(lang, "receipt.line_discount") + pct,
+                                      value: TicketFormat.amount(line.lineTtcCents - line.unitPriceCents * line.quantity)))
+            }
         }
         let covered = frozen.reduce(0) { $0 + $1.coveredTtcCents }
         // Valeur absolue : un avoir porte des montants négatifs.
