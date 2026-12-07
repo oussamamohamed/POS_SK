@@ -26,6 +26,12 @@ public final class TicketStore {
     public private(set) var itemQuote: LinesQuote?
     private var lastSharedBy: [UUID: Int] = [:]
 
+    /// Siège (nil = Partagé) et suite appliqués aux prochains articles ajoutés ; remis à zéro à chaque nouveau ticket.
+    public var activeSeat: Int?
+    public var activeCourse: CourseType = .direct
+    /// Plus grand siège ajouté à la main (`addSeat`) : la liste des sièges ne redescend pas.
+    private var addedSeat = 0
+
     private let api: PosAPI
     private let notifier: Notifier
     private let happyHour: HappyHourStore
@@ -50,6 +56,15 @@ public final class TicketStore {
     public var hasDrafts: Bool { lines.contains(where: \.isDraft) }
     public var hasUndispatched: Bool { lines.contains { !$0.isDispatched } }
     public var itemCount: Int { lines.reduce(0) { $0 + $1.quantity } }
+    /// Quantité encore à envoyer en cuisine (brouillons et lignes enregistrées non envoyées).
+    public var pendingSendCount: Int { lines.filter { !$0.isDispatched }.reduce(0) { $0 + $1.quantity } }
+
+    /// 1…max(couverts, plus grand siège des lignes, sièges ajoutés) ; vide sans couverts ni siège.
+    public var seats: [Int] {
+        let top = max(covers, addedSeat, lines.compactMap(\.seatNumber).max() ?? 0)
+        return top >= 1 ? Array(1...top) : []
+    }
+    public var usesSeats: Bool { addedSeat > 0 || lines.contains { $0.seatNumber != nil } }
 
     public var totals: OrderTotals { OrderMath.totals(lines: lines, destination: destination, discount: discount) }
 
@@ -65,7 +80,7 @@ public final class TicketStore {
 
     /// Rappelle la commande d'une table (les brouillons de la table précédente sont d'abord enregistrés).
     public func load(table: String) async {
-        if table != tableNumber { await commitDraftsSilently() }
+        if table != tableNumber { await commitDraftsSilently(); resetActiveSeatAndCourse() }
         tableNumber = table
         remainingBalance = nil
         do {
@@ -85,7 +100,7 @@ public final class TicketStore {
 
     /// Ouvre (ou reprend) la vente directe au comptoir.
     public func openCounter(destination: OrderDestination = .takeaway) async {
-        if tableNumber != DiningTable.counterNumber { await commitDraftsSilently() }
+        if tableNumber != DiningTable.counterNumber { await commitDraftsSilently(); resetActiveSeatAndCourse() }
         tableNumber = DiningTable.counterNumber
         remainingBalance = nil
         do {
@@ -123,12 +138,15 @@ public final class TicketStore {
         lineNet = [:]; linePaid = [:]; itemSelection = []; itemQuote = nil; lastSharedBy = [:]
         discount = nil
         remainingBalance = nil
+        resetActiveSeatAndCourse()
         if !keepingTable { tableNumber = DiningTable.counterNumber }
     }
 
+    private func resetActiveSeatAndCourse() { activeSeat = nil; activeCourse = .direct; addedSeat = 0 }
+
     // MARK: - Édition locale (brouillons)
 
-    public func add(_ product: Product, selection: ModifierSelection? = nil, course: CourseType = .direct) {
+    public func add(_ product: Product, selection: ModifierSelection? = nil, course: CourseType? = nil) {
         var unitPrice = product.price
         var original: Money?
         var scheduleId: UUID?
@@ -145,8 +163,8 @@ public final class TicketStore {
             station: product.station, modifiers: selection?.modifierLabels ?? [],
             modifiersExtra: selection?.extraTotal ?? .zero,
             kitchenComment: (comment?.isEmpty ?? true) ? nil : comment,
-            course: course, quantity: 1, isHappyHourApplied: hh != nil,
-            originalUnitPrice: original, happyHourScheduleId: scheduleId
+            course: course ?? activeCourse, quantity: 1, isHappyHourApplied: hh != nil,
+            originalUnitPrice: original, happyHourScheduleId: scheduleId, seatNumber: activeSeat
         )
         if let index = lines.firstIndex(where: { $0.canMerge(with: line) }) {
             lines[index].quantity += 1
@@ -253,6 +271,27 @@ public final class TicketStore {
     public func cycleCourse(_ lineId: UUID) {
         guard let index = lines.firstIndex(where: { $0.id == lineId }), lines[index].isDraft else { return }
         lines[index].course = lines[index].course.next
+    }
+
+    /// Ajoute le siège suivant (99 au plus) et le rend actif.
+    public func addSeat() {
+        guard let next = seats.last.map({ $0 + 1 }) ?? Optional(1), next <= 99 else { return }
+        addedSeat = next
+        activeSeat = next
+    }
+
+    /// Change le siège d'une ligne (nil = Partagé) : brouillon en local, ligne enregistrée via le serveur, ligne envoyée sans effet.
+    public func setSeat(_ lineId: UUID, to seat: Int?) async {
+        guard let line = lines.first(where: { $0.id == lineId }), !line.isDispatched else { return }
+        guard let serverLineId = line.serverLineId else {
+            if let index = lines.firstIndex(where: { $0.id == lineId }) { lines[index].seatNumber = seat }
+            return
+        }
+        _ = await run {
+            guard let orderId else { throw APIError.notFound(L10n.string("order.no_active_order")) }
+            try await api.setLineSeat(orderId: orderId, lineId: serverLineId, seatNumber: seat)
+            if let order = try await api.activeOrder(table: tableNumber) { hydrate(order) }
+        }
     }
 
     /// Vide les articles non envoyés (les articles déjà en cuisine sont conservés).
@@ -514,6 +553,13 @@ public final class TicketStore {
         itemSelection.removeAll { $0.orderItemId == lineId }
         if quantity > 0 { itemSelection.append(LineSelection(orderItemId: lineId, quantity: quantity, sharedBy: min(max(sharedBy, 1), LineSelection.maxSharedBy))) }
         itemQuote = nil
+    }
+
+    /// Sélectionne (ou, si tout y est déjà, retire) les quantités entières restant à payer des lignes d'un siège.
+    public func toggleSeatForPayment(_ seat: Int) {
+        let payable = lines.filter { $0.seatNumber == seat && $0.serverLineId != nil && (lineRemaining($0.id) ?? .zero).cents > 0 }
+        let allSelected = !payable.isEmpty && payable.allSatisfy { line in itemSelection.contains { $0.orderItemId == line.id } }
+        for line in payable { selectItem(line.id, quantity: allSelected ? 0 : line.quantity, sharedBy: 1) }
     }
 
     public func clearItemSelection() { itemSelection = []; itemQuote = nil; pendingByItem = nil }
