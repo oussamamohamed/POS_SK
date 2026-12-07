@@ -69,10 +69,10 @@ Table 2 · 4 couverts
 
 ### Changement de siège d'une ligne enregistrée (décision : oui)
 
-- `POST /api/orders/{orderId}/items/{itemId}/seat`, corps `{ "seatNumber": 2 }` ou `{ "seatNumber": null }`, à côté de `comp` / `discount` / `void` dans `HospitalityEndpoints.cs`. Mêmes rôles que `discount`.
+- `POST /api/orders/{orderId}/items/{itemId}/seat`, corps `{ "seatNumber": 2 }` ou `{ "seatNumber": null }`, à côté de `comp` / `discount` / `void` dans `HospitalityEndpoints.cs`. Tout opérateur (la remise est réservée au manager, mais changer un siège est un geste de serveur).
 - Idempotent par nature (fixe une valeur) : pas d'`Idempotency-Key`, comme la remise.
 - Refus : ligne inconnue 404 ; siège hors 1..99 → 400 ; ligne déjà envoyée en cuisine → 409 `{"code":"line_already_sent"}`. Pas de fusion avec une ligne identique du siège cible.
-- Diffusion temps réel après mise à jour, comme la remise de ligne.
+- Pas de diffusion SignalR : la remise de ligne n'en fait pas non plus ; les autres appareils voient le siège au rechargement de la table.
 - Parité : `PosAPI` + `HTTPPosAPI` + `InMemoryPosAPI` + `LocalPosAPI`, mêmes codes d'erreur ; tests .NET et PosKit.
 
 ### Suite active
