@@ -220,6 +220,8 @@ Par défaut, les sauvegardes sont sur **le même disque** que la base : une pann
 3. Le schéma de la base se met à jour tout seul au démarrage.
 4. Mettez à jour l'app des iPad (Xcode, TestFlight).
 
+> Remise en montant par article : mettez à jour **tous** les iPad avant de l'utiliser. Un iPad resté sur une version antérieure recalcule le total d'une table sans cette remise et ne peut pas l'encaisser (le serveur refuse le trop-perçu).
+
 ## 12. Dépannage
 
 | Symptôme | Cause probable |

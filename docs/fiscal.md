@@ -143,6 +143,7 @@ Aucun ticket n'est jamais supprimé physiquement :
 3. Le document imprimé (image ESC/POS et texte) comporte obligatoirement la mention en tête :
    `DUPLICATA n°N` (gras, grande taille)
 4. Un événement `DUPLICATE_PRINTED` est consigné dans le JET, même si aucune imprimante n'est disponible (`printQueued = false` dans le payload).
+5. Un duplicata est reconstruit depuis les données figées du reçu (lignes, `ContextJson`) avec la mise en page de la version installée. Revenir à une version antérieure du logiciel après le premier reçu version 4 casse la vérification des chaînes (`signature_mismatch` ou `version_downgrade`).
 
 ### 4.4 Archivage et Conservation (6 ans)
 1. Les archives sont générées à partir des clôtures de période (`POST /api/fiscal/archives`).
