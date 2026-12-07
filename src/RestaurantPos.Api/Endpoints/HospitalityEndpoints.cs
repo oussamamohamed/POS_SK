@@ -166,6 +166,35 @@ public static class HospitalityEndpoints
             }
         }).RequireAuthorization("RequireManagerOrAdmin");
 
+        // Siège d'une ligne non envoyée (null = efface) : geste de serveur, donc tout opérateur.
+        orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/seat", async (
+            Guid orderId,
+            Guid itemId,
+            SetLineSeatRequest req,
+            ITableManagementService tableService) =>
+        {
+            if (req.SeatNumber is < 1 or > 99)
+            {
+                return Results.BadRequest(new { Success = false, Message = Texts.T("errors.order_item_invalid") });
+            }
+
+            try
+            {
+                return await tableService.SetLineSeatAsync(orderId, itemId, req.SeatNumber) switch
+                {
+                    SeatChangeResult.Updated => Results.Ok(new { Success = true }),
+                    SeatChangeResult.AlreadySent => Results.Json(
+                        new { Success = false, Code = "line_already_sent", Message = Texts.T("errors.line_already_sent") },
+                        statusCode: StatusCodes.Status409Conflict),
+                    _ => Results.NotFound(),
+                };
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
+        }).RequireAuthorization();
+
         // Ligne envoyée : annulation (manager ou admin, motif, trace, JET). Ligne non envoyée : correction (tout opérateur).
         orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/void", async (
             Guid orderId,

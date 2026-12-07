@@ -120,6 +120,7 @@ public class ReceiptLockTests
     [InlineData("discount")]
     [InlineData("remove")]
     [InlineData("comp")]
+    [InlineData("seat")]
     [InlineData("destination")]
     public async Task Change_AfterPartial_409(string action)
     {
@@ -138,6 +139,7 @@ public class ReceiptLockTests
             "discount" => await DiscountAsync(s, seeded.OrderId),
             "remove" => await s.Client.DeleteAsync($"/api/orders/{seeded.OrderId}/discount"),
             "comp" => await s.Client.PostAsJsonAsync($"/api/orders/{seeded.OrderId}/items/{seeded.ItemId}/comp", new CompOrderItemRequest("Geste", null)),
+            "seat" => await s.Client.PostAsJsonAsync($"/api/orders/{seeded.OrderId}/items/{seeded.ItemId}/seat", new SetLineSeatRequest(2)),
             _ => await s.Client.PostAsJsonAsync($"/api/orders/{seeded.OrderId}/destination", new SwitchDestinationRequest(OrderDestination.Takeaway)),
         };
 
@@ -165,7 +167,10 @@ public class ReceiptLockTests
 
         await ShouldBeLockedAsync(await s.Client.PostAsJsonAsync("/api/orders/counter/checkout", new
         {
-            orderId = seeded.OrderId, destination = (int)OrderDestination.Takeaway, tipAmount = 0m, requestFiscalReceiptPrint = false,
+            orderId = seeded.OrderId,
+            destination = (int)OrderDestination.Takeaway,
+            tipAmount = 0m,
+            requestFiscalReceiptPrint = false,
             tenders = new[] { new { method = (int)PaymentMethod.CreditCard, amount = 15m, tendered = 15m } },
         }));
         s.Terminal.Calls.Should().Be(0);

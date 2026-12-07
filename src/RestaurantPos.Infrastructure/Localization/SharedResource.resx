@@ -187,6 +187,9 @@
   <data name="errors.payment_failed" xml:space="preserve">
     <value>Payment failed.</value>
   </data>
+  <data name="errors.line_already_sent" xml:space="preserve">
+    <value>The line has already been sent to the kitchen: its seat can no longer be changed.</value>
+  </data>
   <data name="errors.order_item_invalid" xml:space="preserve">
     <value>Invalid order line: quantity must be positive and amounts must not be negative.</value>
   </data>

@@ -20,6 +20,8 @@ public record DiningTableDto(
     DateTimeOffset? OpenedAtUtc,
     decimal ActiveOrderTotalTtc = 0.0m);
 
+public enum SeatChangeResult { Updated, NotFound, AlreadySent }
+
 public record ActiveTableOrderDto(
     Guid OrderId,
     string TableNumber,
@@ -91,6 +93,7 @@ public interface ITableManagementService
     Task<DiningTableDto> OpenTableAsync(string tableNumber, int coversCount, Guid operatorId, string operatorName, CancellationToken cancellationToken = default);
     Task<ActiveTableOrderDto?> GetActiveOrderForTableAsync(string tableNumber, CancellationToken cancellationToken = default);
     Task<ActiveTableOrderDto> AddOrUpdateTableOrderItemsAsync(string tableNumber, IReadOnlyList<OrderItemInputDto> items, CancellationToken cancellationToken = default);
+    Task<SeatChangeResult> SetLineSeatAsync(Guid orderId, Guid itemId, int? seatNumber, CancellationToken ct = default);
     Task<bool> DispatchOrderLinesAsync(string tableNumber, CancellationToken cancellationToken = default);
     Task<bool> TransferTableAsync(string sourceTableNumber, string targetTableNumber, CancellationToken cancellationToken = default);
     Task<bool> MergeTablesAsync(string sourceTableNumber, string targetTableNumber, CancellationToken cancellationToken = default);

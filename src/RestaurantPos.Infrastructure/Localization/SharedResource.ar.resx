@@ -187,6 +187,9 @@
   <data name="errors.payment_failed" xml:space="preserve">
     <value>فشل الدفع.</value>
   </data>
+  <data name="errors.line_already_sent" xml:space="preserve">
+    <value>تم إرسال السطر إلى المطبخ بالفعل: لا يمكن تغيير مقعده.</value>
+  </data>
   <data name="errors.order_item_invalid" xml:space="preserve">
     <value>سطر الطلب غير صالح: يجب أن تكون الكمية موجبة ولا يمكن أن تكون المبالغ سالبة.</value>
   </data>
