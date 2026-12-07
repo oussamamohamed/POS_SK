@@ -10,7 +10,7 @@ using RestaurantPos.Infrastructure.Services;
 
 namespace RestaurantPos.Infrastructure.Tests;
 
-internal sealed record LineSpec(long UnitPriceCents, int Quantity, decimal Rate, decimal? TakeawayRate = null, decimal DiscountPercent = 0, bool IsComp = false, long ModifiersExtraCents = 0);
+internal sealed record LineSpec(long UnitPriceCents, int Quantity, decimal Rate, decimal? TakeawayRate = null, decimal DiscountPercent = 0, bool IsComp = false, long ModifiersExtraCents = 0, long DiscountAmountCents = 0);
 
 /// <summary>
 /// Un règlement : montant TTC fiscal encaissé (le pourboire est ajouté au dernier), moyen, et espèces remises en plus (rendu monnaie).
@@ -65,6 +65,7 @@ internal static class FiscalScenarios
                 TaxRatePercent = l.Rate,
                 TaxRateTakeawayPercent = l.TakeawayRate,
                 DiscountPercent = l.DiscountPercent,
+                DiscountAmountCents = l.DiscountAmountCents,
                 IsComp = l.IsComp,
                 ModifiersPriceExtra = Money.FromCents(l.ModifiersExtraCents),
             });
@@ -172,6 +173,7 @@ internal static class FiscalScenarios
         yield return new("tip-single", OrderDestination.EatIn, [new(1250, 1, 10m)], [new(1250, PaymentMethod.Cash, 750)], TipCents: 200);
         yield return new("tip-with-split", OrderDestination.EatIn, [new(1250, 1, 10m), new(2000, 1, 20m)], [Card(1000), Card(2250)], TipCents: 350, VoidPayment: 1);
         yield return new("line-discount-comp-and-modifiers", OrderDestination.EatIn, [new(1000, 2, 10m, DiscountPercent: 10m), new(500, 1, 10m, IsComp: true), new(300, 1, 20m, ModifiersExtraCents: 50)], [Card(2150)]); // 1800 + 0 + 350
+        yield return new("line-amount-discount", OrderDestination.EatIn, [new(250, 3, 10m, DiscountAmountCents: 200)], [Card(550)], VoidPayment: 0); // 750 − 200
         yield return new("zero-total-comp", OrderDestination.EatIn, [new(500, 1, 10m, IsComp: true)], [new(0)]);
         yield return new("zero-total-comp-with-tip", OrderDestination.EatIn, [new(500, 1, 10m, IsComp: true)], [new(0, PaymentMethod.Cash)], TipCents: 200);
         yield return new("zero-total-discount-100-with-tip", OrderDestination.EatIn, [new(1000, 1, 10m), new(2000, 1, 20m)], [new(0)], DiscountType.Percentage, 100m, TipCents: 150);

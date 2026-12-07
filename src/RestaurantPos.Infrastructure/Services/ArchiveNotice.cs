@@ -27,7 +27,7 @@ public static class ArchiveNotice
         TaxBreakdownJson : TVA par taux, en centimes. HtBreakdownJson : HT par taux, en centimes.
         VoidedReceiptId : reçu annulé par celui-ci, sinon null. IsVoid : champ obsolète, toujours false.
         PreviousSignatureHash, SignatureHash : signature du reçu précédent du poste, signature de ce reçu.
-        HashVersion : version de la signature, 1, 2 ou 3.
+        HashVersion : version de la signature, 1, 2, 3 ou 4.
         ContextJson : en-tête figé à l'encaissement (table, destination 0 = à emporter ou 1 = sur place, opérateur, raison
         sociale, adresse, SIRET, numéro de TVA, version du logiciel, numéro de certificat). null en version 1.
         Tenders : règlements. Id, FiscalReceiptId, Method (0 espèces, 1 carte, 2 titre-restaurant, 3 carte cadeau,
@@ -37,7 +37,8 @@ public static class ArchiveNotice
         avant remise), DiscountPercent (remise de ligne), IsComp (offert), TaxRatePercent (taux de TVA), LineTtcCents et
         LineHtCents (net de la ligne entière, remise de note répartie), CoveredTtcCents et CoveredHtCents (part payée par
         ce reçu ; la somme des CoveredTtcCents est le total TTC du reçu), PaidQuantity (unités choisies par un paiement par
-        article, 0 sinon) et SharedBy (convives qui se partagent ces unités, 1 par défaut ; version 3).
+        article, 0 sinon), SharedBy (convives qui se partagent ces unités, 1 par défaut ; version 3) et DiscountAmountCents
+        (remise en montant TTC sur la ligne entière, 0 sinon, positive aussi sur un reçu d'annulation ; version 4).
 
         3. closures.json (Z)
 
@@ -85,6 +86,7 @@ public static class ArchiveNotice
         UnitPriceCents, DiscountPercent, IsComp, TaxRatePercent, LineTtcCents, LineHtCents, CoveredTtcCents,
         CoveredHtCents.
         Version 3 : identique, avec 3 comme premier champ et, à la fin de chaque ligne, PaidQuantity puis SharedBy.
+        Version 4 : identique à la version 3, avec 4 comme premier champ et, à la fin de chaque ligne, DiscountAmountCents.
         Z : 2, PreviousSignatureHash, TerminalId, ClosureSequence, PeriodStartUtc, PeriodEndUtc, TotalSalesTtc,
         TotalSalesHt, PerpetualGrandTotalCents, TaxesSummaryJson, TenderTotalsJson, SealedByUserId, SealedByUserName.
 

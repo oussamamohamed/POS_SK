@@ -11,7 +11,8 @@
           "unitPriceCents": 2400,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         },
         {
           "id": "00000000-0000-0000-0000-000000000002",
@@ -19,7 +20,8 @@
           "unitPriceCents": 1100,
           "quantity": 1,
           "taxRatePercent": "10",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -54,6 +56,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2400,
@@ -71,6 +74,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1100,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 1100,
@@ -114,6 +118,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2400,
@@ -131,6 +136,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1100,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 1100,
@@ -174,6 +180,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2400,
@@ -191,6 +198,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1100,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 1100,
@@ -216,7 +224,8 @@
           "unitPriceCents": 1000,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -251,6 +260,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1000,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 1000,
@@ -294,6 +304,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1000,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 1000,
@@ -337,6 +348,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1000,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 1000,
@@ -362,7 +374,8 @@
           "unitPriceCents": 1500,
           "quantity": 2,
           "taxRatePercent": "10",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         },
         {
           "id": "00000000-0000-0000-0000-000000000002",
@@ -370,7 +383,8 @@
           "unitPriceCents": 2400,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -405,6 +419,7 @@
                 "quantity": 2,
                 "unitPriceCents": 1500,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 2700,
@@ -422,6 +437,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2160,
@@ -465,6 +481,7 @@
                 "quantity": 2,
                 "unitPriceCents": 1500,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 2700,
@@ -482,6 +499,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2160,
@@ -514,6 +532,7 @@
                 "quantity": 2,
                 "unitPriceCents": 1500,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 2700,
@@ -531,6 +550,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2160,
@@ -583,6 +603,7 @@
                 "quantity": 2,
                 "unitPriceCents": 1500,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 2700,
@@ -600,6 +621,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2160,
@@ -643,6 +665,7 @@
                 "quantity": 2,
                 "unitPriceCents": 1500,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 2700,
@@ -660,6 +683,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2160,
@@ -685,7 +709,8 @@
           "unitPriceCents": 1000,
           "quantity": 3,
           "taxRatePercent": "10",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -709,6 +734,7 @@
                 "quantity": 3,
                 "unitPriceCents": 1000,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 3000,
@@ -752,6 +778,7 @@
                 "quantity": 3,
                 "unitPriceCents": 1000,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 3000,
@@ -777,7 +804,8 @@
           "unitPriceCents": 2400,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         },
         {
           "id": "00000000-0000-0000-0000-000000000002",
@@ -785,7 +813,8 @@
           "unitPriceCents": 1100,
           "quantity": 1,
           "taxRatePercent": "10",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -820,6 +849,7 @@
                 "quantity": 1,
                 "unitPriceCents": 2400,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 2400,
@@ -837,6 +867,7 @@
                 "quantity": 1,
                 "unitPriceCents": 1100,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "10",
                 "lineTtcCents": 1100,
@@ -876,7 +907,8 @@
           "unitPriceCents": 2400,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         },
         {
           "id": "00000000-0000-0000-0000-000000000002",
@@ -884,7 +916,8 @@
           "unitPriceCents": 500,
           "quantity": 1,
           "taxRatePercent": "10",
-          "isComp": true
+          "isComp": true,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -915,7 +948,8 @@
           "unitPriceCents": 2400,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -1015,7 +1049,8 @@
           "unitPriceCents": 9999,
           "quantity": 1,
           "taxRatePercent": "20",
-          "isComp": false
+          "isComp": false,
+          "discountAmountCents": 0
         }
       ],
       "steps": [
@@ -1050,6 +1085,7 @@
                 "quantity": 1,
                 "unitPriceCents": 9999,
                 "discountPercent": "0",
+                "discountAmountCents": 0,
                 "isComp": false,
                 "taxRatePercent": "20",
                 "lineTtcCents": 9999,
@@ -1058,6 +1094,112 @@
                 "coveredHtCents": 695,
                 "paidQuantity": 1,
                 "sharedBy": 12
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "line_amount_discount",
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "lines": [
+        {
+          "id": "00000000-0000-0000-0000-000000000001",
+          "name": "Caf\u00E9",
+          "unitPriceCents": 250,
+          "quantity": 3,
+          "taxRatePercent": "10",
+          "isComp": false,
+          "discountAmountCents": 200
+        }
+      ],
+      "steps": [
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 1,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 184,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 184
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 184,
+            "totalHtCents": 167,
+            "taxBreakdownJson": "{\u002210\u0022:17}",
+            "htBreakdownJson": "{\u002210\u0022:167}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Caf\u00E9",
+                "details": "",
+                "quantity": 3,
+                "unitPriceCents": 250,
+                "discountPercent": "0",
+                "discountAmountCents": 200,
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 550,
+                "lineHtCents": 500,
+                "coveredTtcCents": 184,
+                "coveredHtCents": 167,
+                "paidQuantity": 1,
+                "sharedBy": 1
+              }
+            ]
+          }
+        },
+        {
+          "selection": [
+            {
+              "item": 0,
+              "quantity": 2,
+              "sharedBy": 1
+            }
+          ],
+          "amountCents": null,
+          "error": null,
+          "quoteTotalCents": 366,
+          "amountByItem": [
+            {
+              "orderItemId": "00000000-0000-0000-0000-000000000001",
+              "cents": 366
+            }
+          ],
+          "receipt": {
+            "totalTtcCents": 366,
+            "totalHtCents": 333,
+            "taxBreakdownJson": "{\u002210\u0022:33}",
+            "htBreakdownJson": "{\u002210\u0022:333}",
+            "lines": [
+              {
+                "lineNumber": 1,
+                "orderItemId": "00000000-0000-0000-0000-000000000001",
+                "label": "Caf\u00E9",
+                "details": "",
+                "quantity": 3,
+                "unitPriceCents": 250,
+                "discountPercent": "0",
+                "discountAmountCents": 200,
+                "isComp": false,
+                "taxRatePercent": "10",
+                "lineTtcCents": 550,
+                "lineHtCents": 500,
+                "coveredTtcCents": 366,
+                "coveredHtCents": 333,
+                "paidQuantity": 2,
+                "sharedBy": 1
               }
             ]
           }
@@ -1095,6 +1237,7 @@
         "quantity": -3,
         "unitPriceCents": 9999,
         "discountPercent": "12.50",
+        "discountAmountCents": 0,
         "isComp": false,
         "taxRatePercent": "5.50",
         "lineTtcCents": -9999,
@@ -1112,6 +1255,7 @@
         "quantity": -2,
         "unitPriceCents": 9999,
         "discountPercent": "0",
+        "discountAmountCents": 200,
         "isComp": false,
         "taxRatePercent": "20.0",
         "lineTtcCents": -9999,
@@ -1129,6 +1273,7 @@
         "quantity": -1,
         "unitPriceCents": 9999,
         "discountPercent": "0",
+        "discountAmountCents": 0,
         "isComp": false,
         "taxRatePercent": "20.0",
         "lineTtcCents": -9999,
@@ -1139,7 +1284,89 @@
         "sharedBy": 12
       }
     ],
+    "hashVersion": 3,
     "canonical": "1:372:GENESIS_00000000000000000000000000000000000000000000000000000000000000003:T011:910:T01-00000936:11111111-2222-3333-4444-55555555abcd36:99999999-8888-7777-6666-55555555abcd4:-8334:-69433:2026-12-06T12:30:45.1200000\u002B00:0011:{\u002220\u0022:-139}11:{\u002220\u0022:-694}262:{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}1:11:04:-8335:-10004:-1671:31:136:aaaaaaaa-0000-0000-0000-0000000000015:A:B|C0:2:-14:99991:01:02:205:-99995:-83334:-8334:-6942:-12:121:236:aaaaaaaa-0000-0000-0000-00000000000226:Cr\u00E8me br\u00FBl\u00E9e\nsans sucre6:\u00E9, \u06282:-24:99991:01:02:205:-99995:-83331:01:01:01:11:336:aaaaaaaa-0000-0000-0000-00000000000313:\u0642\u0647\u0648\u0629 \uD83C\uDF550:2:-34:99994:12.51:03:5.55:-99995:-83331:01:01:01:1",
     "hash": "A575315A6E129469045D5F4B2783EEC8B6062D40F34725C9907559F5914DB92C"
+  },
+  "signatureV4": {
+    "previousHash": "GENESIS_0000000000000000000000000000000000000000000000000000000000000000",
+    "terminalId": "T01",
+    "sequence": 9,
+    "receiptNumber": "T01-000009",
+    "orderId": "11111111-2222-3333-4444-55555555abcd",
+    "voidedReceiptId": "99999999-8888-7777-6666-55555555abcd",
+    "ttcCents": -833,
+    "htCents": -694,
+    "timestamp": "2026-12-06T12:30:45.1200000\u002B00:00",
+    "taxBreakdownJson": "{\u002220\u0022:-139}",
+    "htBreakdownJson": "{\u002220\u0022:-694}",
+    "contextJson": "{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}",
+    "tenders": [
+      {
+        "method": 0,
+        "amountCents": -833,
+        "tenderedCents": -1000,
+        "changeCents": -167
+      }
+    ],
+    "lines": [
+      {
+        "lineNumber": 3,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000003",
+        "label": "\u0642\u0647\u0648\u0629 \uD83C\uDF55",
+        "details": "",
+        "quantity": -3,
+        "unitPriceCents": 9999,
+        "discountPercent": "12.50",
+        "discountAmountCents": 0,
+        "isComp": false,
+        "taxRatePercent": "5.50",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": 0,
+        "coveredHtCents": 0,
+        "paidQuantity": 0,
+        "sharedBy": 1
+      },
+      {
+        "lineNumber": 2,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000002",
+        "label": "Cr\u00E8me br\u00FBl\u00E9e\nsans sucre",
+        "details": "\u00E9, \u0628",
+        "quantity": -2,
+        "unitPriceCents": 9999,
+        "discountPercent": "0",
+        "discountAmountCents": 200,
+        "isComp": false,
+        "taxRatePercent": "20.0",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": 0,
+        "coveredHtCents": 0,
+        "paidQuantity": 0,
+        "sharedBy": 1
+      },
+      {
+        "lineNumber": 1,
+        "orderItemId": "aaaaaaaa-0000-0000-0000-000000000001",
+        "label": "A:B|C",
+        "details": "",
+        "quantity": -1,
+        "unitPriceCents": 9999,
+        "discountPercent": "0",
+        "discountAmountCents": 0,
+        "isComp": false,
+        "taxRatePercent": "20.0",
+        "lineTtcCents": -9999,
+        "lineHtCents": -8333,
+        "coveredTtcCents": -833,
+        "coveredHtCents": -694,
+        "paidQuantity": -1,
+        "sharedBy": 12
+      }
+    ],
+    "hashVersion": 4,
+    "canonical": "1:472:GENESIS_00000000000000000000000000000000000000000000000000000000000000003:T011:910:T01-00000936:11111111-2222-3333-4444-55555555abcd36:99999999-8888-7777-6666-55555555abcd4:-8334:-69433:2026-12-06T12:30:45.1200000\u002B00:0011:{\u002220\u0022:-139}11:{\u002220\u0022:-694}262:{\u0022tableNumber\u0022:\u0022Terrasse|2\u0022,\u0022destination\u0022:1,\u0022operatorName\u0022:\u0022Zo\\u00EB\u0022,\u0022companyName\u0022:\u0022Chez L\\u0027\\u00E9t\\u00E9 SARL\u0022,\u0022addressLines\u0022:\u00221 rue A:B\\n75001 Paris\u0022,\u0022siret\u0022:\u0022123 456 789 00012\u0022,\u0022vatNumber\u0022:\u0022FR12345678900\u0022,\u0022softwareVersion\u0022:\u00221.0.0\u0022,\u0022certificateNumber\u0022:\u0022\u0022}1:11:04:-8335:-10004:-1671:31:136:aaaaaaaa-0000-0000-0000-0000000000015:A:B|C0:2:-14:99991:01:02:205:-99995:-83334:-8334:-6942:-12:121:01:236:aaaaaaaa-0000-0000-0000-00000000000226:Cr\u00E8me br\u00FBl\u00E9e\nsans sucre6:\u00E9, \u06282:-24:99991:01:02:205:-99995:-83331:01:01:01:13:2001:336:aaaaaaaa-0000-0000-0000-00000000000313:\u0642\u0647\u0648\u0629 \uD83C\uDF550:2:-34:99994:12.51:03:5.55:-99995:-83331:01:01:01:11:0",
+    "hash": "032B1A04ACFD4006A08B9AAE7F7D47AF1685BD0E42A44691684783EFA18B399F"
   }
 }

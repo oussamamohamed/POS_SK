@@ -42,7 +42,7 @@ public class DayFrozenReceiptTests(DayFixture day) : IClassFixture<DayFixture>
         foreach (var r in receipts)
         {
             string because = r.ReceiptNumber;
-            r.HashVersion.Should().Be(3, because);
+            r.HashVersion.Should().Be(4, because);
             r.ContextJson.Should().NotBeNullOrEmpty(because);
             FiscalHashing.ReceiptHash(r).Should().Be(r.SignatureHash, $"{because} : la signature se recalcule depuis le reçu, ses règlements et ses lignes");
             if (r.VoidedReceiptId is not null)

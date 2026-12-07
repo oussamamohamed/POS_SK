@@ -113,6 +113,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -170,6 +171,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -179,6 +181,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -188,6 +191,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -251,6 +255,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -302,6 +307,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -311,6 +317,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -320,6 +327,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -383,6 +391,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -392,6 +401,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -449,6 +459,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -458,6 +469,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -467,6 +479,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -530,6 +543,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -539,6 +553,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -596,6 +611,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -605,6 +621,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -662,6 +679,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -713,6 +731,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -764,6 +783,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -773,6 +793,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -851,6 +872,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -860,6 +882,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -869,6 +892,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -968,6 +992,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -977,6 +1002,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -986,6 +1012,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1109,6 +1136,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1160,6 +1188,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1169,6 +1198,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1247,6 +1277,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1256,6 +1287,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -1265,6 +1297,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 50
         }
@@ -1310,6 +1343,64 @@
       "voided": null
     },
     {
+      "name": "line-amount-discount",
+      "destination": 1,
+      "globalDiscountType": null,
+      "globalDiscountValue": "0",
+      "tipCents": 0,
+      "lines": [
+        {
+          "unitPriceCents": 250,
+          "quantity": 3,
+          "taxRatePercent": "10",
+          "takeawayRatePercent": null,
+          "discountPercent": "0",
+          "discountAmountCents": 200,
+          "isComp": false,
+          "modifiersExtraCents": 0
+        }
+      ],
+      "order": {
+        "subtotalCents": 550,
+        "discountCents": 0,
+        "totalTtcCents": 550,
+        "totalHtCents": 500,
+        "totalVatCents": 50,
+        "groups": [
+          {
+            "rate": "10",
+            "ttcCents": 550,
+            "baseHtCents": 500,
+            "vatCents": 50
+          }
+        ]
+      },
+      "payments": [
+        {
+          "tenders": [
+            {
+              "amountCents": 550
+            }
+          ],
+          "expected": {
+            "totalTtcCents": 550,
+            "totalHtCents": 500,
+            "taxBreakdownJson": "{\u002210\u0022:50}",
+            "htBreakdownJson": "{\u002210\u0022:500}",
+            "changeGivenCents": 0,
+            "remainingBalanceCents": 0
+          }
+        }
+      ],
+      "voided": {
+        "paymentIndex": 0,
+        "totalTtcCents": -550,
+        "totalHtCents": -500,
+        "taxBreakdownJson": "{\u002210\u0022:-50}",
+        "htBreakdownJson": "{\u002210\u0022:-500}"
+      }
+    },
+    {
       "name": "zero-total-comp",
       "destination": 1,
       "globalDiscountType": null,
@@ -1322,6 +1413,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -1373,6 +1465,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -1424,6 +1517,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1433,6 +1527,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1490,6 +1585,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1541,6 +1637,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1550,6 +1647,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1559,6 +1657,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1568,6 +1667,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1577,6 +1677,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1652,6 +1753,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1661,6 +1763,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -1718,6 +1821,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1727,6 +1831,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1736,6 +1841,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1745,6 +1851,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "2.1",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1754,6 +1861,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 113
         }
@@ -1883,6 +1991,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 266
         },
@@ -1892,6 +2001,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1901,6 +2011,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 88
         },
@@ -1910,6 +2021,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -1919,6 +2031,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 152
         },
@@ -1928,6 +2041,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 109
         }
@@ -1997,6 +2111,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2006,6 +2121,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2015,6 +2131,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2024,6 +2141,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2033,6 +2151,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -2162,6 +2281,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2171,6 +2291,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -2228,6 +2349,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2237,6 +2359,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2246,6 +2369,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 271
         },
@@ -2255,6 +2379,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -2339,6 +2464,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 89
         },
@@ -2348,6 +2474,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2357,6 +2484,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2366,6 +2494,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2375,6 +2504,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 206
         }
@@ -2438,6 +2568,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2447,6 +2578,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 280
         }
@@ -2534,6 +2666,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2543,6 +2676,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2552,6 +2686,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2561,6 +2696,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 112
         },
@@ -2570,6 +2706,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 40
         }
@@ -2648,6 +2785,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -2657,6 +2795,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 42
         }
@@ -2708,6 +2847,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 101
         }
@@ -2759,6 +2899,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 288
         },
@@ -2768,6 +2909,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 294
         },
@@ -2777,6 +2919,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2786,6 +2929,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 269
         },
@@ -2795,6 +2939,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -2918,6 +3063,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2927,6 +3073,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -2936,6 +3083,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 20
         }
@@ -3059,6 +3207,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -3110,6 +3259,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3119,6 +3269,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 234
         },
@@ -3128,6 +3279,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3137,6 +3289,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 95
         }
@@ -3260,6 +3413,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 68
         },
@@ -3269,6 +3423,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3278,6 +3433,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3287,6 +3443,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 149
         },
@@ -3296,6 +3453,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 29
         },
@@ -3305,6 +3463,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 99
         }
@@ -3374,6 +3533,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3383,6 +3543,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 161
         },
@@ -3392,6 +3553,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 233
         },
@@ -3401,6 +3563,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 190
         },
@@ -3410,6 +3573,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3419,6 +3583,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -3506,6 +3671,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3515,6 +3681,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3524,6 +3691,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -3533,6 +3701,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3542,6 +3711,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -3605,6 +3775,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3614,6 +3785,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 202
         }
@@ -3671,6 +3843,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3680,6 +3853,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3689,6 +3863,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 38
         },
@@ -3698,6 +3873,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -3827,6 +4003,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3836,6 +4013,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 165
         }
@@ -3893,6 +4071,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -3902,6 +4081,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 158
         },
@@ -3911,6 +4091,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4034,6 +4215,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 16
         }
@@ -4085,6 +4267,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4094,6 +4277,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 187
         },
@@ -4103,6 +4287,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4112,6 +4297,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 28
         },
@@ -4121,6 +4307,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4130,6 +4317,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 127
         }
@@ -4235,6 +4423,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -4244,6 +4433,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 267
         },
@@ -4253,6 +4443,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "2.1",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 201
         },
@@ -4262,6 +4453,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4325,6 +4517,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4334,6 +4527,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 122
         },
@@ -4343,6 +4537,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 271
         },
@@ -4352,6 +4547,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4361,6 +4557,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4430,6 +4627,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 277
         },
@@ -4439,6 +4637,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4448,6 +4647,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4457,6 +4657,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4466,6 +4667,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4475,6 +4677,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4604,6 +4807,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4613,6 +4817,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4622,6 +4827,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4709,6 +4915,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 49
         }
@@ -4760,6 +4967,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 17
         },
@@ -4769,6 +4977,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "20",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4778,6 +4987,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4787,6 +4997,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4796,6 +5007,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -4919,6 +5131,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 81
         },
@@ -4928,6 +5141,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -4937,6 +5151,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 26
         }
@@ -4994,6 +5209,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -5105,6 +5321,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 202
         },
@@ -5114,6 +5331,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5123,6 +5341,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "5.5",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 136
         }
@@ -5186,6 +5405,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 170
         },
@@ -5195,6 +5415,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -5246,6 +5467,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5255,6 +5477,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5264,6 +5487,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5273,6 +5497,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -5351,6 +5576,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 76
         },
@@ -5360,6 +5586,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 273
         },
@@ -5369,6 +5596,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 218
         }
@@ -5453,6 +5681,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 221
         }
@@ -5504,6 +5733,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 39
         },
@@ -5513,6 +5743,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5522,6 +5753,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -5531,6 +5763,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 203
         }
@@ -5594,6 +5827,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 183
         },
@@ -5603,6 +5837,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5612,6 +5847,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5621,6 +5857,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5630,6 +5867,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5639,6 +5877,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 292
         }
@@ -5702,6 +5941,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 11
         },
@@ -5711,6 +5951,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 182
         }
@@ -5768,6 +6009,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5777,6 +6019,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5786,6 +6029,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "10",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -5843,6 +6087,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5852,6 +6097,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 42
         },
@@ -5861,6 +6107,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 30
         },
@@ -5870,6 +6117,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -5948,6 +6196,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -5957,6 +6206,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6038,6 +6288,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 91
         }
@@ -6089,6 +6340,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6098,6 +6350,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 111
         },
@@ -6107,6 +6360,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6116,6 +6370,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 174
         },
@@ -6125,6 +6380,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 173
         }
@@ -6248,6 +6504,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6257,6 +6514,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6266,6 +6524,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 294
         },
@@ -6275,6 +6534,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 186
         },
@@ -6284,6 +6544,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6293,6 +6554,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6362,6 +6624,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 234
         },
@@ -6371,6 +6634,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 238
         },
@@ -6380,6 +6644,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "10",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6467,6 +6732,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 123
         },
@@ -6476,6 +6742,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "0",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6485,6 +6752,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 282
         }
@@ -6536,6 +6804,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6587,6 +6856,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6596,6 +6866,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6605,6 +6876,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6614,6 +6886,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "0",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6677,6 +6950,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 146
         },
@@ -6686,6 +6960,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6695,6 +6970,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6788,6 +7064,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6797,6 +7074,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6854,6 +7132,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "20",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 37
         },
@@ -6863,6 +7142,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6872,6 +7152,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -6965,6 +7246,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 45
         },
@@ -6974,6 +7256,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 148
         },
@@ -6983,6 +7266,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -6992,6 +7276,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7001,6 +7286,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7010,6 +7296,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -7139,6 +7426,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7148,6 +7436,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -7205,6 +7494,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7214,6 +7504,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7223,6 +7514,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -7232,6 +7524,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7241,6 +7534,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 78
         },
@@ -7250,6 +7544,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 219
         }
@@ -7313,6 +7608,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "5.5",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -7364,6 +7660,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 51
         }
@@ -7415,6 +7712,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 175
         }
@@ -7466,6 +7764,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7475,6 +7774,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7484,6 +7784,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -7541,6 +7842,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 157
         },
@@ -7550,6 +7852,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7559,6 +7862,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "5.5",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 121
         },
@@ -7568,6 +7872,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7577,6 +7882,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 63
         }
@@ -7706,6 +8012,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -7757,6 +8064,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 61
         },
@@ -7766,6 +8074,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7775,6 +8084,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7784,6 +8094,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 52
         },
@@ -7793,6 +8104,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 20
         }
@@ -7922,6 +8234,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -7931,6 +8244,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 178
         },
@@ -7940,6 +8254,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -8018,6 +8333,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8027,6 +8343,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8084,6 +8401,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8156,6 +8474,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 41
         },
@@ -8165,6 +8484,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8174,6 +8494,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 224
         },
@@ -8183,6 +8504,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8192,6 +8514,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 142
         },
@@ -8201,6 +8524,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8276,6 +8600,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 179
         },
@@ -8285,6 +8610,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8294,6 +8620,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 291
         },
@@ -8303,6 +8630,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 231
         },
@@ -8312,6 +8640,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 33
         },
@@ -8321,6 +8650,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 46
         }
@@ -8450,6 +8780,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8459,6 +8790,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8468,6 +8800,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8477,6 +8810,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8600,6 +8934,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 153
         },
@@ -8609,6 +8944,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8618,6 +8954,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8717,6 +9054,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -8726,6 +9064,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8735,6 +9074,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "5.5",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8744,6 +9084,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 48
         }
@@ -8816,6 +9157,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8825,6 +9167,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8834,6 +9177,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -8843,6 +9187,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 140
         },
@@ -8852,6 +9197,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 260
         },
@@ -8861,6 +9207,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -8957,6 +9304,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 119
         },
@@ -8966,6 +9314,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 143
         }
@@ -9044,6 +9393,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -9053,6 +9403,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 151
         },
@@ -9062,6 +9413,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9071,6 +9423,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9080,6 +9433,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9164,6 +9518,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9173,6 +9528,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 136
         },
@@ -9182,6 +9538,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9191,6 +9548,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9200,6 +9558,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 129
         },
@@ -9209,6 +9568,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 64
         }
@@ -9278,6 +9638,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 45
         }
@@ -9335,6 +9696,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 287
         },
@@ -9344,6 +9706,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9461,6 +9824,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9470,6 +9834,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 154
         }
@@ -9533,6 +9898,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9542,6 +9908,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9599,6 +9966,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9608,6 +9976,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9617,6 +9986,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 5
         },
@@ -9626,6 +9996,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9635,6 +10006,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9716,6 +10088,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9725,6 +10098,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9734,6 +10108,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9791,6 +10166,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 223
         },
@@ -9800,6 +10176,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9809,6 +10186,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9818,6 +10196,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9827,6 +10206,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -9917,6 +10297,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9926,6 +10307,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9935,6 +10317,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 6
         },
@@ -9944,6 +10327,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -9953,6 +10337,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10037,6 +10422,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10046,6 +10432,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10055,6 +10442,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 93
         },
@@ -10064,6 +10452,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -10073,6 +10462,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10157,6 +10547,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10166,6 +10557,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10175,6 +10567,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10184,6 +10577,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 160
         }
@@ -10253,6 +10647,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10310,6 +10705,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 13
         },
@@ -10319,6 +10715,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 37
         },
@@ -10328,6 +10725,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10337,6 +10735,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 144
         },
@@ -10346,6 +10745,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10355,6 +10755,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 202
         }
@@ -10430,6 +10831,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10439,6 +10841,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10448,6 +10851,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -10457,6 +10861,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10466,6 +10871,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10541,6 +10947,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10550,6 +10957,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10667,6 +11075,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 91
         },
@@ -10676,6 +11085,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10685,6 +11095,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10748,6 +11159,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10757,6 +11169,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10766,6 +11179,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 75
         },
@@ -10775,6 +11189,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10784,6 +11199,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10847,6 +11263,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10856,6 +11273,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10865,6 +11283,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 207
         },
@@ -10874,6 +11293,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "2.1",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -10883,6 +11303,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -10988,6 +11409,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -11099,6 +11521,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11108,6 +11531,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -11117,6 +11541,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11126,6 +11551,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11135,6 +11561,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 56
         },
@@ -11144,6 +11571,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -11207,6 +11635,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 56
         },
@@ -11216,6 +11645,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11225,6 +11655,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11234,6 +11665,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11243,6 +11675,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -11252,6 +11685,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 41
         }
@@ -11375,6 +11809,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11384,6 +11819,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -11456,6 +11892,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -11465,6 +11902,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11474,6 +11912,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 198
         },
@@ -11483,6 +11922,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 102
         },
@@ -11492,6 +11932,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 12
         },
@@ -11501,6 +11942,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -11564,6 +12006,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11573,6 +12016,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11582,6 +12026,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11591,6 +12036,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11600,6 +12046,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11609,6 +12056,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 107
         }
@@ -11708,6 +12156,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11717,6 +12166,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -11789,6 +12239,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11798,6 +12249,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "20",
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 209
         },
@@ -11807,6 +12259,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 181
         }
@@ -11870,6 +12323,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11879,6 +12333,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11888,6 +12343,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -11897,6 +12353,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 88
         },
@@ -11906,6 +12363,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -12005,6 +12463,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "10",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12014,6 +12473,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -12086,6 +12546,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 57
         },
@@ -12095,6 +12556,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12104,6 +12566,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "0",
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         },
@@ -12113,6 +12576,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12122,6 +12586,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12131,6 +12596,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -12209,6 +12675,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 147
         },
@@ -12218,6 +12685,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 83
         }
@@ -12281,6 +12749,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12290,6 +12759,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12299,6 +12769,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12308,6 +12779,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 222
         },
@@ -12317,6 +12789,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12326,6 +12799,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "100",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -12455,6 +12929,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12464,6 +12939,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -12557,6 +13033,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12566,6 +13043,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 197
         },
@@ -12575,6 +13053,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12584,6 +13063,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -12647,6 +13127,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12656,6 +13137,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 29
         },
@@ -12665,6 +13147,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12674,6 +13157,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12683,6 +13167,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 33
         }
@@ -12812,6 +13297,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12821,6 +13307,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 272
         }
@@ -12938,6 +13425,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "5.5",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 6
         },
@@ -12947,6 +13435,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": "10",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12956,6 +13445,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -12965,6 +13455,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 138
         },
@@ -12974,6 +13465,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13058,6 +13550,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13067,6 +13560,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13139,6 +13633,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13220,6 +13715,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13271,6 +13767,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13280,6 +13777,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13289,6 +13787,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 256
         },
@@ -13298,6 +13797,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 210
         },
@@ -13307,6 +13807,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13400,6 +13901,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13511,6 +14013,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13520,6 +14023,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 186
         }
@@ -13631,6 +14135,7 @@
           "taxRatePercent": "20",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13640,6 +14145,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": true,
           "modifiersExtraCents": 0
         }
@@ -13733,6 +14239,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 92
         },
@@ -13742,6 +14249,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": "0",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 116
         }
@@ -13829,6 +14337,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13838,6 +14347,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 165
         },
@@ -13847,6 +14357,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13856,6 +14367,7 @@
           "taxRatePercent": "5.5",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -13931,6 +14443,7 @@
           "taxRatePercent": "10",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13940,6 +14453,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -13949,6 +14463,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "33.33",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         }
@@ -14072,6 +14587,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": "20",
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 216
         },
@@ -14081,6 +14597,7 @@
           "taxRatePercent": "2.1",
           "takeawayRatePercent": null,
           "discountPercent": "0",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 0
         },
@@ -14090,6 +14607,7 @@
           "taxRatePercent": "0",
           "takeawayRatePercent": null,
           "discountPercent": "10",
+          "discountAmountCents": 0,
           "isComp": false,
           "modifiersExtraCents": 199
         }

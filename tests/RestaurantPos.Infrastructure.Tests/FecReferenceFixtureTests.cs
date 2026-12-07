@@ -74,8 +74,10 @@ public class FecReferenceFixtureTests
         new(10, "T01-000010", "2026-09-04T13:00:00.000Z", 800, 727, "{\"10\":73}", "{\"10\":727}", null, []),
         // Historique hors règle actuelle (HT signé trop bas) : reste négatif repris dans les plages cohérentes ; écriture déséquilibrée, comme au .NET.
         new(11, "T01-000011", "2026-09-05T10:00:00.000Z", 2100, 1800, "{\"0\":0,\"10\":100,\"20\":200}", null, null, [new(PaymentMethod.CreditCard, 2100, 2100, 0)]),
+        // Reçu version 4, ligne 3 × 2,50 − 2,00 de remise en montant : le FEC ne reprend que le net (5,50 TTC).
+        new(12, "T01-000012", "2026-09-05T12:00:00.000Z", 550, 500, "{\"10\":50}", "{\"10\":500}", null, [new(PaymentMethod.CreditCard, 550, 550, 0)]),
         // Après septembre ; facturation chambre (seul l'iPad en écrit) : compte 411000.
-        new(12, "T01-000012", "2026-10-01T00:00:00.000Z", 600, 500, "{\"20\":100}", "{\"20\":500}", null, [new(PaymentMethod.RoomCharge, 600, 600, 0)]),
+        new(13, "T01-000013", "2026-10-01T00:00:00.000Z", 600, 500, "{\"20\":100}", "{\"20\":500}", null, [new(PaymentMethod.RoomCharge, 600, 600, 0)]),
     ];
 
     private static List<Export> Exports() =>

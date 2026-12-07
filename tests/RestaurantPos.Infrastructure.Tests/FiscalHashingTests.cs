@@ -107,6 +107,29 @@ public class FiscalHashingTests
     }
 
     [Fact]
+    public void V4_SignsTheLineDiscountAmount()
+    {
+        var plain = V2Receipt();
+        plain.HashVersion = 4;
+        var discounted = V2Receipt();
+        discounted.HashVersion = 4;
+        discounted.Lines[0].DiscountAmountCents = 200;
+        FiscalHashing.ReceiptHash(discounted).Should().NotBe(FiscalHashing.ReceiptHash(plain));
+        string v3 = FiscalHashing.ReceiptCanonicalV3(discounted);
+        FiscalHashing.ReceiptCanonicalV4(discounted).Should().Be("1:4" + v3[3..] + "3:200");
+    }
+
+    [Fact]
+    public void V3_ReceiptStillVerifiesWithItsFormula()
+    {
+        var r = V2Receipt();
+        r.HashVersion = 3;
+        string before = FiscalHashing.ReceiptHash(r);
+        r.Lines[0].DiscountAmountCents = 200;
+        FiscalHashing.ReceiptHash(r).Should().Be(before).And.Be(FiscalHashing.ComputeSha256(FiscalHashing.ReceiptCanonicalV3(r)));
+    }
+
+    [Fact]
     public void ReceiptHash_Version2_IgnoresPaidQuantityAndSharedBy()
     {
         var r = V2Receipt();

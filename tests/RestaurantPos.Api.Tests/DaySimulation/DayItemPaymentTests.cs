@@ -42,12 +42,12 @@ public class DayItemPaymentTests(DayFixture day) : IClassFixture<DayFixture>
     }
 
     [Fact]
-    public async Task ItemPaymentReceipts_AreVersion3_WithPaidQuantityAndSharedBy_AndRecomputeSignatures()
+    public async Task ItemPaymentReceipts_AreVersion4_WithPaidQuantityAndSharedBy_AndRecomputeSignatures()
     {
         var receipts = await ByItemReceiptsAsync();
         foreach (var r in receipts)
         {
-            r.HashVersion.Should().Be(3, r.ReceiptNumber);
+            r.HashVersion.Should().Be(4, r.ReceiptNumber);
             FiscalHashing.ReceiptHash(r).Should().Be(r.SignatureHash, r.ReceiptNumber);
             r.Lines.Where(l => l.PaidQuantity > 0).Should().OnlyContain(l => l.SharedBy >= 1 && l.SharedBy <= 12 && l.PaidQuantity <= l.Quantity);
         }

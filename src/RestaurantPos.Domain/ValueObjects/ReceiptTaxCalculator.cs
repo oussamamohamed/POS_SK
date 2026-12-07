@@ -16,7 +16,7 @@ public sealed record ReceiptTax(
 /// <summary>Ligne figée d'un reçu. <c>Line*</c> : net de la ligne entière (remises réparties) ; <c>Covered*</c> : part de ce reçu.</summary>
 public sealed record ReceiptLineDraft(
     int LineNumber, Guid OrderItemId, string Label, string Details, int Quantity, long UnitPriceCents, decimal DiscountPercent,
-    bool IsComp, decimal TaxRatePercent, long LineTtcCents, long LineHtCents, long CoveredTtcCents, long CoveredHtCents,
+    long DiscountAmountCents, bool IsComp, decimal TaxRatePercent, long LineTtcCents, long LineHtCents, long CoveredTtcCents, long CoveredHtCents,
     int PaidQuantity = 0, int SharedBy = 1);
 
 /// <summary>
@@ -165,7 +165,7 @@ public static class ReceiptTaxCalculator
             var rate = order.GetEffectiveTaxRate(item) / 1.0000000000000000000000000000m;
             return new ReceiptLineDraft(
                 i + 1, item.Id, item.ProductName, string.Join(", ", item.SelectedModifiers), item.Quantity,
-                (item.UnitPrice + item.ModifiersPriceExtra).AmountInCents, item.DiscountPercent, item.IsComp, rate,
+                (item.UnitPrice + item.ModifiersPriceExtra).AmountInCents, item.DiscountPercent, item.DiscountAmountCents, item.IsComp, rate,
                 nets[i], TaxBreakdownItem.Calculate(rate, nets[i]).TaxableBaseCents, covered[i], coveredHt[i],
                 chosen?.GetValueOrDefault(item.Id)?.Quantity ?? 0, chosen?.GetValueOrDefault(item.Id)?.SharedBy ?? 1);
         }).ToList();

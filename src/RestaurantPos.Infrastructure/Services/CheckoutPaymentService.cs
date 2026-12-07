@@ -148,13 +148,14 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     HtBreakdownJson = ReceiptTaxCalculator.ToJson(receiptTax.HtByRate),
                     PreviousSignatureHash = prevHash,
                     CreatedAtUtc = now,
-                    HashVersion = 3,
+                    HashVersion = 4,
                     ContextJson = context.ToJson()
                 };
                 fiscalReceipt.Lines.AddRange(receiptTax.Lines.Select(l => new FiscalReceiptLine
                 {
                     ReceiptId = fiscalReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
-                    Quantity = l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
+                    Quantity = l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent,
+                    DiscountAmountCents = l.DiscountAmountCents, IsComp = l.IsComp,
                     TaxRatePercent = l.TaxRatePercent, LineTtcCents = l.LineTtcCents, LineHtCents = l.LineHtCents,
                     CoveredTtcCents = l.CoveredTtcCents, CoveredHtCents = l.CoveredHtCents, PaidQuantity = l.PaidQuantity, SharedBy = l.SharedBy
                 }));
@@ -298,13 +299,14 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                     PreviousSignatureHash = prevHash,
                     CreatedAtUtc = now,
                     VoidedReceiptId = original.Id,
-                    HashVersion = 3,
+                    HashVersion = 4,
                     ContextJson = contextJson
                 };
                 voidReceipt.Lines.AddRange(original.Lines.Select(l => new FiscalReceiptLine
                 {
                     ReceiptId = voidReceipt.Id, LineNumber = l.LineNumber, OrderItemId = l.OrderItemId, Label = l.Label, Details = l.Details,
-                    Quantity = -l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent, IsComp = l.IsComp,
+                    Quantity = -l.Quantity, UnitPriceCents = l.UnitPriceCents, DiscountPercent = l.DiscountPercent,
+                    DiscountAmountCents = l.DiscountAmountCents, IsComp = l.IsComp,
                     TaxRatePercent = l.TaxRatePercent, LineTtcCents = -l.LineTtcCents, LineHtCents = -l.LineHtCents,
                     CoveredTtcCents = -l.CoveredTtcCents, CoveredHtCents = -l.CoveredHtCents, PaidQuantity = -l.PaidQuantity, SharedBy = l.SharedBy
                 }));

@@ -98,7 +98,7 @@ public class PayByItemApiTests : IDisposable
 
         var receipt = (await ReceiptsAsync(s.OrderId)).Single();
         receipt.TotalTtcAmount.AmountInCents.Should().Be(800);
-        receipt.HashVersion.Should().Be(3);
+        receipt.HashVersion.Should().Be(4);
         var bottle = receipt.Lines.Single(l => l.OrderItemId == s.Bottle);
         (bottle.CoveredTtcCents, bottle.PaidQuantity, bottle.SharedBy).Should().Be((800L, 1, 3));
         receipt.Lines.Where(l => l.OrderItemId != s.Bottle).Should().OnlyContain(l => l.CoveredTtcCents == 0 && l.PaidQuantity == 0 && l.SharedBy == 1);

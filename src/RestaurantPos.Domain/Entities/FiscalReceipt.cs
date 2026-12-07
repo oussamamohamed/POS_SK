@@ -88,6 +88,9 @@ public class FiscalReceiptLine
 
     /// <summary>Nombre de convives qui se partagent ces unités (1 par défaut). Signé à partir de la version 3.</summary>
     public int SharedBy { get; set; } = 1;
+
+    /// <summary>Remise en montant TTC sur la ligne entière (0 sinon ; positive aussi sur un avoir). Signée à partir de la version 4.</summary>
+    public long DiscountAmountCents { get; set; }
 }
 
 public class DailyFiscalClosure

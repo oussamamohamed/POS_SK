@@ -27,6 +27,7 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
 - **Portée** : partitionnée par terminal (`terminalId`).
 - **Version 2** : `2`, précédent, terminal, séquence, numéro, commande, reçu annulé, TTC, HT, date, TVA par taux, HT par taux, en-tête figé (`ContextJson`), puis les règlements et les lignes (`FiscalReceiptLines`), chacun précédés de leur nombre.
 - **Version 3** : identique à la version 2 avec `3` en premier champ et, à la fin de chaque ligne, `PaidQuantity` (unités choisies lors d'un paiement par article, 0 sinon) puis `SharedBy` (convives, 1 par défaut). L'annulation reprend `SharedBy` et nie `PaidQuantity`.
+- **Version 4** : identique à la version 3 avec `4` en premier champ et, à la fin de chaque ligne, `DiscountAmountCents` (remise en montant TTC sur la ligne entière, 0 sinon). L'annulation la reprend positive alors que `LineTtcCents` est nié.
 - **Formule version 1** :
   ```
   SHA256(previousHash|terminalId|sequenceNumber|amountCents|timestampUtc:O|taxBreakdownJson)

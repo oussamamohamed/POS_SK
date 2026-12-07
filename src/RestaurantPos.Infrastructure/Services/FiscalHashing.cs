@@ -30,7 +30,8 @@ public static class FiscalHashing
     public static string ReceiptHash(FiscalReceipt r)
     {
         ArgumentNullException.ThrowIfNull(r);
-        return r.HashVersion >= 3 ? ComputeSha256(ReceiptCanonicalV3(r))
+        return r.HashVersion >= 4 ? ComputeSha256(ReceiptCanonicalV4(r))
+            : r.HashVersion >= 3 ? ComputeSha256(ReceiptCanonicalV3(r))
             : r.HashVersion >= 2 ? ComputeSha256(ReceiptCanonicalV2(r))
             : ComputeReceiptHash(r.PreviousSignatureHash, r.TerminalId, r.SequenceNumber, r.TotalTtcAmount.AmountInCents, r.CreatedAtUtc, r.TaxBreakdownJson);
     }
@@ -48,6 +49,9 @@ public static class FiscalHashing
 
     /// <summary>Version 3 : version 2 avec, à la fin de chaque ligne, <c>PaidQuantity</c> et <c>SharedBy</c> (paiement par article).</summary>
     public static string ReceiptCanonicalV3(FiscalReceipt r) => ReceiptCanonical(r, 3);
+
+    /// <summary>Version 4 : version 3 avec, à la fin de chaque ligne, <c>DiscountAmountCents</c> (remise en montant).</summary>
+    public static string ReceiptCanonicalV4(FiscalReceipt r) => ReceiptCanonical(r, 4);
 
     private static string ReceiptCanonical(FiscalReceipt r, int version)
     {
@@ -70,6 +74,11 @@ public static class FiscalHashing
             if (version >= 3)
             {
                 Add(text, l.PaidQuantity, l.SharedBy);
+            }
+
+            if (version >= 4)
+            {
+                Add(text, l.DiscountAmountCents);
             }
         }
 

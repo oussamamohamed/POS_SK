@@ -130,6 +130,7 @@ public class FiscalReferenceFixtureTests
                 taxRatePercent = FiscalScenarios.Rate(l.Rate),
                 takeawayRatePercent = l.TakeawayRate is { } t ? FiscalScenarios.Rate(t) : null,
                 discountPercent = FiscalScenarios.Rate(l.DiscountPercent),
+                discountAmountCents = l.DiscountAmountCents,
                 isComp = l.IsComp,
                 modifiersExtraCents = l.ModifiersExtraCents,
             }).ToList(),
