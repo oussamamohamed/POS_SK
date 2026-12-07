@@ -118,7 +118,7 @@ public protocol PosAPI: Sendable {
     func applyDiscount(orderId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws
     func removeDiscount(orderId: UUID) async throws
     func compItem(orderId: UUID, lineId: UUID, reason: String, operatorId: UUID?) async throws
-    /// Remise en % sur une ligne ; `percent == 0` la retire.
+    /// Remise sur une ligne, en % (`.percentage`) ou en montant TTC (`.fixedAmount`) ; `value == 0` la retire.
     func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws
     /// Annule `quantity` unités d'une ligne envoyée (manager ou admin, `reason` obligatoire, bon d'annulation en cuisine)
     /// ou corrige une ligne non envoyée (tout opérateur, sans motif ni trace). Refus : 409 si la commande a un reçu non annulé.

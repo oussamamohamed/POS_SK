@@ -64,6 +64,16 @@ struct TicketStorePayByItemTests {
         #expect(model.ticket.lines[0].discountAmount == .zero && model.ticket.lines[0].discountPercent == 10)
     }
 
+    @Test func capturedServerOrdersSupportTheLineAmountDiscount() async throws {
+        for name in ["table_order", "table_order_discounted", "active_order_by_item"] {
+            let order = try PosJSON.makeDecoder().decode(ActiveOrder.self, from: ContractDecodingTests.fixture(name))
+            #expect(order.lines.allSatisfy { $0.discountAmount == .zero }, "\(name) : discountAmount 0 comme le serveur")
+            let (model, _) = await makeModel()
+            model.ticket.hydrate(order)
+            #expect(model.ticket.supportsLineAmountDiscount, "\(name)")
+        }
+    }
+
     @Test func supportIsFalseWhenServerOmitsDiscountAmount() async {
         let (model, _) = await makeModel()
         let line = OrderLine(productId: UUID(), productName: "A", quantity: 1, unitPrice: Money(cents: 100), taxRatePercent: 10)
