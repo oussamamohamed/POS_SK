@@ -1901,6 +1901,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 isDispatched: false,
                 isComp: false,
                 discountPercent: 0,
+                discountAmount: 0,
                 isHappyHourApplied: isHhApplied,
                 originalUnitPrice: originalUnitPrice,
                 appliedHappyHourScheduleId: scheduleId,
@@ -2123,6 +2124,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             isDispatched: line.isDispatched,
             isComp: line.isComp || false,
             discountPercent: line.discountPercent || 0,
+            discountAmount: line.discountAmount || 0,
             isHappyHourApplied: line.isHappyHourApplied || false,
             originalUnitPrice: line.originalUnitPrice || null,
             appliedHappyHourScheduleId: line.appliedHappyHourScheduleId || null,
@@ -2187,6 +2189,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             let lineTtc = item.isComp ? 0 : (unitPrice * item.quantity);
             if (item.discountPercent > 0 && !item.isComp) {
                 lineTtc = lineTtc * (1.0 - (item.discountPercent / 100.0));
+            } else if (item.discountAmount > 0 && !item.isComp) {
+                lineTtc = Math.max(0, lineTtc - Number(item.discountAmount));
             }
 
             const isTakeaway = isTakeawayMode();
@@ -2207,7 +2211,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ${item.isHappyHourApplied ? `<span class="cart-item-badge-hh" title="${t('order.hh_badge_title')}">🍻 [HH]</span>` : ''}
                         <span class="course-badge ${escapeHtml(courseClass)}" data-idx="${index}" title="${t('order.course_badge_title')}">${courseLabel(item.course || 'Direct')}</span>
                         ${item.isComp ? `<span class="comp-badge">${t('order.comp_badge')}</span>` : ''}
-                        ${!item.isComp && item.discountPercent > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountPercent)}%</span>` : ''}
+                        ${!item.isComp && item.discountPercent > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountPercent)}%</span>` : ''}${!item.isComp && item.discountAmount > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountAmount).toFixed(2)} €</span>` : ''}
                         ${item.isDispatched
                             ? `<span class="badge-dispatched" title="${t('order.dispatched_badge_title')}">${t('order.dispatched_badge')}</span>`
                             : item.lineId
@@ -2268,7 +2272,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         if (draft) {
                             draft.quantity += 1;
                         } else {
-                            state.cart.push({ ...item, product: { ...item.product }, modifiers: [...(item.modifiers || [])], lineId: null, quantity: 1, isDispatched: false, isComp: false, discountPercent: 0, kitchenComment: '' });
+                            state.cart.push({ ...item, product: { ...item.product }, modifiers: [...(item.modifiers || [])], lineId: null, quantity: 1, isDispatched: false, isComp: false, discountPercent: 0, discountAmount: 0, kitchenComment: '' });
                         }
                     } else {
                         item.quantity += 1;
@@ -2627,12 +2631,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         elements.selectDiscountTarget.addEventListener('change', () => {
             const target = elements.selectDiscountTarget.value;
             const isComp = target.startsWith('comp:');
-            const isLine = target.startsWith('pct:'); // remise de ligne : pourcentage seulement (le montant demanderait un reçu v4)
             elements.groupDiscountType.style.display = isComp ? 'none' : 'flex';
             elements.groupDiscountValue.style.display = isComp ? 'none' : 'flex';
-            document.querySelectorAll('#groupDiscountType [data-disc-type="Fixed"]').forEach(b => { b.style.display = isLine ? 'none' : ''; });
-            elements.selectDiscountUnit.disabled = isLine;
-            if (isLine) elements.selectDiscountUnit.value = 'Percentage';
         });
 
         document.querySelectorAll('#groupDiscountType .btn-cap-quick').forEach(btn => {
@@ -2652,7 +2652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (state.activeOrderId) {
                 const target = elements.selectDiscountTarget.value;
                 const res = target.startsWith('pct:')
-                    ? await postLineDiscount(target.slice(4), 0, '')
+                    ? await postLineDiscount(target.slice(4), 0, 0, '')
                     : await fetch(`/api/orders/${state.activeOrderId}/discount`, { method: 'DELETE' });
                 if (res.ok) {
                     state.globalDiscount = null;
@@ -2698,10 +2698,11 @@ document.addEventListener('DOMContentLoaded', async () => {
                         await showServerError(res, 'order.discount_apply_error');
                     }
                 } else if (target.startsWith('pct:')) {
+                    const type = elements.selectDiscountUnit.value === 'Percentage' ? 0 : 1;
                     const val = Math.round(parseFloat(elements.inputDiscountVal.value) * 100) / 100;
-                    const res = await postLineDiscount(target.slice(4), val, reason);
+                    const res = await postLineDiscount(target.slice(4), type, val, reason);
                     if (res.ok) {
-                        showToast(t('order.discount_applied_toast', { val: val, unit: '%' }), 'success');
+                        showToast(t('order.discount_applied_toast', { val: val, unit: type === 0 ? '%' : '€' }), 'success');
                     } else {
                         await showServerError(res, 'order.discount_apply_error');
                     }
@@ -3171,11 +3172,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     /** TTC d'une ligne en centimes, remise de ligne comprise (0 si offerte). */
-    function postLineDiscount(lineId, percent, reason) {
+    function postLineDiscount(lineId, type, value, reason) {
         return fetch(`/api/orders/${state.activeOrderId}/items/${lineId}/discount`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ percent, reason })
+            body: JSON.stringify({ type, value, reason, percent: type === 0 ? value : undefined })
         });
     }
 
@@ -3183,6 +3184,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (item.isComp) return 0;
         const unitCents = Math.round(Number(item.product.price || 0) * 100) + Math.round(Number(item.modifiersPriceExtra || 0) * 100);
         const line = unitCents * item.quantity;
+        if (item.discountAmount > 0) return Math.max(0, line - Math.round(Number(item.discountAmount) * 100));
         return item.discountPercent > 0 ? Math.max(0, discountedCents(line, item.discountPercent)) : line;
     }
 

@@ -776,7 +776,7 @@
   "order.discount_reason_vip": "VIP / Management",
   "order.discount_removed_toast": "Discount removed",
   "order.discount_target_comp": "Comp: {qty}x {name} ({total} €)",
-  "order.discount_target_line": "Discount %: {qty}x {name} ({total} €)",
+  "order.discount_target_line": "Discount: {qty}x {name} ({total} €)",
   "order.discount_target_global": "Global Discount on the Bill",
   "order.discount_target_label": "Discount Target:",
   "order.discount_title": "Apply a discount or comp an item",

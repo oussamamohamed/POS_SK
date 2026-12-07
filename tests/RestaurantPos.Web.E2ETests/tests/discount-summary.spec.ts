@@ -67,7 +67,6 @@ test('une remise en % sur un seul article baisse ce seul article et se retire', 
   await page.click('#btnDiscountModal'); // enregistre le brouillon : les lignes ont un identifiant
   const target = page.locator('#selectDiscountTarget');
   await target.selectOption({ index: 1 }); // « Remise % » de la première ligne
-  await expect(page.locator('#groupDiscountType [data-disc-type="Fixed"]').first()).toBeHidden();
   await page.locator('#inputDiscountVal').fill('50');
   await page.locator('#formApplyDiscount button[type="submit"]').click();
 
@@ -77,6 +76,43 @@ test('une remise en % sur un seul article baisse ce seul article et se retire', 
   const unit = Math.round(parseFloat((await row.locator('.cart-item-meta').innerText()).split('€')[0].replace(',', '.')) * 100);
   const ttc = await cents(page, '#summaryTtc');
   expect(ttc).toBe(ttcBefore - (unit - Math.round(unit * 0.5)));
+  expect((await cents(page, '#summaryHt')) + (await cents(page, '#summaryVat'))).toBe(ttc);
+
+  await page.click('#btnDiscountModal');
+  await target.selectOption({ index: 1 });
+  await page.click('#btnResetDiscount');
+  await expect(row.locator('.line-discount-badge')).toHaveCount(0);
+  expect(await cents(page, '#summaryTtc')).toBe(ttcBefore);
+
+  await page.reload();
+  await loginWithPin(page);
+  await settleCounter(page);
+});
+
+test('une remise en € sur un seul article baisse ce seul article et se retire', async ({ page }) => {
+  await pairTill(page);
+  await loginWithPin(page);
+  await settleCounter(page);
+  await page.reload();
+  await loginWithPin(page);
+  const cards = page.locator('#productsGrid .product-card:not(:has-text("Options"))');
+  await cards.nth(0).click();
+  await cards.nth(1).click();
+  const ttcBefore = await cents(page, '#summaryTtc');
+
+  await page.click('#btnDiscountModal');
+  const target = page.locator('#selectDiscountTarget');
+  await target.selectOption({ index: 1 });
+  await expect(page.locator('#groupDiscountType [data-disc-type="Fixed"]').first()).toBeVisible();
+  await page.locator('#inputDiscountVal').fill('1');
+  await page.locator('#selectDiscountUnit').selectOption('FixedAmount');
+  await page.locator('#formApplyDiscount button[type="submit"]').click();
+
+  const row = page.locator('.cart-item-row').first();
+  await expect(row.locator('.line-discount-badge')).toHaveText('-1.00 €');
+  await expect(page.locator('#summaryDiscountRow')).toBeHidden();
+  const ttc = await cents(page, '#summaryTtc');
+  expect(ttc).toBe(ttcBefore - 100);
   expect((await cents(page, '#summaryHt')) + (await cents(page, '#summaryVat'))).toBe(ttc);
 
   await page.click('#btnDiscountModal');

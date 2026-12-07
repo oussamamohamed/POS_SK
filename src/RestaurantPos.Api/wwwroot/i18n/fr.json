@@ -776,7 +776,7 @@
   "order.discount_reason_vip": "VIP / Direction",
   "order.discount_removed_toast": "Remise supprimée",
   "order.discount_target_comp": "Offrir : {qty}x {name} ({total} €)",
-  "order.discount_target_line": "Remise % : {qty}x {name} ({total} €)",
+  "order.discount_target_line": "Remise : {qty}x {name} ({total} €)",
   "order.discount_target_global": "Remise Globale sur la Note",
   "order.discount_target_label": "Cible de la Remise :",
   "order.discount_title": "Appliquer une remise ou offrir un article",

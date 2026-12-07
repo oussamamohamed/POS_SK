@@ -776,7 +776,7 @@
   "order.discount_reason_vip": "VIP / الإدارة",
   "order.discount_removed_toast": "تم حذف الخصم",
   "order.discount_target_comp": "مجاني: {qty}x {name} ({total} €)",
-  "order.discount_target_line": "خصم %: {qty}x {name} ({total} €)",
+  "order.discount_target_line": "خصم: {qty}x {name} ({total} €)",
   "order.discount_target_global": "خصم شامل على الفاتورة",
   "order.discount_target_label": "هدف الخصم:",
   "order.discount_title": "تطبيق خصم أو تقديم صنف مجانًا",
