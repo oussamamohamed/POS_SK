@@ -305,6 +305,7 @@ public static class HospitalityEndpoints
                                 ProductId = i.ProductId,
                                 ProductName = $"[RÉCLAME SUITE] {i.ProductName}",
                                 Quantity = i.Quantity,
+                                SeatNumber = i.SeatNumber,
                                 ModifiersSummary = i.SelectedModifiers.Count > 0 ? string.Join(", ", i.SelectedModifiers) : null
                             }).ToList()
                         };

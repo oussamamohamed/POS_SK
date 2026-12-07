@@ -14,7 +14,8 @@ public record KitchenTicketItemDto(
     string? ModifiersSummary,
     string? KitchenComment,
     TicketItemStatus Status,
-    int CancelledQuantity = 0);
+    int CancelledQuantity = 0,
+    int? SeatNumber = null);
 
 public record KitchenTicketDto(
     Guid TicketId,

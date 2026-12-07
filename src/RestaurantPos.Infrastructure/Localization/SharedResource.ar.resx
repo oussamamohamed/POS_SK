@@ -457,6 +457,9 @@
   <data name="kitchen_ticket.comment" xml:space="preserve">
     <value>ملاحظة: {comment}</value>
   </data>
+  <data name="kitchen_ticket.seat" xml:space="preserve">
+    <value>مقعد {seat}</value>
+  </data>
   <data name="kitchen_ticket.cancellation_title" xml:space="preserve">
     <value>*** إلغاء ***</value>
   </data>

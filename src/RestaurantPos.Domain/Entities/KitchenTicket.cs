@@ -48,6 +48,9 @@ public class KitchenTicketItem
 
     /// <summary>Quantité annulée après l'envoi ; l'article passe à <see cref="TicketItemStatus.Cancelled"/> quand elle atteint <see cref="Quantity"/>.</summary>
     public int CancelledQuantity { get; set; }
+
+    /// <summary>Siège de la ligne au moment de l'envoi (copie de <c>OrderItem.SeatNumber</c>, figée : une ligne envoyée ne change plus de siège).</summary>
+    public int? SeatNumber { get; set; }
     public string? ModifiersSummary { get; set; }
     public string? KitchenComment { get; set; }
     public TicketItemStatus Status { get; set; } = TicketItemStatus.Pending;

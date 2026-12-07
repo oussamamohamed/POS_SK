@@ -463,6 +463,9 @@
   <data name="kitchen_ticket.comment" xml:space="preserve">
     <value>Note: {comment}</value>
   </data>
+  <data name="kitchen_ticket.seat" xml:space="preserve">
+    <value>S{seat}</value>
+  </data>
   <data name="kitchen_ticket.cancellation_title" xml:space="preserve">
     <value>*** CANCELLATION ***</value>
   </data>

@@ -95,6 +95,7 @@ public class KitchenRoutingService : IKitchenRoutingService
                     Quantity = item.Quantity,
                     ModifiersSummary = string.Join(", ", item.SelectedModifiers),
                     KitchenComment = item.KitchenComment,
+                    SeatNumber = item.SeatNumber,
                     Status = TicketItemStatus.Pending
                 });
             }
@@ -117,7 +118,8 @@ public class KitchenRoutingService : IKitchenRoutingService
                     i.Quantity,
                     i.ModifiersSummary,
                     i.KitchenComment,
-                    i.Status
+                    i.Status,
+                    SeatNumber: i.SeatNumber
                 )).ToList()
             ));
         }
@@ -173,7 +175,8 @@ public class KitchenRoutingService : IKitchenRoutingService
                 i.ModifiersSummary,
                 i.KitchenComment,
                 i.Status,
-                i.CancelledQuantity
+                i.CancelledQuantity,
+                i.SeatNumber
             )).ToList()
         );
     }
@@ -215,7 +218,8 @@ public class KitchenRoutingService : IKitchenRoutingService
                 i.ModifiersSummary,
                 i.KitchenComment,
                 i.Status,
-                i.CancelledQuantity
+                i.CancelledQuantity,
+                i.SeatNumber
             )).ToList()
         );
     }

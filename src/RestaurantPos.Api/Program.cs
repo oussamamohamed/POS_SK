@@ -599,6 +599,7 @@ public partial class Program
             ApplySchema(dbContext, schemaLog, "ALTER TABLE OrderItems ADD COLUMN DiscountAmountCents INTEGER NOT NULL DEFAULT 0;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE OrderItems ADD COLUMN SeatNumber INTEGER NULL;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN CancelledQuantity INTEGER NOT NULL DEFAULT 0;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN SeatNumber INTEGER NULL;");
             ApplySchema(dbContext, schemaLog, @"CREATE TABLE IF NOT EXISTS OrderLineVoids (
                 Id TEXT PRIMARY KEY,
                 OrderId TEXT NOT NULL,

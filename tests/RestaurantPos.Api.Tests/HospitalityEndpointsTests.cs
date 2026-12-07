@@ -73,6 +73,31 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
     }
 
     [Fact]
+    public async Task KitchenTickets_ExposeSeat()
+    {
+        var (c, table, orderId, itemId) = await SeatSetupAsync();
+        (await SetSeatAsync(c, orderId, itemId, 2)).EnsureSuccessStatusCode();
+        (await c.PostAsync($"/api/tables/{table}/dispatch", null)).EnsureSuccessStatusCode();
+        var tickets = await c.GetFromJsonAsync<List<JsonElement>>("/api/kds/tickets");
+        tickets!.Where(t => t.GetProperty("orderId").GetGuid() == orderId)
+            .SelectMany(t => t.GetProperty("items").EnumerateArray())
+            .Should().ContainSingle().Which.GetProperty("seatNumber").GetInt32().Should().Be(2);
+    }
+
+    [Fact]
+    public async Task SetSeat_ThenDispatch_KitchenTicketHasNewSeat()
+    {
+        var (c, table, orderId, itemId) = await SeatSetupAsync();
+        (await SetSeatAsync(c, orderId, itemId, 1)).EnsureSuccessStatusCode();
+        (await SetSeatAsync(c, orderId, itemId, 2)).EnsureSuccessStatusCode();
+        (await c.PostAsync($"/api/tables/{table}/dispatch", null)).EnsureSuccessStatusCode();
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        (await db.KitchenTickets.Include(t => t.Items).Where(t => t.OrderId == orderId).SelectMany(t => t.Items).SingleAsync())
+            .SeatNumber.Should().Be(2);
+    }
+
+    [Fact]
     public async Task SetSeat_Null_ClearsSeat()
     {
         var (c, table, orderId, itemId) = await SeatSetupAsync();

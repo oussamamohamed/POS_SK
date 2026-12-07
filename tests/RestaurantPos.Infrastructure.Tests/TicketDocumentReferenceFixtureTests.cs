@@ -361,6 +361,10 @@ public class TicketDocumentReferenceFixtureTests
             Kitchen("kitchen_table_courses", "fr", table,
                 SampleKitchen("Paul", 4, "2025-01-15T19:45:00.000Z",
                     ("Salade César", 1, Salad, null, null), ("Tiramisu", 1, Tiramisu, null, "Bougie"), ("Café", 1, Coffee, "Serré", null), ("Plat disparu", 3, Absent, null, null))),
+            // Siège : mention après le nom de l'article ; un bon sans siège (anciens bons, ligne sans siège) n'en affiche aucune.
+            Kitchen("kitchen_seat_fr", "fr", table,
+                WithSeat(SampleKitchen("Paul", 4, "2025-01-15T19:45:00.000Z", ("Salade César", 1, Salad, null, null), ("Tiramisu", 1, Tiramisu, null, null)), 0, 2)),
+            Kitchen("kitchen_seat_ar", "ar", ar, WithSeat(SampleKitchen("ليلى", 2, "2025-07-15T20:05:00.000Z", ("Burger maison", 1, Burger, null, null)), 0, 12)),
             Kitchen("kitchen_ar", "ar", ar, SampleKitchen("ليلى", 2, "2025-07-15T20:05:00.000Z", ("Burger maison", 1, Burger, "بدون بصل", null))),
             // Option « allergènes sur le ticket » : déclaré avec allergènes, déclaré sans allergène (rien), non renseigné, produit inconnu du catalogue, mention légale.
             Kitchen("kitchen_allergens_fr", "fr", table,
@@ -527,6 +531,12 @@ public class TicketDocumentReferenceFixtureTests
             })]
         };
 
+    private static KitchenTicket WithSeat(KitchenTicket ticket, int index, int seat)
+    {
+        ticket.Items[index].SeatNumber = seat;
+        return ticket;
+    }
+
     private static FiscalReceipt FrozenReceipt(Order order, string number, string createdAt, int sign, string company, string certificate)
     {
         var receipt = SampleReceipt(order, number, createdAt);
@@ -539,9 +549,16 @@ public class TicketDocumentReferenceFixtureTests
             var total = sign * item.CalculateTotalTtc().AmountInCents;
             receipt.Lines.Add(new FiscalReceiptLine
             {
-                LineNumber = ++position, Label = item.ProductName, Details = string.Join(", ", item.SelectedModifiers), Quantity = sign * item.Quantity,
-                UnitPriceCents = item.UnitPrice.AmountInCents + item.ModifiersPriceExtra.AmountInCents, TaxRatePercent = position == 1 ? 5.5m : 10m,
-                LineTtcCents = total, LineHtCents = total * 10 / 11, CoveredTtcCents = total, CoveredHtCents = total * 10 / 11
+                LineNumber = ++position,
+                Label = item.ProductName,
+                Details = string.Join(", ", item.SelectedModifiers),
+                Quantity = sign * item.Quantity,
+                UnitPriceCents = item.UnitPrice.AmountInCents + item.ModifiersPriceExtra.AmountInCents,
+                TaxRatePercent = position == 1 ? 5.5m : 10m,
+                LineTtcCents = total,
+                LineHtCents = total * 10 / 11,
+                CoveredTtcCents = total,
+                CoveredHtCents = total * 10 / 11
             });
         }
 
@@ -642,7 +659,8 @@ public class TicketDocumentReferenceFixtureTests
             productName = i.ProductName,
             productId = i.ProductId.ToString("D"),
             modifiersSummary = i.ModifiersSummary,
-            kitchenComment = i.KitchenComment
+            kitchenComment = i.KitchenComment,
+            seatNumber = i.SeatNumber
         }).ToArray()
     };
 
