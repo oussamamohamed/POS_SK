@@ -70,10 +70,12 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
     /// Net de la ligne (remises comprises) et part déjà couverte par les reçus actifs ; nil pour un serveur antérieur.
     public var netAmount: Money?
     public var paidAmount: Money?
+    /// Siège (1..99) ; nil = ligne commune ou serveur antérieur.
+    public var seatNumber: Int?
 
     public var id: UUID { lineId }
 
-    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money? = nil, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil, netAmount: Money? = nil, paidAmount: Money? = nil) {
+    public init(lineId: UUID = UUID(), productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String? = nil, isDispatched: Bool = false, modifiersSummary: [String] = [], course: CourseType = .direct, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money? = nil, modifiersPriceExtra: Money = .zero, taxRateTakeawayPercent: Decimal? = nil, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, appliedHappyHourScheduleId: UUID? = nil, netAmount: Money? = nil, paidAmount: Money? = nil, seatNumber: Int? = nil) {
         self.lineId = lineId
         self.productId = productId
         self.productName = productName
@@ -94,6 +96,7 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         self.appliedHappyHourScheduleId = appliedHappyHourScheduleId
         self.netAmount = netAmount
         self.paidAmount = paidAmount
+        self.seatNumber = seatNumber
     }
 
     public init(from decoder: Decoder) throws {
@@ -119,6 +122,7 @@ public struct OrderLine: Codable, Identifiable, Hashable, Sendable {
         appliedHappyHourScheduleId = try c.decodeIfPresent(UUID.self, forKey: .appliedHappyHourScheduleId)
         netAmount = try c.decodeIfPresent(Money.self, forKey: .netAmount)
         paidAmount = try c.decodeIfPresent(Money.self, forKey: .paidAmount)
+        seatNumber = try c.decodeIfPresent(Int.self, forKey: .seatNumber)
     }
 }
 
@@ -218,8 +222,9 @@ public struct OrderItemInput: Codable, Hashable, Sendable {
     public var isHappyHourApplied: Bool
     public var originalUnitPrice: Money?
     public var appliedHappyHourScheduleId: UUID?
+    public var seatNumber: Int?
 
-    public init(productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String?, modifiers: [String], course: CourseType, modifiersPriceExtra: Money, taxRateTakeawayPercent: Decimal?, isHappyHourApplied: Bool, originalUnitPrice: Money?, appliedHappyHourScheduleId: UUID?) {
+    public init(productId: UUID, productName: String, quantity: Int, unitPrice: Money, taxRatePercent: Decimal, preparationStationId: String?, modifiers: [String], course: CourseType, modifiersPriceExtra: Money, taxRateTakeawayPercent: Decimal?, isHappyHourApplied: Bool, originalUnitPrice: Money?, appliedHappyHourScheduleId: UUID?, seatNumber: Int? = nil) {
         self.productId = productId
         self.productName = productName
         self.quantity = quantity
@@ -233,6 +238,7 @@ public struct OrderItemInput: Codable, Hashable, Sendable {
         self.isHappyHourApplied = isHappyHourApplied
         self.originalUnitPrice = originalUnitPrice
         self.appliedHappyHourScheduleId = appliedHappyHourScheduleId
+        self.seatNumber = seatNumber
     }
 }
 

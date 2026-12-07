@@ -3,6 +3,8 @@ import Foundation
 public enum APIError: Error, Equatable, Sendable, LocalizedError {
     case unauthorized
     case deviceNotPaired
+    /// Siège inchangeable : la ligne est déjà partie en cuisine (409 `line_already_sent`).
+    case lineAlreadySent
     case forbidden(String?)
     case notFound(String?)
     case rateLimited(String?)
@@ -14,6 +16,7 @@ public enum APIError: Error, Equatable, Sendable, LocalizedError {
         switch self {
         case .unauthorized: L10n.string("errors.unauthorized")
         case .deviceNotPaired: L10n.string("errors.device_not_paired")
+        case .lineAlreadySent: L10n.string("errors.line_already_sent")
         case .forbidden(let m): m ?? L10n.string("errors.forbidden")
         case .notFound(let m): m ?? L10n.string("errors.not_found")
         case .rateLimited(let m): m ?? L10n.string("errors.rate_limited")
@@ -120,6 +123,8 @@ public protocol PosAPI: Sendable {
     func compItem(orderId: UUID, lineId: UUID, reason: String, operatorId: UUID?) async throws
     /// Remise sur une ligne, en % (`.percentage`) ou en montant TTC (`.fixedAmount`) ; `value == 0` la retire.
     func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws
+    /// Pose (ou retire, `nil`) le siège d'une ligne non envoyée en cuisine ; sinon `APIError.lineAlreadySent`.
+    func setLineSeat(orderId: UUID, lineId: UUID, seatNumber: Int?) async throws
     /// Annule `quantity` unités d'une ligne envoyée (manager ou admin, `reason` obligatoire, bon d'annulation en cuisine)
     /// ou corrige une ligne non envoyée (tout opérateur, sans motif ni trace). Refus : 409 si la commande a un reçu non annulé.
     /// `idempotencyKey` (en-tête `Idempotency-Key`) : une par intention, réutilisée telle quelle sur une nouvelle tentative ; le serveur

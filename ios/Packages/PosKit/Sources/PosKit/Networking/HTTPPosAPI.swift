@@ -74,6 +74,7 @@ public actor HTTPPosAPI: PosAPI {
             if http.statusCode == 400 || http.statusCode == 409, let code = Self.errorCode(in: data),
                let refusal = RecipeError(code: code, products: Self.stringList("products", in: data)) { throw refusal }
             if http.statusCode == 400 || http.statusCode == 409, let code = Self.errorCode(in: data), let refusal = CashError(code: code) { throw refusal }
+            if http.statusCode == 409, Self.errorCode(in: data) == "line_already_sent" { throw APIError.lineAlreadySent }
             switch http.statusCode {
             case 401: throw Self.errorCode(in: data) == "device_not_paired" ? APIError.deviceNotPaired : APIError.unauthorized
             case 403: throw APIError.forbidden(message)
@@ -472,6 +473,19 @@ public actor HTTPPosAPI: PosAPI {
     struct LineDiscountBody: Encodable { let type: DiscountType; let value: Decimal; let percent: Decimal?; let reason: String; let operatorId: UUID? }
     public func discountItem(orderId: UUID, lineId: UUID, type: DiscountType, value: Decimal, reason: String, operatorId: UUID?) async throws {
         try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/discount", body: LineDiscountBody(type: type, value: value, percent: type == .percentage ? value : nil, reason: reason, operatorId: operatorId))
+    }
+
+    /// `seatNumber` nil est encodé en `null` explicite (retire le siège).
+    struct LineSeatBody: Encodable {
+        let seatNumber: Int?
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(seatNumber, forKey: .seatNumber)
+        }
+        enum CodingKeys: String, CodingKey { case seatNumber }
+    }
+    public func setLineSeat(orderId: UUID, lineId: UUID, seatNumber: Int?) async throws {
+        try await perform("POST", "orders/\(orderId.uuidString.lowercased())/items/\(lineId.uuidString.lowercased())/seat", body: LineSeatBody(seatNumber: seatNumber))
     }
 
     /// L'opérateur vient du JWT : `operatorId` n'est pas envoyé.

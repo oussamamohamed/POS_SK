@@ -350,6 +350,16 @@ struct HTTPPosAPITests {
         #expect(last.value(forHTTPHeaderField: "X-Device-Token") == "dev-123")
     }
 
+    @Test func setLineSeatSendsExplicitNullAndMapsLineAlreadySent() async throws {
+        let order = UUID(), line = UUID()
+        let ok = makeAPI { _ in .init(status: 200, body: "") }
+        try await ok.setLineSeat(orderId: order, lineId: line, seatNumber: nil)
+        #expect(last.url?.path == "/api/orders/\(order.uuidString.lowercased())/items/\(line.uuidString.lowercased())/seat")
+        #expect(String(data: last.httpBody ?? Data(), encoding: .utf8) == #"{"seatNumber":null}"#)
+        let sent = makeAPI { _ in .init(status: 409, body: #"{"code":"line_already_sent"}"#) }
+        await #expect(throws: APIError.lineAlreadySent) { try await sent.setLineSeat(orderId: order, lineId: line, seatNumber: 2) }
+    }
+
     @Test func deviceNotPairedIsDistinctFromExpiredSession() async throws {
         let revoked = makeAPI { _ in .init(status: 401, body: #"{"code":"device_not_paired","message":"Ce poste n'est pas appairé au serveur."}"#) }
         await #expect(throws: APIError.deviceNotPaired) { _ = try await revoked.tables() }

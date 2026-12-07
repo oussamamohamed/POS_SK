@@ -835,7 +835,7 @@ public actor InMemoryPosAPI: PosAPI {
             if let j = order.lines.firstIndex(where: { !$0.isDispatched && $0.productId == input.productId && $0.course == input.course && $0.unitPrice == input.unitPrice && $0.isHappyHourApplied == input.isHappyHourApplied && $0.modifiersPriceExtra == input.modifiersPriceExtra && $0.modifiersSummary == input.modifiers }) {
                 order.lines[j].quantity += input.quantity
             } else {
-                order.lines.append(OrderLine(productId: input.productId, productName: input.productName, quantity: input.quantity, unitPrice: input.unitPrice, taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers, course: input.course, discountAmount: .zero, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent, isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice, appliedHappyHourScheduleId: input.appliedHappyHourScheduleId))
+                order.lines.append(OrderLine(productId: input.productId, productName: input.productName, quantity: input.quantity, unitPrice: input.unitPrice, taxRatePercent: input.taxRatePercent, preparationStationId: input.preparationStationId, modifiersSummary: input.modifiers, course: input.course, discountAmount: .zero, modifiersPriceExtra: input.modifiersPriceExtra, taxRateTakeawayPercent: input.taxRateTakeawayPercent, isHappyHourApplied: input.isHappyHourApplied, originalUnitPrice: input.originalUnitPrice, appliedHappyHourScheduleId: input.appliedHappyHourScheduleId, seatNumber: input.seatNumber))
             }
         }
         orders[id]!.order = order
@@ -930,6 +930,14 @@ public actor InMemoryPosAPI: PosAPI {
         // Pourcentage et montant s'excluent : poser l'un efface l'autre.
         orders[orderId]!.order.lines[j].discountPercent = type == .percentage ? value : 0
         orders[orderId]!.order.lines[j].discountAmount = type == .fixedAmount ? Money(euros: value) : .zero
+    }
+
+    public func setLineSeat(orderId: UUID, lineId: UUID, seatNumber: Int?) async throws {
+        try await step("setLineSeat"); try requireAuth()
+        guard let j = orders[orderId]?.order.lines.firstIndex(where: { $0.lineId == lineId }) else { throw APIError.notFound("Ligne introuvable.") }
+        guard seatNumber.map({ (1...99).contains($0) }) ?? true else { throw APIError.server(status: 400, message: "Numéro de siège invalide.") }
+        guard !orders[orderId]!.order.lines[j].isDispatched else { throw APIError.lineAlreadySent }
+        orders[orderId]!.order.lines[j].seatNumber = seatNumber
     }
 
     /// Même règles que `OrderLineVoidService` (.NET) : correction d'une ligne non envoyée (tout opérateur), sinon annulation (manager/admin, motif).

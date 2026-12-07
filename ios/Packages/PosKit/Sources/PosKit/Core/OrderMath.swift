@@ -28,8 +28,10 @@ public struct CartLine: Identifiable, Hashable, Sendable {
     public var isHappyHourApplied: Bool
     public var originalUnitPrice: Money?
     public var happyHourScheduleId: UUID?
+    /// Siège (1..99) ; nil = ligne commune.
+    public var seatNumber: Int?
 
-    public init(id: UUID = UUID(), serverLineId: UUID? = nil, productId: UUID, name: String, unitPrice: Money, taxRatePercent: Decimal, taxRateTakeawayPercent: Decimal? = nil, station: String? = nil, modifiers: [String] = [], modifiersExtra: Money = .zero, kitchenComment: String? = nil, course: CourseType = .direct, quantity: Int = 1, isDispatched: Bool = false, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money = .zero, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, happyHourScheduleId: UUID? = nil) {
+    public init(id: UUID = UUID(), serverLineId: UUID? = nil, productId: UUID, name: String, unitPrice: Money, taxRatePercent: Decimal, taxRateTakeawayPercent: Decimal? = nil, station: String? = nil, modifiers: [String] = [], modifiersExtra: Money = .zero, kitchenComment: String? = nil, course: CourseType = .direct, quantity: Int = 1, isDispatched: Bool = false, isComp: Bool = false, discountPercent: Decimal = 0, discountAmount: Money = .zero, isHappyHourApplied: Bool = false, originalUnitPrice: Money? = nil, happyHourScheduleId: UUID? = nil, seatNumber: Int? = nil) {
         self.id = id
         self.serverLineId = serverLineId
         self.productId = productId
@@ -50,6 +52,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
         self.isHappyHourApplied = isHappyHourApplied
         self.originalUnitPrice = originalUnitPrice
         self.happyHourScheduleId = happyHourScheduleId
+        self.seatNumber = seatNumber
     }
 
     public init(serverLine l: OrderLine) {
@@ -59,7 +62,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
             station: l.preparationStationId, modifiers: l.modifiersSummary, modifiersExtra: l.modifiersPriceExtra,
             course: l.course, quantity: l.quantity, isDispatched: l.isDispatched, isComp: l.isComp,
             discountPercent: l.discountPercent, discountAmount: l.discountAmount ?? .zero, isHappyHourApplied: l.isHappyHourApplied,
-            originalUnitPrice: l.originalUnitPrice, happyHourScheduleId: l.appliedHappyHourScheduleId
+            originalUnitPrice: l.originalUnitPrice, happyHourScheduleId: l.appliedHappyHourScheduleId, seatNumber: l.seatNumber
         )
     }
 
@@ -74,6 +77,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
             && unitPrice == other.unitPrice
             && modifiersExtra == other.modifiersExtra
             && isHappyHourApplied == other.isHappyHourApplied
+            && seatNumber == other.seatNumber
             && modifiers.sorted() == other.modifiers.sorted()
             && (kitchenComment ?? "") == (other.kitchenComment ?? "")
     }
@@ -90,7 +94,7 @@ public struct CartLine: Identifiable, Hashable, Sendable {
             taxRatePercent: taxRatePercent, preparationStationId: station, modifiers: mods, course: course,
             modifiersPriceExtra: modifiersExtra, taxRateTakeawayPercent: taxRateTakeawayPercent,
             isHappyHourApplied: isHappyHourApplied, originalUnitPrice: originalUnitPrice,
-            appliedHappyHourScheduleId: happyHourScheduleId
+            appliedHappyHourScheduleId: happyHourScheduleId, seatNumber: seatNumber
         )
     }
 }

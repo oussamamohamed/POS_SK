@@ -163,6 +163,7 @@ struct ContractDecodingTests {
         #expect(tables.count >= 8)
         let order = try decode(ActiveOrder.self, "table_order")
         #expect(order.lines.first?.course == .suite)
+        #expect(order.lines.first?.seatNumber == 2)
         #expect(order.lines.first?.modifiersPriceExtra == Money(cents: 250))
         #expect(order.destination == .takeaway)
         // Capture d'un serveur antérieur au reste dû : champs absents, le ticket garde le TTC.
@@ -192,6 +193,7 @@ struct ContractDecodingTests {
 
     @Test func ticketItemDecodesCancelledStatusAndQuantity() throws {
         let items = try #require(try decode([KitchenTicket].self, "kds_tickets").first?.items)
+        #expect(items.map(\.seatNumber) == [2, nil, nil])
         #expect(items[0].status == .pending)
         #expect(items[0].cancelledQuantity == 0)
         #expect(items[1].status == .cancelled)

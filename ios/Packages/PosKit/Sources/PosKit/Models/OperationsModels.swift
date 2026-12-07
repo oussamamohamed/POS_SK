@@ -43,8 +43,10 @@ public struct KitchenTicketItem: Codable, Identifiable, Hashable, Sendable {
     public var status: TicketItemStatus
     /// Unités annulées après l'envoi (l'article est `cancelled` quand elles le sont toutes).
     public var cancelledQuantity: Int
+    /// Siège de la ligne ; nil = ligne commune.
+    public var seatNumber: Int?
 
-    public init(id: UUID = UUID(), productName: String, quantity: Int, modifiersSummary: String? = nil, kitchenComment: String? = nil, status: TicketItemStatus = .pending, cancelledQuantity: Int = 0) {
+    public init(id: UUID = UUID(), productName: String, quantity: Int, modifiersSummary: String? = nil, kitchenComment: String? = nil, status: TicketItemStatus = .pending, cancelledQuantity: Int = 0, seatNumber: Int? = nil) {
         self.id = id
         self.productName = productName
         self.quantity = quantity
@@ -52,9 +54,10 @@ public struct KitchenTicketItem: Codable, Identifiable, Hashable, Sendable {
         self.kitchenComment = kitchenComment
         self.status = status
         self.cancelledQuantity = cancelledQuantity
+        self.seatNumber = seatNumber
     }
 
-    enum CodingKeys: String, CodingKey { case id, itemId, productName, quantity, modifiersSummary, kitchenComment, status, cancelledQuantity }
+    enum CodingKeys: String, CodingKey { case id, itemId, productName, quantity, modifiersSummary, kitchenComment, status, cancelledQuantity, seatNumber }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -65,6 +68,7 @@ public struct KitchenTicketItem: Codable, Identifiable, Hashable, Sendable {
         kitchenComment = try c.decodeIfPresent(String.self, forKey: .kitchenComment)
         status = try c.decodeIfPresent(TicketItemStatus.self, forKey: .status) ?? .pending
         cancelledQuantity = try c.decodeIfPresent(Int.self, forKey: .cancelledQuantity) ?? 0
+        seatNumber = try c.decodeIfPresent(Int.self, forKey: .seatNumber)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -76,6 +80,7 @@ public struct KitchenTicketItem: Codable, Identifiable, Hashable, Sendable {
         try c.encodeIfPresent(kitchenComment, forKey: .kitchenComment)
         try c.encode(status, forKey: .status)
         try c.encode(cancelledQuantity, forKey: .cancelledQuantity)
+        try c.encodeIfPresent(seatNumber, forKey: .seatNumber)
     }
 }
 
