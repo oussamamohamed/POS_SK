@@ -365,6 +365,22 @@ public class TicketDocumentBuilderTests
     }
 
     [Fact]
+    public void LineDiscount_ExcludesTheShareOfTheOrderDiscount()
+    {
+        // A 10 € −2 € et B 10 €, −10 % sur la commande : LineTtc de A = 7,20 (net de la remise répartie), la ligne Remise reste −2,00.
+        var receipt = FrozenReceipt();
+        receipt.HashVersion = 4;
+        receipt.Lines.Clear();
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 1, Label = "A", Quantity = 1, UnitPriceCents = 1000, DiscountAmountCents = 200, TaxRatePercent = 10m, LineTtcCents = 720, LineHtCents = 655, CoveredTtcCents = 720 });
+        receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 2, Label = "B", Quantity = 2, UnitPriceCents = 333, DiscountPercent = 10m, TaxRatePercent = 10m, LineTtcCents = 540, LineHtCents = 491, CoveredTtcCents = 540 });
+        var text = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
+        text.Should().Contain("1x A | 7.20").And.Contain("  Remise | -2.00").And.Contain("  Remise -10 % | -0.67");
+
+        foreach (var line in receipt.Lines) (line.Quantity, line.LineTtcCents, line.CoveredTtcCents) = (-line.Quantity, -line.LineTtcCents, -line.CoveredTtcCents);
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("  Remise | 2.00").And.Contain("  Remise -10 % | 0.67");
+    }
+
+    [Fact]
     public void VoidOfByItemReceipt_ShowsNegativeShare()
     {
         AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(-1), SampleOrder(), "fr")).Should().Contain("-1/3 Bordeaux | -8.00");

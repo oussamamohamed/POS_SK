@@ -324,11 +324,10 @@ public static class TicketDocumentBuilder
             lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", Amount(line.LineTtcCents)));
             if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
             lines.Add(new TicketText($"{Amount(line.UnitPriceCents)} x {line.Quantity}, {line.TaxRatePercent.ToString("0.##", CultureInfo.InvariantCulture)} %"));
-            // Écart entre la base (prix unitaire x quantité) et le total figé : négatif pour une vente, positif pour un avoir.
             if (!line.IsComp && (line.DiscountPercent > 0 || line.DiscountAmountCents > 0))
             {
                 var pct = line.DiscountPercent > 0 ? $" -{line.DiscountPercent.ToString("0.##", CultureInfo.InvariantCulture)} %" : "";
-                lines.Add(new TicketColumns("  " + Texts.Get(c, "receipt.line_discount") + pct, Amount(line.LineTtcCents - line.UnitPriceCents * line.Quantity)));
+                lines.Add(new TicketColumns("  " + Texts.Get(c, "receipt.line_discount") + pct, Amount(OwnLineDiscountCents(line))));
             }
         }
 
@@ -337,6 +336,19 @@ public static class TicketDocumentBuilder
         if (Math.Abs(covered) >= Math.Abs(receipt.Lines.Sum(l => l.LineTtcCents))) return;
         lines.Add(new TicketText(Texts.Get(c, "receipt.partial_payment"), TicketAlign.Center, Bold: true));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.covered"), Amount(covered)));
+    }
+
+    /// <summary>
+    /// Remise propre à la ligne (même arrondi que <see cref="OrderItem.CalculateTotalTtc"/>), sans la part de remise de commande que
+    /// LineTtcCents porte : négative pour une vente, positive pour un avoir.
+    /// </summary>
+    private static long OwnLineDiscountCents(FiscalReceiptLine line)
+    {
+        long baseCents = line.UnitPriceCents * Math.Abs(line.Quantity);
+        long discount = line.DiscountPercent > 0
+            ? baseCents - (long)Math.Round(baseCents * (1.0m - line.DiscountPercent / 100.0m), MidpointRounding.AwayFromZero)
+            : Math.Min(line.DiscountAmountCents, baseCents);
+        return line.Quantity < 0 ? discount : -discount;
     }
 
     private static void AppendHeader(List<TicketLine> lines, RestaurantSettingsDto? settings) =>

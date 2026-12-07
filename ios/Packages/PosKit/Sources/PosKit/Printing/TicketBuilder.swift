@@ -425,12 +425,11 @@ enum TicketBuilder {
             if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
             let rate = Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
             lines.append(.text("\(TicketFormat.amount(line.unitPriceCents)) x \(line.quantity), \(TicketFormat.rate(rate)) %"))
-            // Écart entre la base (prix unitaire x quantité) et le total figé : négatif pour une vente, positif pour un avoir.
             let percent = Decimal(string: line.discountPercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
             if !line.isComp, percent > 0 || line.discountAmountCents > 0 {
                 let pct = percent > 0 ? " -\(TicketFormat.rate(percent)) %" : ""
                 lines.append(.columns(label: "  " + text(lang, "receipt.line_discount") + pct,
-                                      value: TicketFormat.amount(line.lineTtcCents - line.unitPriceCents * line.quantity)))
+                                      value: TicketFormat.amount(ownLineDiscountCents(line, percent: percent))))
             }
         }
         let covered = frozen.reduce(0) { $0 + $1.coveredTtcCents }
@@ -438,6 +437,16 @@ enum TicketBuilder {
         guard abs(covered) < abs(frozen.reduce(0) { $0 + $1.lineTtcCents }) else { return }
         lines.append(.text(text(lang, "receipt.partial_payment"), align: .center, bold: true))
         lines.append(.columns(label: text(lang, "receipt.covered"), value: TicketFormat.amount(covered)))
+    }
+
+    /// Remise propre à la ligne (même arrondi que `OrderItem.CalculateTotalTtc` côté .NET), sans la part de remise de commande que
+    /// `lineTtcCents` porte : négative pour une vente, positive pour un avoir.
+    private static func ownLineDiscountCents(_ line: TicketReceiptLine, percent: Decimal) -> Int {
+        let base = line.unitPriceCents * abs(line.quantity)
+        let discount = percent > 0
+            ? base - Money.roundAwayFromZero(Decimal(base) * (1 - percent / 100))
+            : min(line.discountAmountCents, base)
+        return line.quantity < 0 ? discount : -discount
     }
 
     private static func courseKey(_ course: CourseType) -> String {
