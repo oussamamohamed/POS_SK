@@ -162,6 +162,43 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
     }
 
     [Fact]
+    public async Task LineAmountDiscount_AppliesClearsAndExcludesPercent()
+    {
+        var client = CreateAuthenticatedClient();
+        var tableNumber = "T_LADISC_" + Random.Shared.Next(100, 999);
+        await OpenTableWithItemAsync(client, tableNumber, 20.00m);
+        var order = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        var url = $"/api/orders/{order!.OrderId}/items/{order.Lines[0].LineId}/discount";
+
+        var resp = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "Fidélité", null, DiscountType.FixedAmount, 2.5m));
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await resp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalTtc").GetDecimal().Should().Be(17.50m);
+        var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        after!.Lines[0].DiscountPercent.Should().Be(0m);
+        after.Lines[0].DiscountAmount.Should().Be(2.50m);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var audits = await scope.ServiceProvider.GetRequiredService<IOrderDiscountService>().GetDiscountAuditTrailAsync(order.OrderId);
+            audits.Should().ContainSingle(a => a.DiscountType == DiscountType.FixedAmount && a.Value == 2.5m && a.AmountSaved.AmountInCents == 250);
+        }
+
+        var pct = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.Percentage, 10m));
+        (await pct.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalTtc").GetDecimal().Should().Be(18.00m);
+        after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{tableNumber}/order");
+        after!.Lines[0].DiscountAmount.Should().Be(0m, "exclusivité : un % remet le montant à 0");
+        after.Lines[0].DiscountPercent.Should().Be(10m);
+
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, 2.555m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, -1m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, " ", null, DiscountType.FixedAmount, 2m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.Comp, 2m))).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "x", null, DiscountType.FixedAmount, 2m));
+        var cleared = await client.PostAsJsonAsync(url, new DiscountOrderItemRequest(0m, "", null, DiscountType.FixedAmount, 0m));
+        (await cleared.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("totalTtc").GetDecimal().Should().Be(20.00m);
+    }
+
+    [Fact]
     public async Task AddingTheSameProductAfterAComp_CreatesAPaidLineInsteadOfGrowingTheOfferedOne()
     {
         var client = CreateAuthenticatedClient();

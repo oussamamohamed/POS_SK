@@ -123,7 +123,7 @@ public static class HospitalityEndpoints
             }
         }).RequireAuthorization("RequireManagerOrAdmin");
 
-        // Remise en % sur une ligne (0 = retirer) : mêmes règles que la remise globale, ligne offerte refusée.
+        // Remise en % ou en montant sur une ligne (0 = retirer) : mêmes règles que la remise globale, ligne offerte refusée.
         orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/discount", async (
             Guid orderId,
             Guid itemId,
@@ -131,7 +131,9 @@ public static class HospitalityEndpoints
             IOrderDiscountService discountService,
             System.Security.Claims.ClaimsPrincipal user) =>
         {
-            if (req.Percent != Math.Round(req.Percent, 2))
+            var type = req.Type ?? DiscountType.Percentage;
+            var value = req.Value ?? req.Percent;
+            if (value != Math.Round(value, 2))
             {
                 return Results.BadRequest(new { Success = false, Message = Texts.T("errors.discount_value_precision") });
             }
@@ -145,7 +147,7 @@ public static class HospitalityEndpoints
 
             try
             {
-                var updated = await discountService.DiscountOrderItemAsync(orderId, itemId, req.Percent, req.Reason, opId);
+                var updated = await discountService.DiscountOrderItemAsync(orderId, itemId, type, value, req.Reason, opId);
                 return Results.Ok(new { Success = true, TotalTtc = updated.TotalTtc.ToDecimal() });
             }
             catch (OrderLockedByReceiptException)

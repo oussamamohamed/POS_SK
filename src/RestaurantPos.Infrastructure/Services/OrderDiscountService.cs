@@ -137,22 +137,28 @@ public class OrderDiscountService : IOrderDiscountService
     public async Task<Order> DiscountOrderItemAsync(
         Guid orderId,
         Guid orderItemId,
-        decimal percent,
+        DiscountType type,
+        decimal value,
         string? reason,
         Guid operatorId,
         CancellationToken ct = default)
     {
-        if (percent < 0 || percent > 100)
+        if (type == DiscountType.Comp)
         {
-            throw new ArgumentException("Le pourcentage de remise doit être compris entre 0 et 100%.");
+            throw new ArgumentException("Le type de remise de ligne doit être un pourcentage ou un montant.");
         }
 
-        if (percent != Math.Round(percent, 2))
+        if (value < 0 || (type == DiscountType.Percentage && value > 100))
+        {
+            throw new ArgumentException("La valeur de la remise est hors limites (pourcentage de 0 à 100%, montant positif).");
+        }
+
+        if (value != Math.Round(value, 2))
         {
             throw new ArgumentException("La valeur de la remise est limitée à 2 décimales (arrondi identique sur tous les clients).");
         }
 
-        if (percent > 0 && string.IsNullOrWhiteSpace(reason))
+        if (value > 0 && string.IsNullOrWhiteSpace(reason))
         {
             throw new ArgumentException("Le motif de la remise est obligatoire.");
         }
@@ -175,16 +181,20 @@ public class OrderDiscountService : IOrderDiscountService
                 }
 
                 long before = item.CalculateTotalTtc().AmountInCents;
-                item.DiscountPercent = percent;
 
-                if (percent > 0)
+                // Exclusivité : un seul des deux champs est non nul.
+                bool isPercent = type == DiscountType.Percentage;
+                item.DiscountPercent = isPercent ? value : 0;
+                item.DiscountAmountCents = isPercent ? 0 : Money.FromDecimal(value).AmountInCents;
+
+                if (value > 0)
                 {
                     _dbContext.OrderDiscountAudits.Add(new OrderDiscountAudit
                     {
                         OrderId = orderId,
                         OrderItemId = orderItemId,
-                        DiscountType = DiscountType.Percentage,
-                        Value = percent,
+                        DiscountType = type,
+                        Value = value,
                         AmountSaved = Money.FromCents(Math.Max(0, before - item.CalculateTotalTtc().AmountInCents)),
                         Reason = reason!.Trim(),
                         AuthorizedByOperatorId = operatorId,
