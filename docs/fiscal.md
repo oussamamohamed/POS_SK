@@ -18,7 +18,7 @@ L'article 286, I-3° bis du Code Général des Impôts (CGI) impose quatre condi
 ## 2. Chaînes Cryptographiques & Formules de Signature
 
 Toutes les chaînes utilisent l'algorithme **SHA-256** calculé sur une chaîne UTF-8. Les champs sont séparés par un tube (`|`), sauf pour les reçus et les Z en version 2 (ci-dessous).
-Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique), 2 (reçus à lignes figées ; Z actuels) ou 3 (tout nouveau reçu). Dans une chaîne, la version ne redescend jamais.
+Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique), 2 (reçus à lignes figées ; Z actuels), 3 (paiement par article) ou 4 (tout nouveau reçu : remise en montant par ligne). Dans une chaîne, la version ne redescend jamais.
 En version 2, chaque champ s'écrit `longueur:valeur` (longueur en octets UTF-8), sans séparateur : voir `FiscalHashing.ReceiptCanonicalV2` / `ClosureCanonicalV2`.
 Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une chaîne est composé du préfixe `GENESIS_` suivi de 64 zéros :
 `GENESIS_0000000000000000000000000000000000000000000000000000000000000000`
