@@ -638,6 +638,8 @@ public partial class Program
                 CreatedAtUtc TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS IX_IdempotentRequests_CreatedAtUtc ON IdempotentRequests (CreatedAtUtc);");
+            // Tables fiscales en ajout seulement. Après tout le reste : la reconstruction de JournalEntries ci-dessus supprimerait ses triggers.
+            foreach (var statement in FiscalSchema.Statements) { ApplySchema(dbContext, schemaLog, statement); }
 
             // Initialise ReceiptLanguage au démarrage plutôt qu'à la première lecture paresseuse :
             // sinon une installation EN/AR fraîche qui prend des commandes avant l'ouverture de

@@ -141,3 +141,7 @@ Branche `feature/detection-suppressions`. Une entrée `RECEIPT_ISSUED` par reçu
 Les altérations 1 à 6 et 9 restent détectées. Non rejoué : 10 (chaîne recalculée sans secret), toujours indétectable faute de clé. Reste indétectable : l'effacement cohérent des derniers reçus et de leurs entrées, et la suppression des dernières entrées sans document associé (connexion, sauvegarde…). Le point 3 de la liste des corrections est traité ; les points 4 et 8 ne le sont pas. **Le logiciel n'est pas déclaré conforme.**
 
 iPad autonome : mêmes règles, couvertes par `LocalDeletionDetectionTests`.
+
+## Protection SQL côté serveur (08/12/2026)
+
+Branche `feature/triggers-fiscaux`. Triggers `UPDATE` / `DELETE` sur `FiscalReceipts`, `FiscalReceiptLines`, `PaymentTenders`, `DailyFiscalClosures`, `PeriodClosures`, `FiscalArchives` et `JournalEntries` (entrées chaînées), installés à chaque démarrage, bases existantes comprises. Essai sur le serveur : `UPDATE` et `DELETE` directs refusés. Ils n'arrêtent pas quelqu'un qui supprime d'abord les triggers : la détection par la vérification reste nécessaire. Du point 4 de la liste des corrections, la clé de signature hors base reste à faire. **Le logiciel n'est pas déclaré conforme.**
