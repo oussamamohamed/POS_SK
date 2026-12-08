@@ -133,6 +133,7 @@ struct LocalDaySimulationTests {
     // MARK: - Rejeu d'un poste
 
     private struct Replay {
+        var endedAt = Date()
         var xReports: [(op: Int, report: FiscalReport)] = []
         var zClosures: [(op: Int, report: FiscalReport)] = []
         /// Articles vendus et pourboires de chaque Z, sur la période signée de la clôture (comme `ReportPrintDataReferenceFixtureTests`).
@@ -595,6 +596,7 @@ struct LocalDaySimulationTests {
                 Issue.record("Opération inconnue : \(op.type)")
             }
         }
+        replay.endedAt = clock.now
         return replay
     }
 
@@ -652,8 +654,8 @@ struct LocalDaySimulationTests {
         #expect(summary.receiptCount == expected.receiptCount, context)
         #expect(summary.tipsByServer.reduce(0) { $0 + $1.tipsCents } == expectedNetTips, context)
 
-        let now = Date()
-        let menu = try await api.menuAnalysis(from: now.addingTimeInterval(-3600), to: now.addingTimeInterval(3600), categoryId: nil)
+        // Les commandes sont datées par l'horloge injectée, pas par celle de la machine.
+        let menu = try await api.menuAnalysis(from: replay.endedAt.addingTimeInterval(-86_400), to: replay.endedAt.addingTimeInterval(3600), categoryId: nil)
         let menuNames = Set(menu.items.map(\.name))
         if key == "A" { #expect(menuNames.contains("Risotto"), context) }
         if key == "B" { #expect(menuNames.contains("Côtelette") && !menuNames.contains("Article 0"), context) }

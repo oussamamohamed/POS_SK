@@ -39,7 +39,7 @@ extension LocalPosAPI {
         try orderRepository.setStatus(orderId: order.orderId, status)
         if status == .paid {
             // Consommation du stock dans la transaction du règlement ; jamais bloquante pour la vente, hors de toute chaîne fiscale.
-            stockRepository.recordSale(order: order, operatorId: nil)
+            stockRepository.recordSale(order: order, operatorId: nil, now: clock())
             _ = try? stockRepository.refreshAutoAvailability()
             _ = try? alertRepository.evaluate(now: clock()) // seuils d'alerte : une panne ne remet jamais en cause l'encaissement
         }

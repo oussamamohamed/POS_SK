@@ -63,6 +63,36 @@ struct LocalTakingsTests {
         #expect(dashboard.topProducts.count == 10 || dashboard.topProducts.count > 5)
     }
 
+    @Test func demoSalesCoverTwoWeeksOfClosedDays() async throws {
+        let api = try LocalPosAPI(path: ":memory:", seed: .demoWithRecipes)
+        try await api.seedDemoSales()
+        let day = today()
+        let from = Calendar.current.date(byAdding: .day, value: -14, to: day.from)!
+
+        let past = try await api.takingsReceipts(from: from, to: day.from.addingTimeInterval(-1))
+        #expect(Set(past.map { Calendar.current.startOfDay(for: $0.atUtc) }).count == 14)
+        #expect(past.filter(\.isCredit).count >= 2)
+        #expect(try await api.latestClosure(terminalId: "T01")?.closureSequence == 14)
+        #expect(try await api.xReport(terminalId: "T01").receiptCount == 4) // le Z de la veille ne laisse que les ventes du jour
+        #expect(try await api.stockMovements(ingredientId: nil, from: from, to: day.from.addingTimeInterval(-1)).isEmpty == false)
+        #expect(try await api.verifyChains().chains.allSatisfy(\.isValid))
+
+        // Pourboires, remises et offerts restent au jour de leur commande.
+        let todayReport = try await api.takings(from: day.from, to: day.to, tzOffsetMinutes: day.offset, compare: nil)
+        #expect(todayReport.tipsTotalTtc == Money(cents: 800) && todayReport.discountsTtc == .zero && todayReport.compsTtc == .zero)
+        let pastReport = try await api.takings(from: from, to: day.from, tzOffsetMinutes: day.offset, compare: nil)
+        #expect(pastReport.discountsTtc.cents > 0 && pastReport.compsTtc.cents > 0 && pastReport.voidsCount >= 2)
+
+        // Toute la carte, articles ajoutés compris, se vend dans l'historique (un nom de panier mal écrit serait ignoré en silence).
+        let catalog = try await api.products()
+        let sold = try await api.menuAnalysis(from: from, to: day.to, categoryId: nil).items.filter { $0.quantity > 0 }
+        #expect(catalog.count == 35 && Set(sold.map(\.name)) == Set(catalog.map(\.name)))
+
+        // Une seconde fois : jamais de reçus antidatés après des reçus existants.
+        try await api.seedDemoSales()
+        #expect(try await api.latestClosure(terminalId: "T01")?.closureSequence == 14)
+    }
+
     @Test func aWeekIsReportedByDayAgainstThePreviousWeek() async throws {
         let api = try await makeLocalAPI()
         let day = today()

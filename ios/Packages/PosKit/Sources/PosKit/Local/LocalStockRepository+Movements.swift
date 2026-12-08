@@ -47,11 +47,11 @@ extension LocalStockRepository {
 
     /// Un mouvement `sale` par (commande, ingrédient) à l'encaissement soldé, dans la transaction du règlement. Ne lève jamais :
     /// une panne de calcul laisse la vente intacte et le stock inchangé. Les lignes offertes ou remisées sont consommées.
-    func recordSale(order: ActiveOrder, operatorId: UUID?) {
+    func recordSale(order: ActiveOrder, operatorId: UUID?, now: Date) {
         guard let already = try? db.query("SELECT 1 FROM StockMovements WHERE OrderId = ? AND Kind = ? LIMIT 1", [.uuid(order.orderId), .text(StockMovementKind.sale)]),
               already.isEmpty, let totals = try? saleTotals(order) else { return }
         for (ingredient, quantity) in totals.sorted(by: { $0.key.uuidString < $1.key.uuidString }) where quantity != 0 {
-            try? insert(StockMovement(ingredientId: ingredient, kind: StockMovementKind.sale, quantityMilli: -quantity, orderId: order.orderId, operatorId: operatorId))
+            try? insert(StockMovement(ingredientId: ingredient, kind: StockMovementKind.sale, quantityMilli: -quantity, orderId: order.orderId, operatorId: operatorId, createdAtUtc: now))
         }
     }
 
@@ -77,11 +77,11 @@ extension LocalStockRepository {
     }
 
     /// Restitue la vente d'une commande annulée par avoir (seulement si le responsable l'a demandé).
-    func restoreSale(orderId: UUID, operatorId: UUID?) {
+    func restoreSale(orderId: UUID, operatorId: UUID?, now: Date) {
         guard let existing = try? db.query("SELECT * FROM StockMovements WHERE OrderId = ?", [.uuid(orderId)]).compactMap(row),
               !existing.contains(where: { $0.kind == StockMovementKind.saleReversal }) else { return }
         for sale in existing where sale.kind == StockMovementKind.sale {
-            try? insert(StockMovement(ingredientId: sale.ingredientId, kind: StockMovementKind.saleReversal, quantityMilli: -sale.quantityMilli, orderId: orderId, operatorId: operatorId))
+            try? insert(StockMovement(ingredientId: sale.ingredientId, kind: StockMovementKind.saleReversal, quantityMilli: -sale.quantityMilli, orderId: orderId, operatorId: operatorId, createdAtUtc: now))
         }
     }
 

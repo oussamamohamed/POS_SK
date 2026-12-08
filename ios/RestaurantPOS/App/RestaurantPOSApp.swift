@@ -36,7 +36,7 @@ struct RestaurantPOSApp: App {
 /// - `-UITestSection floor` : écran affiché après connexion (mode test uniquement).
 /// - `-UITestPaired` : poste déjà appairé (sinon écran d'appairage, mode test uniquement).
 /// - `-UITestLocal` : mode autonome sur une base SQLite en mémoire avec les données de démonstration (mode test uniquement).
-/// - `-UITestDemoSales` : avec `-UITestLocal`, ajoute quelques ventes du jour à la démonstration (tableau de bord, Encaissements).
+/// - `-UITestDemoSales` : avec `-UITestLocal`, ajoute deux semaines clôturées et quelques ventes du jour (tableau de bord, Encaissements, clôtures).
 /// - `-UITestLocalBlank` : mode autonome sur une base en mémoire vierge, donc première configuration (mode test uniquement).
 /// - `-UITestModeChoice` : aucun mode mémorisé, l'écran « Serveur / Autonome » s'affiche (mode test uniquement).
 struct LaunchConfiguration {
@@ -88,6 +88,8 @@ final class AppEnvironment {
     /// `nil` tant que l'utilisateur n'a pas choisi (premier lancement, aucun poste appairé).
     private(set) var mode: AppMode?
     private(set) var setupState = SetupState.done
+    /// Historique de démonstration en cours d'écriture : l'horloge de la base est alors dans le passé, rien ne doit la lire.
+    private let demoSeeding: Task<Void, Never>?
     /// Ouverture de la base locale impossible : l'application affiche l'erreur au lieu de démarrer.
     private(set) var startupError: String?
     /// Sauvegarde du mode autonome (`nil` en mode serveur).
@@ -145,6 +147,8 @@ final class AppEnvironment {
         self.settings = settings
         self.localAPI = api
         self.startupError = startupError
+        let demoSeeding = launch.seedsDemoSales ? api.map { api in Task { _ = try? await api.seedDemoSales() } } : nil
+        self.demoSeeding = demoSeeding
         self.setupState = mode == .standalone && startupError == nil ? .checking : .done
         model = Self.makeModel(settings: settings, launch: launch, localAPI: api)
         backup = makeBackup()
@@ -152,7 +156,10 @@ final class AppEnvironment {
         if let section = launch.initialSection { router.section = section }
         if let pin = launch.autoPin {
             let session = model.session
-            Task { for digit in pin { await session.appendDigit(String(digit)) } }
+            Task {
+                await demoSeeding?.value
+                for digit in pin { await session.appendDigit(String(digit)) }
+            }
         }
     }
 
@@ -186,7 +193,6 @@ final class AppEnvironment {
             api = try LocalPosAPI.openStandalone(path: LocalDatabaseLocation.defaultURL().path, transport: transport)
         }
         Task { await api.startPrintWorker() }
-        if launch.seedsDemoSales { Task { try? await api.seedDemoSales() } }
         return api
     }
 
@@ -237,6 +243,8 @@ final class AppEnvironment {
     /// Mode autonome : la base est-elle vierge ? (première configuration à faire)
     func refreshSetup() async {
         guard isStandalone, let localAPI else { return }
+        // Avant d'afficher les écrans : sinon ils se chargent sur un historique à moitié écrit.
+        await demoSeeding?.value
         do { setupState = try await localAPI.needsSetup() ? .needed : .done } catch { startupError = Self.describe(error) }
     }
 

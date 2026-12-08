@@ -48,7 +48,7 @@ extension LocalPosAPI {
             if let id = existing?.activeOrderId, try orders.order(id: id) != nil {
                 orderId = id
             } else {
-                let created = ActiveOrder(tableNumber: number, destination: defaultDestination(forTable: number))
+                let created = ActiveOrder(tableNumber: number, openedAtUtc: clock(), destination: defaultDestination(forTable: number))
                 try orders.insert(created, operatorId: operatorId ?? localNoOperator, status: .open)
                 orderId = created.orderId
             }
@@ -80,7 +80,7 @@ extension LocalPosAPI {
             if let id = table.activeOrderId, try orders.order(id: id) != nil {
                 orderId = id
             } else {
-                let created = ActiveOrder(tableNumber: number, destination: defaultDestination(forTable: number))
+                let created = ActiveOrder(tableNumber: number, openedAtUtc: clock(), destination: defaultDestination(forTable: number))
                 try orders.insert(created, operatorId: localNoOperator, status: .open)
                 orderId = created.orderId
             }

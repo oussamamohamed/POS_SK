@@ -34,7 +34,7 @@ extension LocalPosAPI {
                 try closeOrder(order, as: .cancelled)
                 // Le stock n'est restitué que sur annulation complète (jamais sur une part de note partagée, qui rouvre la commande).
                 if restock {
-                    stockRepository.restoreSale(orderId: original.orderId, operatorId: manager.id)
+                    stockRepository.restoreSale(orderId: original.orderId, operatorId: manager.id, now: now)
                     _ = try? stockRepository.refreshAutoAvailability()
                 }
             } else {

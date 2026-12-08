@@ -6,7 +6,8 @@ public actor LocalPosAPI: PosAPI {
     let db: SQLiteDatabase
     private var token: String?
     /// Horloge et calendrier injectables : verrouillage des PIN, Happy Hour (heure locale) et tests sans attente réelle.
-    let clock: @Sendable () -> Date
+    /// `var` pour le seul historique de démonstration (`seedDemoSales`).
+    var clock: @Sendable () -> Date
     let calendar: Calendar
     /// Dossier des fichiers d'archive fiscale (`.zip`) ; injectable pour les tests.
     let archivesDirectory: URL

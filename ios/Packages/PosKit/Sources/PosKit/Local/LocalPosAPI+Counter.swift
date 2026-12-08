@@ -16,7 +16,7 @@ extension LocalPosAPI {
         try db.transaction {
             let table = try counterTable()
             if let id = table.activeOrderId, try orders.order(id: id) != nil { return }
-            let created = ActiveOrder(tableNumber: DiningTable.counterNumber, destination: destination)
+            let created = ActiveOrder(tableNumber: DiningTable.counterNumber, openedAtUtc: clock(), destination: destination)
             try orders.insert(created, operatorId: localNoOperator, status: .open)
             try floor.update(DiningTable.counterNumber, status: .occupied, covers: 0, waiterName: nil, waiterId: nil, activeOrderId: created.orderId, openedAt: Date())
         }
