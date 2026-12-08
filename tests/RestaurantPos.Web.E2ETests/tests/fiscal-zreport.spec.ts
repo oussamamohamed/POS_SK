@@ -67,6 +67,29 @@ test.describe('Fiscalité NF525, Clôtures & Export FEC', () => {
     await expect(page.locator('#slipTerminal')).toContainText('POS_MAIN_TERM');
   });
 
+  test('l\'aperçu du rapport liste les articles par famille, noms échappés', async ({ page }) => {
+    await page.route('**/api/fiscal/x-report?**', route => route.fulfill({ json: {
+      terminalId: 'POS_MAIN_TERM', totalSalesTtc: 27, totalSalesHt: 24.5, receiptCount: 2, perpetualGrandTotal: 27,
+      vatBreakdown: {}, paymentTotals: {},
+      details: { hasGlobalDiscount: true, categories: [
+        { categoryName: 'Plats', subtotalTtcCents: 2400, items: [{ productName: '<img src=x onerror=alert(1)>', quantity: 2, totalTtcCents: 2400 }] },
+        { categoryName: null, subtotalTtcCents: 300, items: [{ productName: 'Café', quantity: 1, totalTtcCents: 300 }] },
+      ] },
+    } }));
+    await ensureLoggedIn(page);
+    await page.click('#btnNavFiscal');
+    await page.click('#btnPreviewX');
+
+    const items = page.locator('#slipItems');
+    await expect(items).toContainText('Plats');
+    await expect(items).toContainText('2x <img src=x onerror=alert(1)>');
+    await expect(items).toContainText('24.00 €');
+    await expect(items).toContainText('Autres');
+    await expect(items).toContainText('1x Café');
+    await expect(items).toContainText('avant remise');
+    await expect(items.locator('img')).toHaveCount(0);
+  });
+
   test('Doit afficher le formulaire de téléchargement FEC', async ({ page }) => {
     await ensureLoggedIn(page);
 

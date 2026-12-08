@@ -268,6 +268,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         btnVerifyArchive: document.getElementById('btnVerifyArchive'),
         archiveVerifyAlert: document.getElementById('archiveVerifyAlert'),
         slipTitle: document.getElementById('slipTitle'),
+        slipItems: document.getElementById('slipItems'),
         slipDuplicateBanner: document.getElementById('slipDuplicateBanner'),
         reprintReceiptInput: document.getElementById('reprintReceiptInput'),
         btnReprintReceipt: document.getElementById('btnReprintReceipt'),
@@ -6637,6 +6638,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? t('fiscal.slip_chain_sealed')
                 : t('fiscal.slip_live_data_unsealed');
             elements.slipTag.style.color = isZClosure ? 'var(--success)' : 'var(--primary)';
+        }
+
+        // Articles vendus par famille (informatif, hors signature), comme le ticket imprimé.
+        if (elements.slipItems) {
+            const categories = data.details?.categories || [];
+            const row = (label, cents, strong = false) => `
+                <div class="slip-row" style="font-size:0.85rem;${strong ? ' font-weight:700;' : ''}">
+                    <span>${label}</span><span>${(cents / 100).toFixed(2)} €</span>
+                </div>`;
+            elements.slipItems.innerHTML = categories.length === 0 ? '' : `
+                <div style="border-top:1px dashed #444; margin-top:6px; padding-top:6px; text-align:center; font-weight:700;">${t('fiscal.slip_items_title')}</div>
+                ${data.details.hasGlobalDiscount ? `<div style="font-size:0.8rem; color:var(--text-muted);">${t('fiscal.slip_items_before_discount')}</div>` : ''}
+                ${categories.map(group => `
+                    <div style="font-weight:700; margin-top:4px;">${escapeHtml(group.categoryName ?? t('fiscal.slip_other_category'))}</div>
+                    ${group.items.map(item => row(`${Number(item.quantity)}x ${escapeHtml(item.productName)}`, item.totalTtcCents)).join('')}
+                    ${row(t('fiscal.slip_subtotal'), group.subtotalTtcCents, true)}
+                `).join('')}`;
         }
 
         // Dynamic VAT rows
