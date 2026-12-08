@@ -215,6 +215,6 @@ La vérification contrôle aussi les chaînes entre elles (`FiscalCrossCheck.cs`
 - Chaîne entière recalculée par qui accède au fichier de base : non détectée (pas de clé de signature hors base).
 - Triggers SQL (serveur et iPad) : ils refusent `UPDATE` et `DELETE` sur les tables fiscales (`fiscal_append_only` côté serveur, `FiscalSchema.cs`), mais qui accède au fichier de base peut les supprimer avant de modifier.
 - Cumul de l'exercice absent ; clôture journalière non imposée ; FEC à valider.
-- TPE simulateur sans mention « simulation » ; note provisoire avant paiement non traitée ; `/api/sync/receipt` fige une ligne « Vente … » à 10 % pour une commande inconnue.
+- TPE Stripe en mode test (`sk_test_…`) sans mention « simulation » ; note provisoire avant paiement non traitée ; `/api/sync/receipt` fige une ligne « Vente … » à 10 % pour une commande inconnue.
 - Notice et format des lignes non relus par un organisme certificateur ; référentiel NF525 non consulté.
 - Ni certificat ni attestation.

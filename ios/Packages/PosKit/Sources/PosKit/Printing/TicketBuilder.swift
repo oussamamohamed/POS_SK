@@ -238,6 +238,8 @@ enum TicketBuilder {
                                      _ duplicateNumber: Int?, _ context: TicketContext) -> [TicketLine] {
         let frozen = frozenContext(receipt)
         var lines = duplicateLines(duplicateNumber)
+        // Même position que le serveur : avant la mention de duplicata.
+        if frozen?.simulation == true { lines.insert(.text("SIMULATION — TICKET FACTICE", align: .center, bold: true, large: true), at: 0) }
         lines.append(.separator())
         if let frozen {
             appendHeader(&lines, TicketSettings(companyName: frozen.companyName, addressLines: frozen.addressLines, siret: frozen.siret,

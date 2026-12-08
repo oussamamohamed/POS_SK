@@ -1,0 +1,64 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using RestaurantPos.Application.Common.Interfaces;
+using RestaurantPos.Domain.Entities;
+using RestaurantPos.Domain.ValueObjects;
+using RestaurantPos.Infrastructure.Payments;
+using RestaurantPos.Infrastructure.Persistence;
+using RestaurantPos.Infrastructure.Printing;
+using RestaurantPos.Infrastructure.Services;
+using Xunit;
+
+namespace RestaurantPos.Infrastructure.Tests;
+
+/// <summary>BOFiP § 150 : un reçu dont le paiement est fictif doit le dire.</summary>
+public class SimulationReceiptTests
+{
+    private const string Banner = "SIMULATION — TICKET FACTICE";
+
+    private static async Task<(AppDbContext Db, Order Order, FiscalReceipt Receipt)> PayAsync(ICardTerminal? terminal, PaymentMethod method)
+    {
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var order = new Order { TableNumber = "T1" };
+        order.Items.Add(new OrderItem { ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(1000), TaxRatePercent = 10m });
+        db.Orders.Add(order);
+        await db.SaveChangesAsync();
+        var checkout = new CheckoutPaymentService(db, new NF525FiscalAuditService(db), cardTerminal: terminal);
+        (await checkout.ProcessPaymentTendersAsync(order.Id, "T01", [new PaymentTenderRequest(method, 1000, 1000)])).IsSuccess.Should().BeTrue();
+        var receipt = await db.FiscalReceipts.Include(r => r.Lines).Include(r => r.Tenders).SingleAsync();
+        return (db, order, receipt);
+    }
+
+    private static bool HasBanner(FiscalReceipt receipt, Order order) =>
+        TicketDocumentBuilder.Receipt(receipt, order, "fr").Lines.OfType<TicketText>().Any(l => l.Text == Banner);
+
+    [Fact]
+    public async Task CardOnSimulator_IsMarked_SignedAndPrinted_AndTheVoidKeepsTheMention()
+    {
+        var (db, order, receipt) = await PayAsync(new SimulatorCardTerminal(), PaymentMethod.CreditCard);
+
+        receipt.ContextJson.Should().Contain("\"simulation\":true");
+        receipt.SignatureHash.Should().Be(FiscalHashing.ReceiptHash(receipt));
+        HasBanner(receipt, order).Should().BeTrue();
+
+        var checkout = new CheckoutPaymentService(db, new NF525FiscalAuditService(db), cardTerminal: new SimulatorCardTerminal());
+        (await checkout.VoidReceiptAsync(receipt.Id, "T01", Guid.NewGuid())).IsSuccess.Should().BeTrue();
+        var voided = await db.FiscalReceipts.Include(r => r.Lines).Include(r => r.Tenders).SingleAsync(r => r.VoidedReceiptId == receipt.Id);
+        HasBanner(voided, order).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(true, PaymentMethod.Cash)]
+    [InlineData(false, PaymentMethod.CreditCard)]
+    public async Task RealPayments_AreNotMarked(bool simulator, PaymentMethod method)
+    {
+        var (_, order, receipt) = await PayAsync(simulator ? new SimulatorCardTerminal() : null, method);
+
+        // Le champ reste absent : le texte signé des reçus ordinaires ne change pas.
+        receipt.ContextJson.Should().NotContain("simulation");
+        HasBanner(receipt, order).Should().BeFalse();
+    }
+}

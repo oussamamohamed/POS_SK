@@ -158,6 +158,8 @@ struct ReceiptContext: Equatable, Decodable, Sendable {
     let vatNumber: String
     let softwareVersion: String
     let certificateNumber: String
+    /// Posé par le serveur seul (TPE simulateur) : le poste autonome n'en a pas, il ne l'écrit donc jamais (`json`).
+    var simulation: Bool? = nil
 
     var json: String {
         FiscalJSON.object([

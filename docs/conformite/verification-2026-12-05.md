@@ -145,3 +145,7 @@ iPad autonome : mêmes règles, couvertes par `LocalDeletionDetectionTests`.
 ## Protection SQL côté serveur (08/12/2026)
 
 Branche `feature/triggers-fiscaux`. Triggers `UPDATE` / `DELETE` sur `FiscalReceipts`, `FiscalReceiptLines`, `PaymentTenders`, `DailyFiscalClosures`, `PeriodClosures`, `FiscalArchives` et `JournalEntries` (entrées chaînées), installés à chaque démarrage, bases existantes comprises. Essai sur le serveur : `UPDATE` et `DELETE` directs refusés. Ils n'arrêtent pas quelqu'un qui supprime d'abord les triggers : la détection par la vérification reste nécessaire. Du point 4 de la liste des corrections, la clé de signature hors base reste à faire. **Le logiciel n'est pas déclaré conforme.**
+
+## Mention « simulation » (08/12/2026)
+
+Un reçu payé par carte avec le TPE simulateur porte « SIMULATION — TICKET FACTICE », figée et signée avec le reçu (§ 150). Les encaissements en espèces de la même installation ne sont pas marqués. Non traité : les totaux X, Z et FEC incluent ces ventes sans les distinguer ; le mode test de Stripe n'est pas marqué ; il n'y a pas de mode école. **Le logiciel n'est pas déclaré conforme.**

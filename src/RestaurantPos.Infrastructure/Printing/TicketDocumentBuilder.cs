@@ -272,6 +272,9 @@ public static class TicketDocumentBuilder
     {
         var context = IsFrozen(receipt) ? JsonSerializer.Deserialize<ReceiptContext>(receipt.ContextJson!, JsonSerializerOptions.Web) : null;
         var lines = new List<TicketLine>();
+        // Mention en français, comme « DUPLICATA » : elle s'adresse à l'administration.
+        if (context?.Simulation == true) lines.Add(new TicketText("SIMULATION — TICKET FACTICE", TicketAlign.Center, Bold: true, Large: true));
+
         if (duplicateNumber.HasValue)
         {
             lines.Add(new TicketText($"DUPLICATA n°{duplicateNumber.Value}", TicketAlign.Center, Bold: true, Large: true));

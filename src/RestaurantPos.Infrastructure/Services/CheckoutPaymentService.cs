@@ -9,6 +9,7 @@ using RestaurantPos.Application.Common.Interfaces;
 using RestaurantPos.Domain.Common;
 using RestaurantPos.Domain.Entities;
 using RestaurantPos.Domain.ValueObjects;
+using RestaurantPos.Infrastructure.Payments;
 using RestaurantPos.Infrastructure.Persistence;
 
 namespace RestaurantPos.Infrastructure.Services;
@@ -18,12 +19,15 @@ public class CheckoutPaymentService : ICheckoutPaymentService
     private readonly AppDbContext _dbContext;
     private readonly INF525FiscalAuditService _fiscalService;
     private readonly IFiscalJournal _fiscalJournal;
+    private readonly ICardTerminal? _cardTerminal;
 
     public CheckoutPaymentService(
         AppDbContext dbContext,
         INF525FiscalAuditService fiscalService,
-        IFiscalJournal? fiscalJournal = null)
+        IFiscalJournal? fiscalJournal = null,
+        ICardTerminal? cardTerminal = null)
     {
+        _cardTerminal = cardTerminal;
         _dbContext = dbContext;
         _fiscalService = fiscalService;
         _fiscalJournal = fiscalJournal ?? new FiscalJournalService(dbContext);
@@ -142,6 +146,11 @@ public class CheckoutPaymentService : ICheckoutPaymentService
 
                 var now = DateTimeOffset.UtcNow;
                 var context = await ReceiptContextBuilder.BuildAsync(_dbContext, order, ct).ConfigureAwait(false);
+                // BOFiP § 150 : le paiement par carte du simulateur est fictif, le reçu (signé) doit le dire.
+                if (_cardTerminal is SimulatorCardTerminal && tenders.Any(t => t.Method == PaymentMethod.CreditCard))
+                {
+                    context = context with { Simulation = true };
+                }
 
                 var fiscalReceipt = new FiscalReceipt
                 {
