@@ -172,7 +172,7 @@ struct TicketPanel: View {
             }
             if !ticket.isCounter {
                 Button { ticket.addSeat() } label: {
-                    Label("order.add_seat", systemImage: "plus")
+                    Text("order.add_seat")
                         .font(.posLabel)
                         .padding(.horizontal, Theme.Space.m)
                         .frame(minHeight: Theme.touchMin)
