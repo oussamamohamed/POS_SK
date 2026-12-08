@@ -78,4 +78,16 @@ test.describe('Fiscalité NF525, Clôtures & Export FEC', () => {
     await expect(page.locator('#fecSiren')).toHaveValue('123456789');
     await expect(page.locator('#btnExportFec')).toBeVisible();
   });
+
+  test('exporte les ventes en CSV sur la période choisie, depuis le 1er du mois par défaut', async ({ page }) => {
+    await ensureLoggedIn(page);
+    await page.click('#btnNavFiscal');
+
+    await expect(page.locator('#fecStartDate')).toHaveValue(/-01$/);
+    await page.fill('#fecStartDate', '2026-09-01');
+    await page.fill('#fecEndDate', '2026-09-30');
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('#btnExportSalesCsv')]);
+    expect(download.suggestedFilename()).toBe('ventes-20260901-20260930.csv');
+    await expect(page.locator('#fecStatusMessage')).toContainText('ventes-20260901-20260930.csv');
+  });
 });

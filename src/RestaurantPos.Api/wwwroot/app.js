@@ -287,6 +287,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // FEC Export
         btnExportFec: document.getElementById('btnExportFec'),
+        btnExportSalesCsv: document.getElementById('btnExportSalesCsv'),
         fecStartDate: document.getElementById('fecStartDate'),
         fecEndDate: document.getElementById('fecEndDate'),
         fecSiren: document.getElementById('fecSiren'),
@@ -6410,10 +6411,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             const now = new Date();
             const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
             if (elements.fecStartDate && !elements.fecStartDate.value) {
-                elements.fecStartDate.value = firstDay.toISOString().split('T')[0];
+                // en-CA = AAAA-MM-JJ en heure locale ; toISOString donnerait la veille du 1er à Paris.
+                elements.fecStartDate.value = firstDay.toLocaleDateString('en-CA');
             }
             if (elements.fecEndDate && !elements.fecEndDate.value) {
-                elements.fecEndDate.value = now.toISOString().split('T')[0];
+                elements.fecEndDate.value = now.toLocaleDateString('en-CA');
             }
 
             elements.btnExportFec.addEventListener('click', async () => {
@@ -6433,26 +6435,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                     const res = await fetch(url);
                     if (res.ok) {
-                        const blob = await res.blob();
-                        const downloadUrl = window.URL.createObjectURL(blob);
-                        const a = document.createElement('a');
-                        a.style.display = 'none';
-                        a.href = downloadUrl;
-
-                        let filename = `${siren}FEC${endDate ? endDate.replace(/-/g, '') : '20261231'}.txt`;
-                        const disposition = res.headers.get('content-disposition');
-                        if (disposition && disposition.includes('filename=')) {
-                            const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
-                            if (match && match[1]) {
-                                filename = match[1].replace(/['"]/g, '');
-                            }
-                        }
-
-                        a.download = filename;
-                        document.body.appendChild(a);
-                        a.click();
-                        window.URL.revokeObjectURL(downloadUrl);
-                        a.remove();
+                        const filename = await downloadAttachment(res, `${siren}FEC${endDate ? endDate.replace(/-/g, '') : '20261231'}.txt`);
 
                         if (elements.fecStatusMessage) {
                             elements.fecStatusMessage.textContent = t('fiscal.fec_generated_status', { filename });
@@ -6482,6 +6465,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
             });
         }
+
+        elements.btnExportSalesCsv?.addEventListener('click', async () => {
+            const from = elements.fecStartDate.value;
+            const to = elements.fecEndDate.value;
+            const status = (key, params, color) => {
+                elements.fecStatusMessage.textContent = t(key, params);
+                elements.fecStatusMessage.style.color = color;
+            };
+            if (!from || !to) {
+                status('fiscal.sales_csv_dates_required', undefined, 'var(--danger)');
+                return;
+            }
+            try {
+                const res = await fetch(`/api/fiscal/sales-csv?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+                if (res.ok) {
+                    const filename = await downloadAttachment(res, 'ventes.csv');
+                    status('fiscal.sales_csv_done', { filename }, 'var(--success)');
+                } else if (res.status === 401 || res.status === 403) {
+                    status('fiscal.fec_insufficient_privileges_status', undefined, 'var(--danger)');
+                } else {
+                    status('fiscal.fec_generation_error_status', { status: res.status }, 'var(--danger)');
+                }
+            } catch (err) {
+                console.error('Erreur export CSV des ventes:', err);
+                status('fiscal.fec_communication_error_status', undefined, 'var(--danger)');
+            }
+        });
 
         // Network Sync Handlers
         setupNetworkSyncHandlers();
@@ -7210,6 +7220,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             tick();
             pairingCountdown = setInterval(tick, 1000);
         });
+    }
+
+    // Enregistre la pièce jointe d'une réponse sous le nom donné par le serveur ; rend ce nom.
+    async function downloadAttachment(res, fallbackName) {
+        const match = res.headers.get('content-disposition')?.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+        const filename = match?.[1] ? match[1].replace(/['"]/g, '') : fallbackName;
+        const downloadUrl = window.URL.createObjectURL(await res.blob());
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = downloadUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(downloadUrl);
+        a.remove();
+        return filename;
     }
 
     function setupNetworkSyncHandlers() {
