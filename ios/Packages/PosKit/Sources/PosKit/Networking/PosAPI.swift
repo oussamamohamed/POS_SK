@@ -168,6 +168,8 @@ public protocol PosAPI: Sendable {
     func voidReceipt(receiptId: UUID, restock: Bool, idempotencyKey: UUID?) async throws -> OperationResult
     /// Export FEC ; `company` (facultatif) n'est que journalisé (`FEC_EXPORTED`), comme le paramètre `company` du .NET.
     func exportFec(from: Date, to: Date, siren: String, company: String?) async throws -> (fileName: String, data: Data)
+    /// Ventes en écritures CSV, une par jour (jours locaux de `from` et `to`, inclus).
+    func exportSalesCsv(from: Date, to: Date) async throws -> (fileName: String, data: Data)
     func dashboard(from: Date, to: Date) async throws -> FinancialDashboard
     /// Encaissements de la journée [from, to) comparés à la semaine passée ; `tzOffsetMinutes` : décalage local du restaurant (courbe par heure locale).
     /// `compare` : `lastWeek`, `previous` ou nil (défaut selon la durée : un jour contre la semaine passée, plus long contre la période précédente).

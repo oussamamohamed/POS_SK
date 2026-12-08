@@ -88,6 +88,33 @@ struct LocalFecReferenceTests {
         }
     }
 
+    private struct SalesReference: Decodable {
+        struct Export: Decodable {
+            var name: String
+            var from: String
+            var to: String
+            var fileName: String
+            var csvText: String
+            var csvBase64: String
+        }
+
+        var exports: [Export]
+    }
+
+    @Test func everySalesCsvOfTheDotNetFixtureIsByteIdentical() throws {
+        let sales = try JSONDecoder().decode(SalesReference.self, from: ContractDecodingTests.fixture("sales_csv_reference"))
+        let exporter = LocalFecExporter(db: try Self.seededDatabase(try Self.reference()))
+        let paris = try #require(TimeZone(identifier: "Europe/Paris"))
+        #expect(sales.exports.count == 3)
+        for e in sales.exports {
+            let context = Comment(rawValue: e.name)
+            let result = try exporter.salesCsv(firstDay: e.from, lastDay: e.to, timeZone: paris)
+            #expect(result.fileName == e.fileName, context)
+            #expect(String(decoding: result.data, as: UTF8.self) == String(decoding: Data(base64Encoded: e.csvBase64) ?? Data(), as: UTF8.self), context)
+            #expect(result.data == Data(base64Encoded: e.csvBase64), context)
+        }
+    }
+
     @Test func theFixtureCoversTheReviewFocusCases() throws {
         let reference = try Self.reference()
         #expect(reference.exports.count == 4)

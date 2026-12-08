@@ -241,6 +241,24 @@ public final class FiscalStore {
         }
     }
 
+    /// CSV des ventes pour l'expert-comptable ; même emplacement d'état et de partage que le FEC.
+    public func exportSalesCsv(from: Date, to: Date) async {
+        isWorking = true
+        exportedFile = nil
+        fecStatus = nil
+        defer { isWorking = false }
+        do {
+            let (name, data) = try await api.exportSalesCsv(from: from, to: to)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(SafeFileName.sanitized(name, fallback: "ventes.csv"))
+            try data.write(to: url, options: .atomic)
+            exportedFile = url
+            fecStatus = String(format: L10n.string("fiscal.sales_csv_ready"), url.lastPathComponent)
+        } catch {
+            fecStatus = L10n.string("fiscal.sales_csv_error")
+            notifier.error(error)
+        }
+    }
+
     /// Export FEC : SIREN des réglages ramené aux chiffres ASCII, société facultative (journalisée seulement), fichier écrit sous un nom sûr
     /// dans le dossier temporaire.
     public func exportFec(from: Date, to: Date, company: String? = nil) async {

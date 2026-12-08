@@ -1262,6 +1262,11 @@ public actor InMemoryPosAPI: PosAPI {
         return ("\(siren)FEC\(Int(to.timeIntervalSince1970)).txt", Data(header.utf8))
     }
 
+    public func exportSalesCsv(from: Date, to: Date) async throws -> (fileName: String, data: Data) {
+        try await step("exportSalesCsv"); try requireManager()
+        return ("ventes.csv", Data("Date;Journal;Pièce;Compte;Libellé;Débit;Crédit\r\n".utf8))
+    }
+
     public func dashboard(from: Date, to: Date) async throws -> FinancialDashboard {
         try await step("dashboard"); try requireManager()
         let ttc = receipts.reduce(0) { $0 + $1.ttc }

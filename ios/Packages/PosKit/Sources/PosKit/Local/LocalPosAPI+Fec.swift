@@ -27,4 +27,26 @@ extension LocalPosAPI {
             return (result.fileName, result.data)
         }
     }
+
+    /// `GET /api/fiscal/sales-csv` : même fichier que le .NET, jours locaux de l'iPad, entrée JET `SALES_CSV_EXPORTED`. Réservé aux responsables.
+    public func exportSalesCsv(from: Date, to: Date) async throws -> (fileName: String, data: Data) {
+        let manager = try requireManager()
+        let fiscal = fiscalRepository, exporter = LocalFecExporter(db: db)
+        let now = clock()
+        let zone = TimeZone.current
+        let days = [from, to].map { LocalFecFormat.day($0, timeZone: zone) }.sorted()
+        return try db.transaction { () throws -> (fileName: String, data: Data) in
+            let result = try exporter.salesCsv(firstDay: days[0], lastDay: days[1], timeZone: zone)
+            try fiscal.appendJournal(
+                eventType: LocalJournalEvents.salesCsvExported,
+                payloadJson: FiscalJSON.object([
+                    ("From", FiscalJSON.string(days[0])),
+                    ("To", FiscalJSON.string(days[1])),
+                    ("FileName", FiscalJSON.string(result.fileName)),
+                ]),
+                terminalId: nil, operatorId: manager.id, now: now
+            )
+            return (result.fileName, result.data)
+        }
+    }
 }

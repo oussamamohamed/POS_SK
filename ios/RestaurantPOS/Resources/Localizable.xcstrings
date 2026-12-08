@@ -5498,6 +5498,29 @@
         }
       }
     },
+    "fiscal.sales_csv_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المبيعات للمحاسب (CSV)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales for the accountant (CSV)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ventes pour l'expert-comptable (CSV)"
+          }
+        }
+      }
+    },
     "fiscal.generate_fec_button": {
       "extractionState": "manual",
       "localizations": {
@@ -16557,6 +16580,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commande en attente annulée"
+          }
+        }
+      }
+    },
+    "journal.SALES_CSV_EXPORTED": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير المبيعات CSV"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sales CSV export"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV des ventes"
           }
         }
       }

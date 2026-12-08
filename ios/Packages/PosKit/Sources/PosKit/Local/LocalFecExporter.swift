@@ -12,6 +12,19 @@ struct LocalFecExporter {
     static let storedDatePattern = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z"
 
     func export(from: Date, to: Date, siren: String) throws -> FecExport {
+        LocalFecWriter.export(receipts: try receipts(from: from, to: to), from: from, to: to, siren: siren)
+    }
+
+    func salesCsv(firstDay: String, lastDay: String, timeZone: TimeZone) throws -> FecExport {
+        // Lecture élargie d'un jour de chaque côté (aucun fuseau ne s'écarte davantage) ; `LocalFecWriter` tranche sur le jour local.
+        guard let first = SQLDate.parse(min(firstDay, lastDay) + "T00:00:00.000Z"),
+              let last = SQLDate.parse(max(firstDay, lastDay) + "T00:00:00.000Z")
+        else { throw APIError.server(status: 400, message: "Date illisible : export CSV impossible.") }
+        let loaded = try receipts(from: first.addingTimeInterval(-86_400), to: last.addingTimeInterval(2 * 86_400))
+        return LocalFecWriter.salesCsv(receipts: loaded, firstDay: firstDay, lastDay: lastDay, timeZone: timeZone)
+    }
+
+    private func receipts(from: Date, to: Date) throws -> [FecReceipt] {
         // Une date d'une autre forme serait mal classée par le filtre SQL : arrêt plutôt qu'un reçu perdu en silence.
         if let odd = try db.query(
             "SELECT ReceiptNumber FROM FiscalReceipts WHERE CreatedAtUtc IS NULL OR CreatedAtUtc NOT GLOB ? LIMIT 1", [.text(Self.storedDatePattern)]
@@ -34,7 +47,7 @@ struct LocalFecExporter {
             let receiptId = (row.string("FiscalReceiptId") ?? "").uppercased()
             tenders[receiptId, default: []].append(FecTender(method: row.int("Method") ?? 0, amountCents: row.int("Amount") ?? 0))
         }
-        let receipts = try db.query(
+        return try db.query(
             """
             SELECT Id, ReceiptNumber, CreatedAtUtc, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson, HtBreakdownJson, VoidedReceiptId
             FROM FiscalReceipts WHERE CreatedAtUtc >= ? AND CreatedAtUtc <= ? ORDER BY SequenceNumber, rowid
@@ -51,6 +64,5 @@ struct LocalFecExporter {
                 voidsReceipt: row.string("VoidedReceiptId") != nil, tenders: tenders[(row.string("Id") ?? "").uppercased()] ?? []
             )
         }
-        return LocalFecWriter.export(receipts: receipts, from: from, to: to, siren: siren)
     }
 }

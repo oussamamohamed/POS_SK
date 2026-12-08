@@ -72,6 +72,7 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
   - `DEVICE_PAIRED`, `DEVICE_REVOKED` : appairage et révocation de terminaux iPad.
   - `FISCAL_SETTINGS_CHANGED` : modification de l'identité légale (SIREN, raison sociale, exercice fiscal).
   - `FEC_EXPORTED` : génération d'un export comptable FEC.
+  - `SALES_CSV_EXPORTED` : export CSV des ventes pour l'expert-comptable.
   - `ARCHIVE_CREATED`, `ARCHIVE_EXPORTED` : création et extraction d'archives fiscales scellées.
 
 ### 2.4 Chaîne des Clôtures de Période (`FiscalPeriodClosure`)
@@ -194,6 +195,11 @@ En cas de contrôle fiscal ou d'audit indépendant :
 - Équilibré au centime entre Débit et Crédit, pour chaque écriture (sauf reçu historique hors règle, volontairement déséquilibré car repris tel quel) : l'excédent de règlement au-delà du TTC du reçu (pourboire ; l'API refuse tout surpaiement hors pourboire, mais le libellé reste neutre : « Excedent de reglement / pourboire » (sans accents)) est crédité au compte 468600 « Pourboires et excedents de reglement a reverser » (débité pour une annulation), et le HT négatif d'un reçu d'annulation est écrit en débit du compte 706.
 - Le HT par taux est exact au centime pour les reçus récents : le reçu persiste sa colonne `HtBreakdownJson` (HT par taux en centimes, mêmes clés et même ordre que `TaxBreakdownJson`, annulation = valeurs miroirs), posée à la création par `ReceiptTaxCalculator`. Cette colonne est signée en version 2, **non signée** sur les reçus en version 1 ; elle reste immuable (posée à l'INSERT uniquement). Le FEC l'utilise telle quelle pour ventiler les comptes 706. Sur les reçus en version 1 (colonne non signée), elle n'est reprise que si elle est cohérente avec le reçu signé : mêmes taux que `TaxBreakdownJson`, Σ|HT| = |TTC| − Σ|TVA signée|, et pour chaque taux > 0 un HT dans la plage compatible avec la TVA au centime. Sinon (JSON illisible, somme fausse, taux différents, ventilation hors plage) le FEC applique le repli legacy sans exception. Les reçus sans `HtBreakdownJson` (reçus antérieurs à la colonne, ainsi que leurs annulations, valeur `NULL`) gardent aussi ce repli : HT déduit de la TVA par taux du JSON signé, total HT exact mais répartition entre taux bas pouvant s'écarter de quelques centimes.
 - Nom normalisé : `<SIREN>FEC<YYYYMMDD>.txt`.
+
+### 5.4 Export CSV des ventes (expert-comptable)
+- `GET /api/fiscal/sales-csv?from=AAAA-MM-JJ&to=AAAA-MM-JJ` : écritures agrégées par jour et par compte, au solde, avec les comptes et la ventilation du FEC. UTF-8 avec BOM, séparateur `;`, virgule décimale, pièce `VT<AAAAMMJJ>`.
+- Le jour est la date locale du restaurant, alors que le FEC date en UTC : les deux peuvent différer sur les ventes faites autour de minuit.
+- Ce n'est pas un document fiscal. Numéros de compte et import à valider avec l'expert-comptable.
 - Validable par l'outil officiel de la DGFiP **« Test Compta Demat »**.
 
 ---

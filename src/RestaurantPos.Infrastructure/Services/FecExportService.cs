@@ -132,6 +132,7 @@ public sealed class FecExportService : IFecExportService
             (firstDay, lastDay) = (lastDay, firstDay);
         }
 
+        // shortcut: tous les reçus en mémoire, comme le FEC ; filtrer en base quand l'export devient lent.
         var receipts = await _dbContext.FiscalReceipts
             .AsNoTracking()
             .Include(r => r.Tenders)

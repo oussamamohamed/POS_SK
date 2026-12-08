@@ -14,6 +14,7 @@ enum LocalJournalEvents {
     static let backupFailed = "BACKUP_FAILED"
     static let periodClosure = "PERIOD_CLOSURE"
     static let fecExported = "FEC_EXPORTED"
+    static let salesCsvExported = "SALES_CSV_EXPORTED"
     static let archiveCreated = "ARCHIVE_CREATED"
     static let archiveExported = "ARCHIVE_EXPORTED"
     static let chainBreakDetected = "CHAIN_BREAK_DETECTED"

@@ -591,6 +591,12 @@ public actor HTTPPosAPI: PosAPI {
         return (Self.attachmentName(response) ?? "\(siren)FEC.txt", data)
     }
 
+    public func exportSalesCsv(from: Date, to: Date) async throws -> (fileName: String, data: Data) {
+        let query = ["from": LocalFecFormat.day(from, timeZone: .current), "to": LocalFecFormat.day(to, timeZone: .current)]
+        let (data, response) = try await send(makeRequest("GET", "fiscal/sales-csv", query: query))
+        return (Self.attachmentName(response) ?? "ventes.csv", data)
+    }
+
     /// `filename=` de l'en-tête `Content-Disposition` (`Results.File` du .NET), sans guillemets ; `nil` si absent.
     static func attachmentName(_ response: HTTPURLResponse) -> String? {
         guard let disposition = response.value(forHTTPHeaderField: "Content-Disposition"), let range = disposition.range(of: "filename=") else {

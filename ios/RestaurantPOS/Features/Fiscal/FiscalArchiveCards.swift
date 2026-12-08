@@ -340,6 +340,10 @@ struct FecExportCard: View {
                 }
                 .disabled(!sirenIsValid)
                 .accessibilityIdentifier("fec.generate")
+                ActionButton(title: String(localized: "fiscal.sales_csv_button"), systemImage: "tablecells", isLoading: fiscal.isWorking, kind: .tonal) {
+                    Task { await fiscal.exportSalesCsv(from: from, to: to) }
+                }
+                .accessibilityIdentifier("fec.salesCsv")
                 if let status = fiscal.fecStatus {
                     Text(status).font(.footnote).foregroundStyle(Theme.inkMuted).accessibilityIdentifier("fec.status")
                 }

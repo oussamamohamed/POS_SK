@@ -64,6 +64,33 @@ struct LocalFecAPITests {
         #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
     }
 
+    @Test func theSalesCsvIsExportedAndJournaled() async throws {
+        let (api, db, clock) = try await makeAPIWithDatabase()
+        let burger = try await localProduct(api, "Burger Gourmet Rossini") // 19,50 €
+        try await seatTable(api, "T1", items: [localInput(burger)])
+        let order = try #require(try await api.activeOrder(table: "T1"))
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.cash, 1950)]))
+
+        let monthStart = try #require(SQLDate.parse("2026-10-01T12:00:00.000Z"))
+        // Dates inversées : remises en ordre dans le nom et dans le journal.
+        let (fileName, data) = try await api.exportSalesCsv(from: clock.now, to: monthStart)
+
+        #expect(fileName == "ventes-20261001-20261012.csv")
+        #expect(String(decoding: data, as: UTF8.self).contains("12/10/2026;VT;VT20261012;530000;Caisse Especes;19,50;\r\n"))
+        let payloads = try db.query("SELECT PayloadJson FROM JournalEntries WHERE EventType = 'SALES_CSV_EXPORTED'")
+        #expect(payloads.map { $0.string("PayloadJson") }
+            == ["{\"From\":\"2026-10-01\",\"To\":\"2026-10-12\",\"FileName\":\"ventes-20261001-20261012.csv\"}"])
+        #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
+    }
+
+    @Test func aWaiterCannotExportTheSalesCsv() async throws {
+        let (api, db, clock) = try await makeAPIWithDatabase(pin: "2468")
+        await #expect(throws: APIError.self) {
+            _ = try await api.exportSalesCsv(from: clock.now, to: clock.now)
+        }
+        #expect(try db.query("SELECT 1 AS x FROM JournalEntries WHERE EventType = 'SALES_CSV_EXPORTED'").isEmpty)
+    }
+
     @Test func anEmptyPeriodWithoutSirenGivesTheHeaderOnly() async throws {
         let (api, _, clock) = try await makeAPIWithDatabase()
         let (fileName, data) = try await api.exportFec(from: clock.now, to: clock.now, siren: "")
