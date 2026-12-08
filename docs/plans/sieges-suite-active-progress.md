@@ -9,3 +9,4 @@
 | 5. PosKit autonome : V21 et parité | faite | 1305 OK (Domain 109, Infrastructure 584, Api 612) | 938 OK, 0 échec (+7 LocalSeatTests, +2 LineSeatTests InMemory) | n/a | en attente |
 | 6. PosKit : siège et suite actifs dans `TicketStore` | faite | n/a | 944 OK, 0 échec (+6 TicketStoreSeatTests) | n/a | en attente |
 | 7. iPad : interface (sièges, suite active, « Envoyer – N articles », paiement par siège, « S2 » cuisine) | faite | n/a | 944 OK (LocalizationTests accepte les pluriels) ; UI : testSeatSplitPayment OK, suite complète voir rapport | n/a | en attente |
+| 8. Web : interface (porté depuis `feat/sieges-suite-active`) | faite | 1305 OK (Domain 109, Infrastructure 584, Api 612) | 944, 943 OK (`LANPrinterTransport` instable sous charge, 4/4 relancé seul) ; contrat 8 OK | 175 OK | revue finale en attente |

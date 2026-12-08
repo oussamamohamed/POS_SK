@@ -25,6 +25,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         supervisorPinInput: '',
         pendingVoidHoldId: null,
         cart: [],
+        // Prise de commande à table : siège actif (null = Partagé), suite active, sièges ajoutés par « + Siège ».
+        activeSeat: null,
+        activeCourse: 'Direct',
+        addedSeats: 0,
         pinInput: '',
         splitGuests: 2,
         selectedTipPercent: 0,
@@ -1598,7 +1602,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             showToast(t('order.product_unavailable_toast', { name: prod.name }), 'warning');
             return;
         }
-        handleProductClick(prod);
+        handleProductClick(prod, usesTableOrdering() ? state.activeCourse : 'Direct');
     }
 
     /** Cases d'allergènes de l'éditeur de produit ; désactivées tant que « renseignés » n'est pas coché. */
@@ -1873,10 +1877,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         }
 
+        // Siège actif posé sur la ligne : deux mêmes produits à deux sièges restent deux lignes.
+        const seatNumber = usesTableOrdering() ? state.activeSeat : null;
         const existing = state.cart.find(item =>
             item.product.id === product.id &&
             !item.lineId &&
             item.course === course &&
+            (item.seatNumber ?? null) === seatNumber &&
             item.isHappyHourApplied === isHhApplied &&
             (item.product.price === effectiveUnitPrice) &&
             (item.modifiersPriceExtra || 0) === modifiersPriceExtra &&
@@ -1898,6 +1905,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 },
                 quantity: 1,
                 course: course,
+                seatNumber: seatNumber,
                 isDispatched: false,
                 isComp: false,
                 discountPercent: 0,
@@ -1986,6 +1994,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 modifiers: modifiers,
                 modifiersPriceExtra: i.modifiersPriceExtra || 0,
                 course: courseMap[i.course] || 0,
+                seatNumber: i.seatNumber ?? null,
                 isHappyHourApplied: !!i.isHappyHourApplied,
                 originalUnitPrice: i.originalUnitPrice || null,
                 appliedHappyHourScheduleId: i.appliedHappyHourScheduleId || null
@@ -2121,6 +2130,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             },
             quantity: line.quantity,
             course: typeof line.course === 'number' ? getCourseNameFromEnum(line.course) : (line.course || 'Direct'),
+            seatNumber: line.seatNumber ?? null,
             isDispatched: line.isDispatched,
             isComp: line.isComp || false,
             discountPercent: line.discountPercent || 0,
@@ -2170,10 +2180,157 @@ document.addEventListener('DOMContentLoaded', async () => {
         return t('order.course_direct');
     }
 
+    // ==================== SIÈGES & SUITE ACTIVE (prise de commande à table) ====================
+    /** Prise de commande à table (pas le comptoir) : sièges et suite active s'y appliquent. */
+    function usesTableOrdering() {
+        return !!state.activeTable && state.activeTable !== 'Comptoir';
+    }
+
+    const MAX_SEAT = 99;
+    let seatContextTable = null;
+    let seatContextHadLines = false;
+    /** Nouveau ticket (autre table, ou ticket vidé) : siège actif « Partagé », suite active Direct, sièges ajoutés oubliés. */
+    function syncTicketContext() {
+        const table = state.activeTable || null;
+        if (table !== seatContextTable || (seatContextHadLines && state.cart.length === 0)) {
+            state.activeSeat = null;
+            state.activeCourse = 'Direct';
+            state.addedSeats = 0;
+            seatContextTable = table;
+        }
+        seatContextHadLines = state.cart.length > 0;
+        renderCourseSelector();
+    }
+
+    function maxUsedSeat() {
+        return state.cart.reduce((max, item) => Math.max(max, item.seatNumber || 0), 0);
+    }
+
+    /** Ticket groupé par siège dès qu'une ligne a un siège ou que « + Siège » a été touché ; sinon liste plate comme avant. */
+    function seatsInUse() {
+        return usesTableOrdering() && (state.addedSeats > 0 || state.cart.some(item => item.seatNumber != null));
+    }
+
+    /** Sièges proposés : 1..max(couverts, plus grand siège utilisé, sièges ajoutés). */
+    function seatList() {
+        const count = Math.min(MAX_SEAT, Math.max(Number(state.activeCovers) || 0, maxUsedSeat(), state.addedSeats));
+        return Array.from({ length: count }, (_, i) => i + 1);
+    }
+
+    function seatLabel(seat) {
+        return seat == null ? t('order.seat_shared') : t('order.seat_n', { n: seat });
+    }
+
+    function addSeat() {
+        const next = Math.max(Number(state.activeCovers) || 0, maxUsedSeat(), state.addedSeats) + 1;
+        if (next > MAX_SEAT) return;
+        state.addedSeats = next;
+        state.activeSeat = next;
+        renderCart();
+    }
+
+    /**
+     * Change le siège d'une ligne non envoyée : vers le siège actif s'il diffère, sinon vers le suivant (Partagé → 1 → 2 … → Partagé).
+     * Brouillon : localement. Ligne enregistrée : route /seat, puis relecture de la table. Ligne envoyée : siège figé.
+     */
+    async function changeLineSeat(item) {
+        if (item.isDispatched) {
+            showToast(t('order.seat_locked_warning'), 'warning');
+            return;
+        }
+        const current = item.seatNumber ?? null;
+        const choices = [null, ...seatList()];
+        const target = current !== state.activeSeat ? state.activeSeat : choices[(choices.indexOf(current) + 1) % choices.length];
+        if (item.lineId) {
+            try {
+                const res = await fetch(`/api/orders/${encodeURIComponent(state.activeOrderId)}/items/${encodeURIComponent(item.lineId)}/seat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ seatNumber: target })
+                });
+                if (!res.ok) {
+                    await showServerError(res, 'order.seat_change_error');
+                    return;
+                }
+            } catch {
+                showToast(t('order.seat_change_error'), 'error');
+                return;
+            }
+        }
+        item.seatNumber = target;
+        renderCart();
+        showToast(t('order.seat_changed_toast', { seat: seatLabel(target) }), 'info');
+    }
+
+    /** Sélecteur de suite au-dessus de la grille : les produits ajoutés prennent la suite active. */
+    function renderCourseSelector() {
+        const bar = document.getElementById('courseSelectorBar');
+        if (!bar) return;
+        bar.hidden = !usesTableOrdering();
+        bar.querySelectorAll('[data-course]').forEach(btn => {
+            const active = btn.dataset.course === state.activeCourse;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    /** Lignes du ticket : liste plate, ou groupes « Partagé » puis Siège 1, 2… avec en-têtes touchables (siège actif). */
+    function appendCartRows(rows) {
+        const list = elements.cartItemsList;
+        if (!seatsInUse()) {
+            rows.forEach(r => list.appendChild(r.row));
+        } else {
+            if (state.cart.length === 0) list.innerHTML = '';
+            for (const seat of [null, ...seatList()]) {
+                const header = document.createElement('button');
+                header.type = 'button';
+                header.className = `seat-header${state.activeSeat === seat ? ' active' : ''}`;
+                header.dataset.seat = seat == null ? '' : String(seat);
+                header.setAttribute('aria-pressed', String(state.activeSeat === seat));
+                header.textContent = seatLabel(seat);
+                header.addEventListener('click', () => {
+                    state.activeSeat = seat;
+                    renderCart();
+                });
+                list.appendChild(header);
+                rows.filter(r => (r.item.seatNumber ?? null) === seat).forEach(r => list.appendChild(r.row));
+            }
+        }
+        if (usesTableOrdering() && Math.max(Number(state.activeCovers) || 0, maxUsedSeat(), state.addedSeats) < MAX_SEAT) {
+            const add = document.createElement('button');
+            add.type = 'button';
+            add.className = 'btn-add-seat';
+            add.id = 'btnAddSeat';
+            add.textContent = t('order.add_seat');
+            add.addEventListener('click', addSeat);
+            list.appendChild(add);
+        }
+    }
+
+    /** Libellés d'action : « Envoyer – N articles » (lignes pas encore envoyées) et « Payer – reste à payer ». */
+    function renderActionLabels() {
+        const pending = state.cart.filter(item => !item.isDispatched).reduce((n, item) => n + item.quantity, 0);
+        const sendText = pending === 0 ? t('order.send_kitchen_none')
+            : t(pending === 1 ? 'order.send_kitchen_count_one' : 'order.send_kitchen_count', { count: pending });
+        const payText = t('order.pay_amount', { amount: `${getAmountDue().toFixed(2)} €` });
+        for (const btn of [elements.btnSendKitchen, elements.btnCartBarKitchen]) {
+            const label = btn.querySelector('[data-i18n="order.send_kitchen_label"]');
+            if (label) label.textContent = sendText;
+            btn.disabled = pending === 0;
+        }
+        for (const btn of [elements.btnPayModal, elements.btnCartBarPay]) {
+            const label = btn.querySelector('[data-i18n="order.pay_label"]');
+            if (label) label.textContent = payText;
+        }
+    }
+
     function renderCart() {
+        syncTicketContext();
         elements.cartItemsList.innerHTML = '';
         document.getElementById('btnPayByItem').style.display = state.activeTable === 'Comptoir' ? 'none' : '';
         const centsByRate = new Map(); // taux de TVA effectif -> TTC des lignes en centimes, avant remise de commande
+        const seatMode = seatsInUse();
+        const rows = [];
         if (state.cart.length === 0) {
             elements.cartItemsList.innerHTML = `
                 <div style="text-align:center;color:var(--text-dim);padding:40px 10px;">
@@ -2210,6 +2367,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <span class="cart-item-title">${escapeHtml(item.product.name)}</span>
                         ${item.isHappyHourApplied ? `<span class="cart-item-badge-hh" title="${t('order.hh_badge_title')}">🍻 [HH]</span>` : ''}
                         <span class="course-badge ${escapeHtml(courseClass)}" data-idx="${index}" title="${t('order.course_badge_title')}">${courseLabel(item.course || 'Direct')}</span>
+                        ${seatMode ? `<button type="button" class="seat-badge" data-idx="${index}" title="${escapeHtml(t('order.change_seat_title'))}"${item.isDispatched ? ' disabled' : ''}>${escapeHtml(item.seatNumber == null ? t('order.seat_shared_short') : t('order.seat_short', { n: item.seatNumber }))}</button>` : ''}
                         ${item.isComp ? `<span class="comp-badge">${t('order.comp_badge')}</span>` : ''}
                         ${!item.isComp && item.discountPercent > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountPercent)}%</span>` : ''}${!item.isComp && item.discountAmount > 0 ? `<span class="comp-badge line-discount-badge">-${Number(item.discountAmount).toFixed(2)} €</span>` : ''}
                         ${item.isDispatched
@@ -2231,8 +2389,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <span class="cart-item-price" style="${item.isComp ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${lineTtc.toFixed(2)} €</span>
                 </div>
             `;
-            elements.cartItemsList.appendChild(row);
+            rows.push({ item, row });
         });
+        appendCartRows(rows);
 
         // Comme le serveur : la remise de commande est répartie au prorata du TTC de chaque taux, puis HT = TTC / (1 + taux), TVA = TTC − HT.
         const totalCents = Math.round(calculateTotalTtc() * 100);
@@ -2255,6 +2414,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         elements.btnCartBarKitchen.hidden = !toKitchen;
         elements.btnCartBarPay.hidden = toKitchen;
         elements.cartBarCount.textContent = t('order.cart_bar_count', { count: state.cart.reduce((n, item) => n + item.quantity, 0) });
+        renderActionLabels();
 
         // Attach quantity buttons
         elements.cartItemsList.querySelectorAll('.btn-qty').forEach(btn => {
@@ -2267,6 +2427,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     if (item.lineId) {
                         // Ligne déjà enregistrée : on ajoute un brouillon identique (fusionné côté serveur).
                         const draft = state.cart.find(i => !i.lineId && i.product.id === item.product.id && i.course === item.course
+                            && (i.seatNumber ?? null) === (item.seatNumber ?? null)
                             && (i.modifiers || []).join('|') === (item.modifiers || []).join('|') && !i.kitchenComment
                             && (i.modifiersPriceExtra || 0) === (item.modifiersPriceExtra || 0) && i.product.price === item.product.price);
                         if (draft) {
@@ -2305,6 +2466,14 @@ document.addEventListener('DOMContentLoaded', async () => {
                     }
                 }
                 renderCart();
+            });
+        });
+
+        // Siège d'une ligne : vers le siège actif, ou le suivant si elle y est déjà.
+        elements.cartItemsList.querySelectorAll('.seat-badge').forEach(badge => {
+            badge.addEventListener('click', () => {
+                const item = state.cart[parseInt(badge.getAttribute('data-idx'))];
+                if (item) changeLineSeat(item);
             });
         });
 
@@ -2729,6 +2898,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         elements.btnCartToggle.addEventListener('click', () => setCartDrawer(true));
         elements.btnCartBarPay.addEventListener('click', () => elements.btnPayModal.click());
         elements.btnCartBarKitchen.addEventListener('click', () => elements.btnSendKitchen.click());
+        document.querySelectorAll('#courseSelectorBar [data-course]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.activeCourse = btn.dataset.course;
+                renderCourseSelector();
+            });
+        });
         elements.cartScrim.addEventListener('click', () => setCartDrawer(false));
         let swipeStart = { x: 0, y: 0 };
         let dragged = false;
@@ -2937,7 +3112,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const shared = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
                 const note = exhausted ? t('payment.by_item.paid')
                     : (l.paidAmount > 0.001 ? t('payment.by_item.remaining', { amount: left.toFixed(2) }) : '');
-                return `<div class="item-pay-row" data-line-id="${escapeHtml(l.lineId)}">
+                return `<div class="item-pay-row" data-line-id="${escapeHtml(l.lineId)}" data-seat="${l.seatNumber == null ? '' : Number(l.seatNumber)}" data-quantity="${Number(l.quantity)}"${exhausted || l.isComp ? ' data-closed="1"' : ''}>
                     <input type="checkbox" class="item-pay-check" aria-label="${escapeHtml(t('payment.by_item.pick'))}"${exhausted ? ' disabled' : ''}>
                     <span class="item-pay-name">${escapeHtml(l.product.name)}</span>
                     <select class="item-pay-qty" aria-label="${escapeHtml(t('payment.by_item.qty'))}"${exhausted ? ' disabled' : ''}>${qty}</select>
@@ -2946,8 +3121,49 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <small class="item-pay-note">${escapeHtml(note)}</small>
                 </div>`;
             }).join('');
+            renderItemPaySeats();
             refreshItemPayQuote();
         }
+
+        /** Lignes d'un siège encore à payer (ni épuisées ni offertes). */
+        function itemPaySeatRows(seat) {
+            return [...itemPayList.querySelectorAll(`.item-pay-row[data-seat="${seat}"]:not([data-closed])`)];
+        }
+
+        function seatRowsSelected(rows) {
+            return rows.length > 0 && rows.every(r => r.querySelector('.item-pay-check').checked
+                && Number(r.querySelector('.item-pay-qty').value) === Number(r.dataset.quantity)
+                && Number(r.querySelector('.item-pay-shared').value) === 1);
+        }
+
+        /** Boutons « Siège N » : cochent pour chaque ligne du siège toute la quantité (le devis se limite au reste), re-toucher décoche. */
+        function renderItemPaySeats() {
+            const bar = document.getElementById('itemPaySeats');
+            const seats = [...new Set(state.cart.filter(l => l.lineId && l.seatNumber != null).map(l => l.seatNumber))]
+                .sort((a, b) => a - b)
+                .filter(seat => itemPaySeatRows(seat).length > 0);
+            bar.hidden = seats.length === 0;
+            bar.innerHTML = seats.map(seat => {
+                const on = seatRowsSelected(itemPaySeatRows(seat));
+                return `<button type="button" class="btn-item-pay-seat${on ? ' active' : ''}" data-seat="${seat}" aria-pressed="${on}">${escapeHtml(t('payment.by_item.seat_n', { n: seat }))}</button>`;
+            }).join('');
+        }
+
+        document.getElementById('itemPaySeats').addEventListener('click', e => {
+            const btn = e.target.closest('.btn-item-pay-seat');
+            if (!btn) return;
+            const rows = itemPaySeatRows(btn.dataset.seat);
+            const select = !seatRowsSelected(rows);
+            rows.forEach(r => {
+                r.querySelector('.item-pay-check').checked = select;
+                if (select) {
+                    r.querySelector('.item-pay-qty').value = r.dataset.quantity;
+                    r.querySelector('.item-pay-shared').value = '1';
+                }
+            });
+            renderItemPaySeats();
+            refreshItemPayQuote();
+        });
 
         async function payByItem(method) {
             if (!itemPayQuote) return;
@@ -2997,7 +3213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             itemPayModal.classList.add('active');
         });
         document.getElementById('btnCloseItemPay').addEventListener('click', () => itemPayModal.classList.remove('active'));
-        itemPayList.addEventListener('change', refreshItemPayQuote);
+        itemPayList.addEventListener('change', () => { renderItemPaySeats(); refreshItemPayQuote(); });
         document.getElementById('btnItemPayCash').addEventListener('click', () => payByItem(0));
         document.getElementById('btnItemPayCard').addEventListener('click', () => payByItem(1));
 
@@ -4113,7 +4329,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <div class="ticket-items">
                     ${ticket.items ? ticket.items.map(i => i.status === 3
                         ? `<div class="kds-item-cancelled"><s>• ${i.quantity}x ${escapeHtml(i.productName)}</s> <strong>${escapeHtml(t('kitchen.cancelled_tag'))}</strong></div>`
-                        : `<div>• ${i.quantity}x ${escapeHtml(i.productName)}${i.cancelledQuantity > 0 ? ` <strong>(${escapeHtml(t('kitchen.cancelled_tag'))} ${i.cancelledQuantity})</strong>` : ''}</div>`).join('') : t('kitchen.default_dish')}
+                        : `<div>• ${i.quantity}x ${escapeHtml(i.productName)}${i.seatNumber != null ? ` <span class="kds-seat">${escapeHtml(t('kitchen.seat_tag', { n: Number(i.seatNumber) }))}</span>` : ''}${i.cancelledQuantity > 0 ? ` <strong>(${escapeHtml(t('kitchen.cancelled_tag'))} ${i.cancelledQuantity})</strong>` : ''}</div>`).join('') : t('kitchen.default_dish')}
                 </div>
                 ${late ? `<span class="ticket-late">${escapeHtml(t('kitchen.late_tag'))}</span>` : ''}
             `;
