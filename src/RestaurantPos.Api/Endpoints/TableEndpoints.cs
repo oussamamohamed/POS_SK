@@ -54,7 +54,7 @@ public static class TableEndpoints
 
         group.MapPost("/{tableNumber}/items", async (string tableNumber, AddOrderItemsRequest req, ITableManagementService tableService) =>
         {
-            if (req.Items.Any(i => i.Quantity <= 0 || i.UnitPrice < 0 || i.ModifiersPriceExtra < 0))
+            if (req.Items.Any(i => i.Quantity <= 0 || i.UnitPrice < 0 || i.ModifiersPriceExtra < 0 || i.SeatNumber is < 1 or > 99))
             {
                 return Results.BadRequest(new { Message = Texts.T("errors.order_item_invalid") });
             }

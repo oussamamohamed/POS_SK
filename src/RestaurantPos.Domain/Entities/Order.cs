@@ -146,6 +146,8 @@ public class OrderItem : System.ComponentModel.INotifyPropertyChanged
 
     // Course & Discounts
     public CourseType Course { get; set; } = CourseType.Direct;
+    /// <summary>Siège du convive (1..99) ; null = partagé ou sans siège. Sert à pré-cocher le paiement par article, jamais au reçu fiscal.</summary>
+    public int? SeatNumber { get; set; }
     public decimal DiscountPercent { get; set; }
     /// <summary>Remise en montant sur toute la ligne, en centimes (ignorée si offert ou si un % est posé ; plafonnée au total de la ligne).</summary>
     public long DiscountAmountCents { get; set; }

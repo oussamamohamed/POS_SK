@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -109,5 +110,31 @@ public class HeldOrderQueueTests : IClassFixture<PosApiApplicationFactory>
         var listResponse = await client.GetAsync("/api/orders/counter/held?terminalId=POS_QUEUE_2");
         var list = await listResponse.Content.ReadFromJsonAsync<List<HeldOrderDto>>();
         list.Should().NotContain(h => h.HoldId == heldDto.HoldId);
+    }
+
+    [Fact]
+    public async Task HoldAndRecall_KeepsSeats()
+    {
+        var client = await CreateAuthenticatedClientAsync();
+        var openResponse = await client.PostAsJsonAsync("/api/orders/counter/direct", new DirectCounterOpenRequest("POS_QUEUE_SEAT", OrderDestination.Takeaway));
+        var initialOrder = await openResponse.Content.ReadFromJsonAsync<ActiveTableOrderDto>();
+        await client.PostAsJsonAsync("/api/tables/Comptoir/items", new AddOrderItemsRequest(new List<OrderItemInputDto>
+        {
+            new OrderItemInputDto(Guid.NewGuid(), "Salade Grecque", 1, 8.50m, 10.0m, null, null) with { SeatNumber = 3 },
+            new(Guid.NewGuid(), "Pain", 1, 1.00m, 10.0m, null, null)
+        }));
+
+        var holdResponse = await client.PostAsJsonAsync("/api/orders/counter/hold", new HoldCounterOrderRequest(initialOrder!.OrderId, "POS_QUEUE_SEAT", null, "Sièges"));
+        holdResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var heldDto = await holdResponse.Content.ReadFromJsonAsync<HeldOrderDto>();
+        var recallResponse = await client.PostAsJsonAsync($"/api/orders/counter/held/{heldDto!.HoldId}/recall", new { });
+        recallResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var recalled = await recallResponse.Content.ReadFromJsonAsync<ActiveTableOrderDto>();
+
+        recalled!.Lines.Single(l => l.ProductName == "Salade Grecque").SeatNumber.Should().Be(3);
+        recalled.Lines.Single(l => l.ProductName == "Pain").SeatNumber.Should().BeNull();
+
+        // Libère le comptoir pour les autres tests de la classe (même fabrique, même base).
+        (await client.PostAsJsonAsync("/api/orders/counter/hold", new HoldCounterOrderRequest(recalled.OrderId, "POS_QUEUE_SEAT", null, "Sièges"))).StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }

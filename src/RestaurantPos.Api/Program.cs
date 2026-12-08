@@ -597,6 +597,7 @@ public partial class Program
             ApplySchema(dbContext, schemaLog, "CREATE INDEX IF NOT EXISTS IX_PrintJobs_DuplicateOfDocumentId ON PrintJobs (DuplicateOfDocumentId);");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN OrderItemId TEXT NULL;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE OrderItems ADD COLUMN DiscountAmountCents INTEGER NOT NULL DEFAULT 0;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE OrderItems ADD COLUMN SeatNumber INTEGER NULL;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE KitchenTicketItems ADD COLUMN CancelledQuantity INTEGER NOT NULL DEFAULT 0;");
             ApplySchema(dbContext, schemaLog, @"CREATE TABLE IF NOT EXISTS OrderLineVoids (
                 Id TEXT PRIMARY KEY,

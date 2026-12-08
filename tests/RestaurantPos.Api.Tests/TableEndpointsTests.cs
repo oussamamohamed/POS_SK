@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -114,5 +115,86 @@ public class TableEndpointsTests : IClassFixture<PosApiApplicationFactory>
         var response = await client.PostAsync("/api/tables/UNKNOWN_TABLE_9999/dispatch", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    private static OrderItemInputDto SeatLine(Guid productId, int? seat, string name = "Entrecôte") =>
+        new OrderItemInputDto(productId, name, 1, 22.00m, 10.0m, "HOT_KITCHEN", null) with { SeatNumber = seat };
+
+    private static async Task<ActiveTableOrderDto> AddAsync(HttpClient client, string table, params OrderItemInputDto[] items)
+    {
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([.. items]));
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        return (await resp.Content.ReadFromJsonAsync<ActiveTableOrderDto>())!;
+    }
+
+    [Fact]
+    public async Task AddItems_WithSeat_ReturnsSeatOnLine()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SEAT_" + Random.Shared.Next(10000, 99999);
+
+        var order = await AddAsync(client, table, SeatLine(Guid.NewGuid(), 2));
+
+        order.Lines.Should().ContainSingle().Which.SeatNumber.Should().Be(2);
+        var json = await client.GetStringAsync($"/api/tables/{table}/order");
+        json.Should().Contain("\"seatNumber\":2");
+    }
+
+    [Fact]
+    public async Task AddItems_WithoutSeat_LeavesSeatNull()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SEAT_" + Random.Shared.Next(10000, 99999);
+        var body = new { items = new[] { new { productId = Guid.NewGuid(), productName = "Café", quantity = 1, unitPrice = 2.0m, taxRatePercent = 10.0m } } };
+
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", body);
+
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        var order = await resp.Content.ReadFromJsonAsync<ActiveTableOrderDto>();
+        order!.Lines.Should().ContainSingle().Which.SeatNumber.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    [InlineData(-1)]
+    public async Task AddItems_SeatOutOfRange_Returns400(int seat)
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SEAT_" + Random.Shared.Next(10000, 99999);
+
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([SeatLine(Guid.NewGuid(), seat)]));
+
+        resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task AddItems_SameProductTwoSeats_KeepsTwoLines()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SEAT_" + Random.Shared.Next(10000, 99999);
+        var productId = Guid.NewGuid();
+
+        await AddAsync(client, table, SeatLine(productId, 1));
+        var order = await AddAsync(client, table, SeatLine(productId, 2));
+
+        order.Lines.Should().HaveCount(2);
+        order.Lines.Select(l => l.SeatNumber).Should().BeEquivalentTo(new int?[] { 1, 2 });
+        order.Lines.Should().OnlyContain(l => l.Quantity == 1);
+    }
+
+    [Fact]
+    public async Task AddItems_SameProductSameSeat_Merges()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SEAT_" + Random.Shared.Next(10000, 99999);
+        var productId = Guid.NewGuid();
+
+        await AddAsync(client, table, SeatLine(productId, 1));
+        var order = await AddAsync(client, table, SeatLine(productId, 1));
+
+        var line = order.Lines.Should().ContainSingle().Subject;
+        line.Quantity.Should().Be(2);
+        line.SeatNumber.Should().Be(1);
     }
 }
