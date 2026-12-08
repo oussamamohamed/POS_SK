@@ -20,9 +20,13 @@ public class KitchenRoutingService : IKitchenRoutingService
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<KitchenTicketDto>> SplitAndRouteOrderAsync(
+    public Task<IReadOnlyList<KitchenTicketDto>> SplitAndRouteOrderAsync(
         Guid orderId,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        // Lecture des lignes et écriture des bons ensemble : un changement de siège passe avant ou après, jamais entre.
+        _dbContext.ExecuteInTransactionAsync(ct => RouteOrderAsync(orderId, ct), cancellationToken: cancellationToken);
+
+    private async Task<IReadOnlyList<KitchenTicketDto>> RouteOrderAsync(Guid orderId, CancellationToken cancellationToken)
     {
         var order = await _dbContext.Orders
             .Include(o => o.Items)

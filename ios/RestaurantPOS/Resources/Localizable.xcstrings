@@ -8586,19 +8586,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحصيل ⁦%@⁩"
+            "value": "دفع – ⁦%@⁩"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pay ⁦%@⁩"
+            "value": "Pay – ⁦%@⁩"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encaisser ⁦%@⁩"
+            "value": "Payer – ⁦%@⁩"
           }
         }
       }

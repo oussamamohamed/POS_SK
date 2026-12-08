@@ -466,21 +466,27 @@ public class TableManagementService : ITableManagementService
 
     public async Task<SeatChangeResult> SetLineSeatAsync(Guid orderId, Guid itemId, int? seatNumber, CancellationToken ct = default)
     {
-        var item = await _dbContext.OrderItems.FirstOrDefaultAsync(i => i.Id == itemId && i.OrderId == orderId, ct).ConfigureAwait(false);
-        if (item is null)
-        {
-            return SeatChangeResult.NotFound;
-        }
+        return await _dbContext.ExecuteInTransactionAsync(
+            async token =>
+            {
+                var item = await _dbContext.OrderItems.FirstOrDefaultAsync(i => i.Id == itemId && i.OrderId == orderId, token).ConfigureAwait(false);
+                if (item is null)
+                {
+                    return SeatChangeResult.NotFound;
+                }
 
-        await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, ct).ConfigureAwait(false);
-        if (item.IsDispatched)
-        {
-            return SeatChangeResult.AlreadySent;
-        }
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, token).ConfigureAwait(false);
 
-        item.SeatNumber = seatNumber;
-        await _dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
-        return SeatChangeResult.Updated;
+                // Le bon cuisine est écrit avant IsDispatched : sa seule présence fige déjà le siège.
+                if (item.IsDispatched || await _dbContext.KitchenTickets.AnyAsync(k => k.Items.Any(i => i.OrderItemId == itemId), token).ConfigureAwait(false))
+                {
+                    return SeatChangeResult.AlreadySent;
+                }
+
+                item.SeatNumber = seatNumber;
+                await _dbContext.SaveChangesAsync(token).ConfigureAwait(false);
+                return SeatChangeResult.Updated;
+            }, cancellationToken: ct).ConfigureAwait(false);
     }
 
     public async Task<bool> DispatchOrderLinesAsync(

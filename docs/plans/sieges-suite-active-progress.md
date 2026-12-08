@@ -18,3 +18,12 @@
 - Suite XCUITest **non exécutée** : deux fois « The test runner hung before establishing connection » (aucun test lancé). À relancer : `ios/scripts/test.sh ui`.
 - Parcours `testSeatSplitPayment` rejoué à la main (iPad Pro 13", `-UITestMode`, portrait) : conforme, « Siège 1 » = 12,50 €. Corrigé : bouton « + + Siège ». Paysage non vérifié.
 - Auto-revue (pas de relecteur séparé). Mineurs ouverts : `SetLineSeatAsync` hors transaction (course possible avec un envoi cuisine simultané) ; web, `state.activeCovers` non remis à zéro sur une table sans commande (404).
+
+## Suite (2026-12-08, soir)
+
+- Mineurs corrigés (test rouge puis vert) : siège figé dès que le bon cuisine existe, changement de siège et routage chacun en transaction ; web, couverts remis à 2 sur une table sans commande.
+- iPad : « Encaisser … » devenu « Payer – montant » (spec), FR/EN/AR.
+- .NET 1306 OK (InMemory : les transactions n'y sont pas exercées ; elles le sont par la suite web sur SQLite). Web 175/176 à 19 h : « Partage en 3 » échoue pendant le happy hour seedé (17 h–20 h en semaine), passe une fois désactivé. Test dépendant de l'heure, antérieur aux sièges.
+- Paysage vérifié (sièges, articles, boutons).
+- XCUITest toujours **non exécutée** : même blocage sur iPad Pro 13" et iPad Air 13" (problème de la machine).
+

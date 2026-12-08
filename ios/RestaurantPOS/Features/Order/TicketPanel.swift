@@ -266,7 +266,7 @@ struct TicketPanel: View {
                 FastCashBar { counterOutcome = $0 }
             }
 
-            // Deux lignes : « Envoyer – N articles » et « Encaisser … » ne tiennent pas côte à côte dans 400 pt.
+            // Deux lignes : « Envoyer – N articles » et « Payer – … » ne tiennent pas côte à côte dans 400 pt.
             VStack(spacing: Theme.Space.s) {
                 ActionButton(title: sendTitle, systemImage: "paperplane.fill", isLoading: ticket.isBusy, kind: .tonal, height: Theme.touchLarge) {
                     Task {

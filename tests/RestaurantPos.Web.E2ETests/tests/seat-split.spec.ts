@@ -141,3 +141,20 @@ test('suite active : les produits ajoutés prennent la suite choisie, retour à 
   await page.click('#btnNavPos');
   await expect(page.locator('#courseSelectorBar [data-course="Direct"]')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('table sans commande : les sièges ne reprennent pas les couverts de la table précédente', async ({ page, request }) => {
+  const { number, auth, openTable } = await openEmptyTable(page, request);
+  expect((await request.post(`/api/tables/${number}/open`, { headers: auth, data: { coversCount: 6 } })).ok()).toBeTruthy();
+  await openTable();
+  await expect(page.locator('#activeCoversBadge')).toContainText('6');
+
+  const free = `${number}B`;
+  expect((await request.post('/api/tables', { headers: auth, data: { tableNumber: free, capacity: 2 } })).status()).toBe(201);
+  await page.click('#btnNavFloor');
+  await page.click('[data-floor-mode="cards"]');
+  await page.locator('.table-card').filter({ has: page.locator('.table-num', { hasText: new RegExp(`^${free}$`) }) }).click();
+  await expect(page.locator('#activeTableBadge')).toHaveText(`Table ${free}`);
+  await page.click('#btnNavPos');
+  await page.click('#btnAddSeat');
+  await expect(page.locator('.seat-header.active')).toHaveText('Siège 3');
+});

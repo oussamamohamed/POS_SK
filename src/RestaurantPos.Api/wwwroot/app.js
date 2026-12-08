@@ -2089,7 +2089,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                 state.globalDiscount = null;
                 state.amountPaid = 0;
                 state.cart = state.cart.filter(i => !i.lineId);
-                elements.activeCoversBadge.textContent = t('order.covers_badge_free', { count: 2 });
+                state.activeCovers = 2;
+                elements.activeCoversBadge.textContent = t('order.covers_badge_free', { count: state.activeCovers });
                 renderCart();
             } else if (res.status === 401) {
                 // Non authentifié : on ne vide pas le panier, le terminal redemande le PIN.

@@ -117,6 +117,20 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
         (await SeatOfAsync(c, table)).Should().BeNull();
     }
 
+    // Fenêtre de l'envoi : le ticket cuisine existe déjà, la ligne n'est pas encore marquée envoyée.
+    [Fact]
+    public async Task SetSeat_LineAlreadyOnKitchenTicket_Returns409()
+    {
+        var (c, table, orderId, itemId) = await SeatSetupAsync();
+        using (var scope = _factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IKitchenRoutingService>().SplitAndRouteOrderAsync(orderId);
+        }
+
+        (await SetSeatAsync(c, orderId, itemId, 2)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await SeatOfAsync(c, table)).Should().BeNull();
+    }
+
     [Fact]
     public async Task SetSeat_UnknownLine_Returns404()
     {
