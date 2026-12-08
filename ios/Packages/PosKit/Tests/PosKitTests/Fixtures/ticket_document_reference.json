@@ -36,6 +36,7 @@
       "kitchen_ticket.course_suite": "Next course",
       "kitchen_ticket.covers": "Covers",
       "kitchen_ticket.pickup": "Pickup #{number}",
+      "kitchen_ticket.seat": "S{seat}",
       "kitchen_ticket.server": "Server",
       "kitchen_ticket.table": "TABLE {table}",
       "kitchen_ticket.takeaway": "TAKEAWAY",
@@ -124,6 +125,7 @@
       "kitchen_ticket.course_suite": "Suite",
       "kitchen_ticket.covers": "Couverts",
       "kitchen_ticket.pickup": "Retrait n° {number}",
+      "kitchen_ticket.seat": "S{seat}",
       "kitchen_ticket.server": "Serveur",
       "kitchen_ticket.table": "TABLE {table}",
       "kitchen_ticket.takeaway": "À EMPORTER",
@@ -212,6 +214,7 @@
       "kitchen_ticket.course_suite": "الطبق التالي",
       "kitchen_ticket.covers": "عدد الأشخاص",
       "kitchen_ticket.pickup": "استلام رقم {number}",
+      "kitchen_ticket.seat": "مقعد {seat}",
       "kitchen_ticket.server": "النادل",
       "kitchen_ticket.table": "طاولة {table}",
       "kitchen_ticket.takeaway": "سفري",
@@ -6156,6 +6159,410 @@
           {
             "type": "TicketText",
             "text": "Direct",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kitchen_seats_fr",
+      "kind": "kitchenTicket",
+      "language": "fr",
+      "input": {
+        "kitchen": {
+          "serverName": "Paul",
+          "coversCount": 3,
+          "dispatchedAtUtc": "2025-01-15T19:45:00.000Z",
+          "items": [
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": "a1000000-0000-0000-0000-000000000001",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": "a1000000-0000-0000-0000-000000000002",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Pain",
+              "productId": "44444444-4444-4444-4444-444444444444",
+              "orderItemId": "a1000000-0000-0000-0000-000000000003",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": null,
+              "modifiersSummary": null,
+              "kitchenComment": null
+            }
+          ]
+        },
+        "order": {
+          "destination": 1,
+          "tableNumber": "8",
+          "pickupNumber": null,
+          "pickupBuzzer": null,
+          "items": [
+            {
+              "id": "a1000000-0000-0000-0000-000000000001",
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 2200,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": 1
+            },
+            {
+              "id": "a1000000-0000-0000-0000-000000000002",
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 2200,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": 2
+            },
+            {
+              "id": "a1000000-0000-0000-0000-000000000003",
+              "quantity": 1,
+              "productName": "Pain",
+              "productId": "44444444-4444-4444-4444-444444444444",
+              "totalTtcCents": 300,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "language": "fr",
+        "rightToLeft": false,
+        "lines": [
+          {
+            "type": "TicketText",
+            "text": "TABLE 8",
+            "align": 1,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Paul"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "3"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Heure",
+            "value": "20:45"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "S1",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Direct",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "S2",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "Direct",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Pain",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "Direct",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "Direct",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "kitchen_seats_ar",
+      "kind": "kitchenTicket",
+      "language": "ar",
+      "input": {
+        "kitchen": {
+          "serverName": "Paul",
+          "coversCount": 3,
+          "dispatchedAtUtc": "2025-01-15T19:45:00.000Z",
+          "items": [
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": "a1000000-0000-0000-0000-000000000001",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": "a1000000-0000-0000-0000-000000000002",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Pain",
+              "productId": "44444444-4444-4444-4444-444444444444",
+              "orderItemId": "a1000000-0000-0000-0000-000000000003",
+              "modifiersSummary": null,
+              "kitchenComment": null
+            },
+            {
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "orderItemId": null,
+              "modifiersSummary": null,
+              "kitchenComment": null
+            }
+          ]
+        },
+        "order": {
+          "destination": 1,
+          "tableNumber": "8",
+          "pickupNumber": null,
+          "pickupBuzzer": null,
+          "items": [
+            {
+              "id": "a1000000-0000-0000-0000-000000000001",
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 2200,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": 1
+            },
+            {
+              "id": "a1000000-0000-0000-0000-000000000002",
+              "quantity": 1,
+              "productName": "Entrecôte",
+              "productId": "11111111-1111-1111-1111-111111111111",
+              "totalTtcCents": 2200,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": 2
+            },
+            {
+              "id": "a1000000-0000-0000-0000-000000000003",
+              "quantity": 1,
+              "productName": "Pain",
+              "productId": "44444444-4444-4444-4444-444444444444",
+              "totalTtcCents": 300,
+              "selectedModifiers": [],
+              "course": 0,
+              "seatNumber": null
+            }
+          ]
+        }
+      },
+      "expected": {
+        "language": "ar",
+        "rightToLeft": true,
+        "lines": [
+          {
+            "type": "TicketText",
+            "text": "طاولة 8",
+            "align": 1,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketColumns",
+            "label": "النادل",
+            "value": "Paul"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "عدد الأشخاص",
+            "value": "3"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "الوقت",
+            "value": "20:45"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "مقعد 1",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "فوري",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "مقعد 2",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketText",
+            "text": "فوري",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Pain",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "فوري",
+            "align": 0,
+            "bold": false,
+            "large": false
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
+            "text": "1x Entrecôte",
+            "align": 0,
+            "bold": false,
+            "large": true
+          },
+          {
+            "type": "TicketText",
+            "text": "فوري",
             "align": 0,
             "bold": false,
             "large": false

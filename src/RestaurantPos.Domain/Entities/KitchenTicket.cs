@@ -51,6 +51,9 @@ public class KitchenTicketItem
     public string? ModifiersSummary { get; set; }
     public string? KitchenComment { get; set; }
     public TicketItemStatus Status { get; set; } = TicketItemStatus.Pending;
+
+    /// <summary>Siège de la ligne d'origine, lu sur <c>OrderItems</c> à l'affichage (non stocké : un siège ne change plus après l'envoi).</summary>
+    public int? SeatNumber { get; set; }
 }
 
 public class PreparationStation

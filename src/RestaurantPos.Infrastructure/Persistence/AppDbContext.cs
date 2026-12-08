@@ -245,6 +245,7 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(i => i.Id);
             entity.Property(i => i.ProductName).HasMaxLength(100).IsRequired();
+            entity.Ignore(i => i.SeatNumber);
         });
 
         modelBuilder.Entity<FiscalReceipt>(entity =>

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using RestaurantPos.Application.Common.Interfaces;
 using RestaurantPos.Infrastructure.Persistence;
+using RestaurantPos.Infrastructure.Services;
 
 namespace RestaurantPos.Api.Endpoints;
 
@@ -26,6 +27,12 @@ public static class KitchenEndpoints
             var tickets = (await db.KitchenTickets.Include(t => t.Items).Where(t => latest.Contains(t.Id)).ToListAsync())
                 .OrderByDescending(t => t.DispatchedAtUtc)
                 .ToList();
+            var seats = await KitchenRoutingService.SeatsByOrderItemAsync(db, tickets.SelectMany(t => t.Items));
+            foreach (var item in tickets.SelectMany(t => t.Items))
+            {
+                item.SeatNumber = seats.GetValueOrDefault(item.OrderItemId ?? Guid.Empty);
+            }
+
             return Results.Ok(tickets);
         });
 

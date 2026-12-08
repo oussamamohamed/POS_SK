@@ -351,6 +351,17 @@ public class TicketDocumentReferenceFixtureTests
         var table = SampleOrder(OrderDestination.EatIn, "21", null, null,
             Item("Salade César", 1, 1100, Salad, CourseType.Suite), Item("Tiramisu", 1, 600, Tiramisu, CourseType.Dessert), Item("Café", 1, 250, Coffee, CourseType.OnDemand));
         var ar = SampleOrder(OrderDestination.EatIn, "5", null, null, Item("Burger maison", 1, 1450, Burger));
+        // Sièges : le bon retrouve le siège par OrderItemId ; même plat à deux sièges, une ligne partagée, un bon sans lien (antérieur à V17).
+        Scenario Seats(string name, string lang, Order order, KitchenTicket ticket) =>
+            new(name, "kitchenTicket", lang, new { kitchen = InKitchenLinked(ticket), order = InOrderSeats(order) },
+                TicketDocumentBuilder.KitchenTicket(ticket, order, lang));
+        var seated = SampleOrder(OrderDestination.EatIn, "8", null, null,
+            Seated(SeatLine1, "Entrecôte", 2200, Burger, 1), Seated(SeatLine2, "Entrecôte", 2200, Burger, 2), Seated(SeatLineShared, "Pain", 300, Coffee, null));
+        var seatedTicket = SampleKitchen("Paul", 3, "2025-01-15T19:45:00.000Z",
+            ("Entrecôte", 1, Burger, null, null), ("Entrecôte", 1, Burger, null, null), ("Pain", 1, Coffee, null, null), ("Entrecôte", 1, Burger, null, null));
+        seatedTicket.Items[0].OrderItemId = SeatLine1;
+        seatedTicket.Items[1].OrderItemId = SeatLine2;
+        seatedTicket.Items[2].OrderItemId = SeatLineShared;
         Scenario Cancellation(string name, string lang, OrderLineVoid line) =>
             new(name, "kitchenCancellation", lang, new { voidLine = InVoid(line), operatorName = line.OperatorName },
                 TicketDocumentBuilder.KitchenCancellation(line, line.OperatorName, lang));
@@ -361,6 +372,8 @@ public class TicketDocumentReferenceFixtureTests
             Kitchen("kitchen_table_courses", "fr", table,
                 SampleKitchen("Paul", 4, "2025-01-15T19:45:00.000Z",
                     ("Salade César", 1, Salad, null, null), ("Tiramisu", 1, Tiramisu, null, "Bougie"), ("Café", 1, Coffee, "Serré", null), ("Plat disparu", 3, Absent, null, null))),
+            Seats("kitchen_seats_fr", "fr", seated, seatedTicket),
+            Seats("kitchen_seats_ar", "ar", seated, seatedTicket),
             Kitchen("kitchen_ar", "ar", ar, SampleKitchen("ليلى", 2, "2025-07-15T20:05:00.000Z", ("Burger maison", 1, Burger, "بدون بصل", null))),
             // Option « allergènes sur le ticket » : déclaré avec allergènes, déclaré sans allergène (rien), non renseigné, produit inconnu du catalogue, mention légale.
             Kitchen("kitchen_allergens_fr", "fr", table,
@@ -487,6 +500,21 @@ public class TicketDocumentReferenceFixtureTests
             ProductId = productId,
             Course = course,
             SelectedModifiers = [.. mods ?? []]
+        };
+
+    private static readonly Guid SeatLine1 = Guid.Parse("a1000000-0000-0000-0000-000000000001");
+    private static readonly Guid SeatLine2 = Guid.Parse("a1000000-0000-0000-0000-000000000002");
+    private static readonly Guid SeatLineShared = Guid.Parse("a1000000-0000-0000-0000-000000000003");
+
+    private static OrderItem Seated(Guid id, string name, long unitCents, Guid productId, int? seat) =>
+        new()
+        {
+            Id = id,
+            ProductName = name,
+            Quantity = 1,
+            UnitPrice = Money.FromCents(unitCents),
+            ProductId = productId,
+            SeatNumber = seat
         };
 
     private static Order SampleOrder(OrderDestination dest, string table, string? pickup, string? buzzer, params OrderItem[] items) =>
@@ -641,6 +669,41 @@ public class TicketDocumentReferenceFixtureTests
             quantity = i.Quantity,
             productName = i.ProductName,
             productId = i.ProductId.ToString("D"),
+            modifiersSummary = i.ModifiersSummary,
+            kitchenComment = i.KitchenComment
+        }).ToArray()
+    };
+
+    private static object InOrderSeats(Order o) => new
+    {
+        destination = (int)o.Destination,
+        tableNumber = o.TableNumber,
+        pickupNumber = o.PickupNumber,
+        pickupBuzzer = o.PickupBuzzer,
+        items = o.Items.Select(i => new
+        {
+            id = i.Id.ToString("D"),
+            quantity = i.Quantity,
+            productName = i.ProductName,
+            productId = i.ProductId.ToString("D"),
+            totalTtcCents = i.CalculateTotalTtc().AmountInCents,
+            selectedModifiers = i.SelectedModifiers,
+            course = (int)i.Course,
+            seatNumber = i.SeatNumber
+        }).ToArray()
+    };
+
+    private static object InKitchenLinked(KitchenTicket t) => new
+    {
+        serverName = t.ServerName,
+        coversCount = t.CoversCount,
+        dispatchedAtUtc = Text(t.DispatchedAtUtc),
+        items = t.Items.Select(i => new
+        {
+            quantity = i.Quantity,
+            productName = i.ProductName,
+            productId = i.ProductId.ToString("D"),
+            orderItemId = i.OrderItemId?.ToString("D"),
             modifiersSummary = i.ModifiersSummary,
             kitchenComment = i.KitchenComment
         }).ToArray()

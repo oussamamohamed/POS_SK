@@ -117,7 +117,9 @@ public class KitchenRoutingService : IKitchenRoutingService
                     i.Quantity,
                     i.ModifiersSummary,
                     i.KitchenComment,
-                    i.Status
+                    i.Status,
+                    0,
+                    pendingItems.First(o => o.Id == i.OrderItemId).SeatNumber
                 )).ToList()
             ));
         }
@@ -136,6 +138,7 @@ public class KitchenRoutingService : IKitchenRoutingService
             .ConfigureAwait(false);
 
         if (ticket is null) return null;
+        var seats = await SeatsByOrderItemAsync(_dbContext, ticket.Items, cancellationToken).ConfigureAwait(false);
 
         ticket.Status = ticket.Status switch
         {
@@ -173,7 +176,8 @@ public class KitchenRoutingService : IKitchenRoutingService
                 i.ModifiersSummary,
                 i.KitchenComment,
                 i.Status,
-                i.CancelledQuantity
+                i.CancelledQuantity,
+                seats.GetValueOrDefault(i.OrderItemId ?? Guid.Empty)
             )).ToList()
         );
     }
@@ -186,6 +190,7 @@ public class KitchenRoutingService : IKitchenRoutingService
             .ConfigureAwait(false);
 
         if (ticket is null) return null;
+        var seats = await SeatsByOrderItemAsync(_dbContext, ticket.Items, cancellationToken).ConfigureAwait(false);
 
         ticket.Status = ticket.Status switch
         {
@@ -215,8 +220,21 @@ public class KitchenRoutingService : IKitchenRoutingService
                 i.ModifiersSummary,
                 i.KitchenComment,
                 i.Status,
-                i.CancelledQuantity
+                i.CancelledQuantity,
+                seats.GetValueOrDefault(i.OrderItemId ?? Guid.Empty)
             )).ToList()
         );
+    }
+
+    /// <summary>Siège de chaque ligne d'origine des articles (par <c>OrderItemId</c>) ; les articles sans lien ou sans siège sont absents.</summary>
+    public static async Task<Dictionary<Guid, int?>> SeatsByOrderItemAsync(AppDbContext db, IEnumerable<KitchenTicketItem> items, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        var ids = items.Where(i => i.OrderItemId.HasValue).Select(i => i.OrderItemId!.Value).Distinct().ToList();
+        if (ids.Count == 0) return [];
+        return await db.OrderItems.AsNoTracking()
+            .Where(o => ids.Contains(o.Id) && o.SeatNumber != null)
+            .ToDictionaryAsync(o => o.Id, o => o.SeatNumber, cancellationToken)
+            .ConfigureAwait(false);
     }
 }

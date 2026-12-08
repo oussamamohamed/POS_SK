@@ -423,4 +423,44 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
         var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{table}/order");
         after!.Lines.Should().HaveCount(2).And.OnlyContain(l => l.SeatNumber == 1 && l.Quantity == 1);
     }
+
+    private static async Task<List<JsonElement>> KdsItemsAsync(HttpClient client, Guid orderId)
+    {
+        var tickets = await client.GetFromJsonAsync<List<JsonElement>>("/api/kds/tickets");
+        return tickets!.Where(t => t.GetProperty("orderId").GetGuid() == orderId)
+            .SelectMany(t => t.GetProperty("items").EnumerateArray()).ToList();
+    }
+
+    [Fact]
+    public async Task KitchenTickets_ExposeSeat()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SK_" + Random.Shared.Next(10000, 99999);
+        await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest(
+        [
+            new OrderItemInputDto(Guid.NewGuid(), "Entrecôte", 1, 22.00m, 10.0m, "HOT_KITCHEN", null) with { SeatNumber = 2 },
+            new OrderItemInputDto(Guid.NewGuid(), "Pain", 1, 1.00m, 10.0m, "HOT_KITCHEN", null)
+        ]));
+        var order = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{table}/order");
+        (await client.PostAsync($"/api/tables/{table}/dispatch", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var items = await KdsItemsAsync(client, order!.OrderId);
+
+        items.Single(i => i.GetProperty("productName").GetString() == "Entrecôte").GetProperty("seatNumber").GetInt32().Should().Be(2);
+        items.Single(i => i.GetProperty("productName").GetString() == "Pain").GetProperty("seatNumber").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
+    public async Task SetSeat_ThenDispatch_KitchenTicketHasNewSeat()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SK_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(client, table, 1);
+        (await SetSeatAsync(client, orderId, line.LineId, 2)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await client.PostAsync($"/api/tables/{table}/dispatch", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var item = (await KdsItemsAsync(client, orderId)).Single();
+        item.GetProperty("seatNumber").GetInt32().Should().Be(2);
+    }
 }

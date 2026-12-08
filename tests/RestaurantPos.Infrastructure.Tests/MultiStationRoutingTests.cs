@@ -51,4 +51,27 @@ public class MultiStationRoutingTests
         tickets.Should().HaveCount(3);
         tickets.Select(t => t.StationId).Should().BeEquivalentTo(ExpectedStations);
     }
+
+    [Fact]
+    public async Task SplitRouteAndBump_CarrySeatOfEachOriginLine()
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(databaseName: "SeatRoutingTestDb_" + Guid.NewGuid().ToString("N"))
+            .Options;
+        using var dbContext = new AppDbContext(options);
+        var routingService = new KitchenRoutingService(dbContext);
+        var steakId = Guid.NewGuid();
+        var order = new Order { TableNumber = "T11" };
+        order.Items.Add(new OrderItem { ProductId = steakId, ProductName = "Entrecôte", Quantity = 1, SeatNumber = 1 });
+        order.Items.Add(new OrderItem { ProductId = steakId, ProductName = "Entrecôte", Quantity = 1, SeatNumber = 2 });
+        order.Items.Add(new OrderItem { ProductId = Guid.NewGuid(), ProductName = "Pain", Quantity = 1 });
+        dbContext.Orders.Add(order);
+        await dbContext.SaveChangesAsync();
+
+        var ticket = (await routingService.SplitAndRouteOrderAsync(order.Id)).Should().ContainSingle().Subject;
+        var bumped = await routingService.BumpTicketStateAsync(ticket.TicketId);
+
+        ticket.Items.Select(i => i.SeatNumber).Should().Equal(1, 2, null);
+        bumped!.Items.Select(i => i.SeatNumber).Should().Equal(1, 2, null);
+    }
 }

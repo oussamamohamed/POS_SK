@@ -427,6 +427,9 @@ public static class TicketDocumentBuilder
         foreach (var item in ticket.Items)
         {
             lines.Add(new TicketText($"{item.Quantity}x {item.ProductName}", Large: true));
+            // Siège retrouvé par la ligne d'origine (jamais par ProductId : un même plat peut être à deux sièges). Bons antérieurs à V17 : pas de mention.
+            var seat = item.OrderItemId is Guid orderItemId ? order.Items.FirstOrDefault(i => i.Id == orderItemId)?.SeatNumber : null;
+            if (seat is int seatNumber) lines.Add(new TicketText(Texts.Get(c, "kitchen_ticket.seat", ("seat", seatNumber)), Bold: true));
             if (!string.IsNullOrWhiteSpace(item.ModifiersSummary)) lines.Add(new TicketText("+ " + item.ModifiersSummary));
             if (!string.IsNullOrWhiteSpace(item.KitchenComment))
                 lines.Add(new TicketText(Texts.Get(c, "kitchen_ticket.comment", ("comment", item.KitchenComment)), Bold: true));

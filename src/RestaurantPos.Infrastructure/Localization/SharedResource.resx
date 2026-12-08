@@ -649,4 +649,7 @@
   <data name="errors.line_already_sent" xml:space="preserve">
     <value>This line has already been sent to the kitchen: its seat can no longer change.</value>
   </data>
+  <data name="kitchen_ticket.seat" xml:space="preserve">
+    <value>S{seat}</value>
+  </data>
 </root>
