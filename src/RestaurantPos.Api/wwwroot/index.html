@@ -212,6 +212,14 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
                         <!-- Populated dynamically -->
                     </div>
 
+                    <!-- Suite active (table) : les produits ajoutés prennent cette suite -->
+                    <div class="course-selector-bar" id="courseSelectorBar" role="group" data-i18n-aria-label="order.active_course_label" aria-label="Suite active" hidden>
+                        <button type="button" class="btn-course-select" data-course="Direct" data-i18n="order.course_direct">Direct</button>
+                        <button type="button" class="btn-course-select" data-course="Suite" data-i18n="order.course_suite">Suite</button>
+                        <button type="button" class="btn-course-select" data-course="Dessert" data-i18n="order.course_dessert">Dessert</button>
+                        <button type="button" class="btn-course-select" data-course="OnDemand" data-i18n="order.course_ondemand">À la demande</button>
+                    </div>
+
                     <!-- Category Tabs -->
                     <div class="category-tabs-bar" id="categoryTabsBar">
                         <!-- Populated dynamically -->
@@ -1849,6 +1857,7 @@ try { window.applyDesign(localStorage.getItem('pos_design') === 'classic'); } ca
                 <button class="btn-close-modal" id="btnCloseItemPay">✕</button>
             </div>
             <div class="split-body">
+                <div class="item-pay-seats" id="itemPaySeats" role="group" data-i18n-aria-label="payment.by_item.seats_label" aria-label="Sièges" hidden></div>
                 <div class="split-partitions-list" id="itemPayList"></div>
                 <p><span data-i18n="payment.by_item.person_total">Cette personne</span> : <strong id="itemPayTotal">0.00</strong></p>
                 <button class="btn-primary btn-confirm-split" id="btnItemPayCash" data-i18n="payment.by_item.pay_cash">Encaisser en espèces</button>
