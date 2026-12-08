@@ -149,10 +149,28 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
     }
 
     [Fact]
-    public async Task SetSeat_WaiterAllowed()
+    public async Task SetSeat_WaiterAllowed_AnonymousRefused()
     {
         var (c, _, orderId, itemId) = await SeatSetupAsync("Waiter");
+        (await SetSeatAsync(_factory.CreateClient(), orderId, itemId, 3)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         (await SetSeatAsync(c, orderId, itemId, 3)).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task SetSeat_DoesNotMergeWithIdenticalLineOfTargetSeat()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var productId = Guid.NewGuid();
+        OrderItemInputDto Line(int seat) => new OrderItemInputDto(productId, "Café", 1, 2.00m, 10.0m, null, null) with { SeatNumber = seat };
+        await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([Line(1)]));
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([Line(2)]));
+        var order = (await resp.Content.ReadFromJsonAsync<ActiveTableOrderDto>())!;
+
+        (await SetSeatAsync(client, order.OrderId, order.Lines.Single(l => l.SeatNumber == 2).LineId, 1)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{table}/order");
+        after!.Lines.Should().HaveCount(2).And.OnlyContain(l => l.SeatNumber == 1 && l.Quantity == 1);
     }
 
     [Fact]
