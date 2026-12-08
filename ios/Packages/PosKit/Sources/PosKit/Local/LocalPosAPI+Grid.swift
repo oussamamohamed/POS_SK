@@ -4,12 +4,16 @@ extension LocalPosAPI {
     public func gridLayout(categoryId: String, page: Int) async throws -> TouchGridLayout {
         if let layout = try gridRepository.layout(categoryId: categoryId, page: page) { return layout }
         guard page == 0 else { throw APIError.notFound("Aucune grille") }
-        // Comme le serveur : génération automatique d'une grille 4×4 à la première lecture.
+        // Comme le serveur : à la première lecture, autant de pages 4×4 qu'il en faut pour tous les articles.
         let products = try catalogRepository.activeProducts().filter { categoryId == "ALL" || $0.categoryId == categoryId }
-        let slots = (0..<16).map { GridSlot(productId: products[safe: $0]?.id, rowIndex: $0 / 4, columnIndex: $0 % 4) }
-        let layout = TouchGridLayout(categoryId: categoryId, name: categoryId, slots: slots)
-        try db.transaction { try gridRepository.store(layout) }
-        return try gridRepository.layout(id: layout.id) ?? layout
+        // Une famille qui a déjà une page enregistrée ne reçoit que la page 0 : ses autres pages ne sont jamais dédoublées.
+        let isNew = try !gridRepository.layouts().contains { $0.categoryId == categoryId }
+        let layouts = (0..<(isNew ? max(1, (products.count + 15) / 16) : 1)).map { index in
+            let slots = (0..<16).map { GridSlot(productId: products[safe: index * 16 + $0]?.id, rowIndex: $0 / 4, columnIndex: $0 % 4) }
+            return TouchGridLayout(categoryId: categoryId, name: categoryId, pageIndex: index, slots: slots)
+        }
+        try db.transaction { for layout in layouts { try gridRepository.store(layout) } }
+        return try gridRepository.layout(categoryId: categoryId, page: 0) ?? layouts[0]
     }
 
     public func saveGridLayout(_ request: UpdateGridLayoutRequest) async throws -> TouchGridLayout {

@@ -15,6 +15,20 @@ struct LocalGridTests {
         #expect(try await api.gridLayout(categoryId: "CAT_DRINKS", page: 0).id == layout.id)
     }
 
+    /// Comme `CreateDefaultLayoutAsync` (.NET) : au-delà de 16 articles, toutes les pages sont générées d'un coup.
+    @Test func firstReadGeneratesAsManyPagesAsTheCatalogueNeeds() async throws {
+        let api = try await makeLocalAPI()
+        for index in 1...24 { try await api.createProduct(ProductDraft(name: "Ajout \(index)", categoryId: "CAT_DRINKS", price: Money(cents: 100), displayOrder: 10 + index)) }
+        let total = try await api.products().count
+        var shown: [UUID] = []
+        for page in 0..<3 {
+            let layout = try await api.gridLayout(categoryId: "ALL", page: page)
+            #expect(layout.totalPages == 3 && layout.pageIndex == page && layout.slots.count == 16)
+            shown += layout.slots.compactMap(\.productId)
+        }
+        #expect(total == 35 && shown.count == total && Set(shown).count == total)
+    }
+
     @Test func unknownPageIsNotFound() async throws {
         let api = try await makeLocalAPI()
         await #expect(throws: APIError.notFound("Aucune grille")) { try await api.gridLayout(categoryId: "CAT_DRINKS", page: 3) }
