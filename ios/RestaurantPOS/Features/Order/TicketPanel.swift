@@ -27,6 +27,7 @@ struct TicketPanel: View {
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, Theme.touchMin)
                 .accessibilityIdentifier("ticket.lines")
             }
             Theme.line.frame(height: 1)
@@ -64,17 +65,11 @@ struct TicketPanel: View {
         }
     }
 
-    /// Sans siège : une section par suite, comme avant.
+    /// Sans siège : les lignes restent triées par suite, sans en-tête (chaque ligne porte déjà sa pastille).
     @ViewBuilder private var courseSections: some View {
         let ticket = model.ticket
         ForEach(activeCourses, id: \.self) { course in
-            Section {
-                ForEach(ticket.lines.filter { $0.course == course }) { lineRow($0) }
-            } header: {
-                CourseTag(course: course)
-                    .padding(.vertical, Theme.Space.xs)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            ForEach(ticket.lines.filter { $0.course == course }) { lineRow($0) }
         }
     }
 
@@ -111,7 +106,7 @@ struct TicketPanel: View {
                     }
                 }
             }
-            .listRowInsets(EdgeInsets(top: Theme.Space.s, leading: Theme.Space.l, bottom: Theme.Space.s, trailing: Theme.Space.l))
+            .listRowInsets(EdgeInsets(top: Theme.Space.xs, leading: Theme.Space.l, bottom: Theme.Space.xs, trailing: Theme.Space.l))
             .listRowBackground(Theme.surface)
             .listRowSeparatorTint(Theme.line)
     }
@@ -202,9 +197,11 @@ struct TicketPanel: View {
                 row(String(localized: "order.subtotal_label"), totals.subtotalTtc.formatted)
                 row(String(localized: "order.discount_row_label \(discount.label)\(discount.reason.map { " · \($0)" } ?? "")"), "−\(totals.discountAmount.formatted)", color: Theme.success)
             }
-            row(String(localized: "order.total_ht_label"), totals.totalHt.formatted)
-            ForEach(totals.vatLines, id: \.ratePercent) { vat in
-                row(String(localized: "order.vat_row_label \(vat.ratePercent.formatted())"), vat.vat.formatted)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Theme.Space.l), count: 2), spacing: 4) {
+                row(String(localized: "order.total_ht_label"), totals.totalHt.formatted)
+                ForEach(totals.vatLines, id: \.ratePercent) { vat in
+                    row(String(localized: "order.vat_row_label \(vat.ratePercent.formatted())"), vat.vat.formatted)
+                }
             }
             if let remaining = ticket.remainingBalance, remaining != totals.totalTtc {
                 row(String(localized: "order.already_paid_label"), (totals.totalTtc - remaining).formatted, color: Theme.success)
@@ -268,7 +265,7 @@ struct TicketPanel: View {
 
             // Deux lignes : « Envoyer – N articles » et « Payer – … » ne tiennent pas côte à côte dans 400 pt.
             VStack(spacing: Theme.Space.s) {
-                ActionButton(title: sendTitle, systemImage: "paperplane.fill", isLoading: ticket.isBusy, kind: .tonal, height: Theme.touchLarge) {
+                ActionButton(title: sendTitle, systemImage: "paperplane.fill", isLoading: ticket.isBusy, kind: .tonal, height: Theme.touchTarget) {
                     Task {
                         if await ticket.sendToKitchen(), !ticket.isCounter {
                             Haptics.success()
@@ -279,7 +276,7 @@ struct TicketPanel: View {
                 .disabled(!ticket.hasUndispatched)
                 .accessibilityIdentifier("ticket.send")
 
-                ActionButton(title: String(localized: "order.pay_button \(ticket.amountDue.formatted)"), systemImage: "creditcard.fill", kind: .primary, height: Theme.touchLarge) {
+                ActionButton(title: String(localized: "order.pay_button \(ticket.amountDue.formatted)"), systemImage: "creditcard.fill", kind: .primary, height: Theme.touchTarget) {
                     sheet = .payment
                 }
                 .disabled(ticket.amountDue.cents <= 0)
@@ -384,7 +381,7 @@ struct TicketLineRow: View {
                 }
                 .accessibilityIdentifier("line.minus.\(line.name)")
                 Text("\(line.quantity)")
-                    .font(Font.posMono(15, .semibold))
+                    .font(Font.posMono(18, .semibold))
                     .frame(minWidth: 22)
                     .accessibilityIdentifier("line.qty.\(line.name)")
                 Button { ticket.increment(line.id) } label: {
@@ -397,13 +394,13 @@ struct TicketLineRow: View {
             .buttonStyle(.borderless)
             .background(RoundedRectangle(cornerRadius: Theme.Radius.sm, style: .continuous).fill(Theme.raised))
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(line.name).font(Font.pos(15, .semibold)).foregroundStyle(Theme.ink).strikethrough(line.isComp)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(line.name).font(Font.pos(18, .semibold)).foregroundStyle(Theme.ink).strikethrough(line.isComp)
                 if !line.modifiers.isEmpty {
-                    Text(line.modifiers.joined(separator: " · ")).font(Font.pos(13, .medium)).foregroundStyle(Theme.inkMuted)
+                    Text(line.modifiers.joined(separator: " · ")).font(Font.pos(15, .medium)).foregroundStyle(Theme.inkMuted)
                 }
                 if let comment = line.kitchenComment {
-                    Label(comment, systemImage: "text.bubble").font(Font.pos(13, .medium)).foregroundStyle(Theme.inkMuted)
+                    Label(comment, systemImage: "text.bubble").font(Font.pos(15, .medium)).foregroundStyle(Theme.inkMuted)
                 }
                 HStack(spacing: Theme.Space.xs) {
                     Button {
@@ -419,22 +416,18 @@ struct TicketLineRow: View {
                     if line.isComp { Badge(text: String(localized: "order.comp_badge"), color: Theme.success, systemImage: "gift") }
                     else if line.discountPercent > 0 { Badge(text: GlobalDiscount(type: .percentage, value: line.discountPercent).label, color: Theme.success, systemImage: "tag") }
                     else if line.discountAmount.cents > 0 { Badge(text: GlobalDiscount(type: .fixedAmount, value: line.discountAmount.euros).label, color: Theme.success, systemImage: "tag") }
-                    if line.isDispatched {
-                        Label("order.in_kitchen_label", systemImage: "checkmark").font(Font.pos(12, .semibold)).foregroundStyle(Theme.inkSubtle)
-                    } else {
-                        HStack(spacing: 4) {
-                            Circle().fill(Theme.warning).frame(width: 6, height: 6)
-                            Text("order.not_sent_label")
-                        }
-                        .font(Font.pos(12, .semibold))
-                        .foregroundStyle(Theme.warning)
-                    }
+                    // Icône seule (formes distinctes, libellé lu par VoiceOver) : la ligne garde sa place pour le prix unitaire.
+                    Image(systemName: line.isDispatched ? "checkmark" : "paperplane")
+                        .font(Font.pos(14, .semibold))
+                        .foregroundStyle(line.isDispatched ? Theme.inkSubtle : Theme.warning)
+                        .accessibilityLabel(line.isDispatched ? "order.in_kitchen_label" : "order.not_sent_label")
+                    Text(unitDescription).font(Font.pos(14, .medium)).foregroundStyle(Theme.inkSubtle)
+                        .lineLimit(2).minimumScaleFactor(0.8)
                 }
-                Text(unitDescription).font(Font.pos(12, .medium)).foregroundStyle(Theme.inkSubtle)
             }
             Spacer(minLength: 4)
             Text(OrderMath.lineTotal(line).formatted)
-                .font(.posAmountSmall)
+                .font(Font.posMono(18, .medium))
                 .foregroundStyle(Theme.ink)
                 .environment(\.layoutDirection, .leftToRight)
         }
@@ -444,9 +437,13 @@ struct TicketLineRow: View {
     }
 
     private var unitDescription: String {
+        let vat = String(localized: "order.vat_rate_suffix \(OrderMath.effectiveTaxRate(line, destination: destination).formatted())")
+        // Le prix unitaire n'est répété que s'il diffère du total de la ligne, sinon la TVA se retrouve tronquée.
+        if line.quantity == 1, line.originalUnitPrice == nil, OrderMath.lineTotal(line) == line.effectiveUnitPrice {
+            return vat.trimmingCharacters(in: CharacterSet(charactersIn: " ·"))
+        }
         var text = String(localized: "order.unit_price_times_qty \(line.effectiveUnitPrice.formatted) \(line.quantity)")
         if let original = line.originalUnitPrice { text += String(localized: "order.instead_of_price \(original.formatted)") }
-        text += String(localized: "order.vat_rate_suffix \(OrderMath.effectiveTaxRate(line, destination: destination).formatted())")
-        return text
+        return text + vat
     }
 }

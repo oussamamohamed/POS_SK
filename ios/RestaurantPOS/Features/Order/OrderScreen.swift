@@ -2,7 +2,9 @@ import SwiftUI
 import PosKit
 
 /// Écran de vente : catalogue et ticket de part et d'autre ; le ticket est à gauche pour un droitier, à droite pour un gaucher.
-struct OrderScreen: View {
+struct OrderScreen<TopBars: View>: View {
+    /// Barre d'en-tête et bandeaux, posés au-dessus du catalogue seulement.
+    @ViewBuilder let topBars: () -> TopBars
     @Environment(AppModel.self) private var model
     @Environment(\.layoutDirection) private var layoutDirection
     @AppStorage(HandPreference.storageKey) private var hand = HandPreference.right.rawValue
@@ -16,7 +18,7 @@ struct OrderScreen: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let catalog = CatalogPane { product, course in
+            let pane = CatalogPane { product, course in
                 if product.hasModifiers {
                     modifierProduct = ModifierRequest(product: product, course: course ?? model.ticket.activeCourse)
                 } else {
@@ -25,6 +27,10 @@ struct OrderScreen: View {
                 }
             } onCustomize: { product, course in
                 modifierProduct = ModifierRequest(product: product, course: course ?? model.ticket.activeCourse)
+            }
+            let catalog = VStack(spacing: 0) {
+                topBars()
+                pane.frame(maxHeight: .infinity)
             }
             // Côté physique du ticket : à gauche pour un droitier (bandeau de navigation à droite), quel que soit le sens de lecture.
             let ticketLast = (HandPreference(rawValue: hand) == .left) == (layoutDirection == .leftToRight)

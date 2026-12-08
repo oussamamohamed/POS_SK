@@ -16,11 +16,8 @@ struct MainShell: View {
         HStack(spacing: 0) {
             if !railLast { SidebarRail() }
             VStack(spacing: 0) {
-                HeaderBar()
-                if environment.isStandalone, let backup = environment.backup, backup.needsAttention { BackupBanner(controller: backup) }
-                if model.happyHour.isActive {
-                    HappyHourBanner()
-                }
+                // En Caisse, la barre et les bandeaux ne couvrent que le catalogue : le ticket monte jusqu'en haut.
+                if router.section != .order { topBars }
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
@@ -39,9 +36,18 @@ struct MainShell: View {
     }
 
     @ViewBuilder
+    private var topBars: some View {
+        HeaderBar()
+        if environment.isStandalone, let backup = environment.backup, backup.needsAttention { BackupBanner(controller: backup) }
+        if model.happyHour.isActive {
+            HappyHourBanner()
+        }
+    }
+
+    @ViewBuilder
     private var content: some View {
         switch router.section {
-        case .order: OrderScreen()
+        case .order: OrderScreen { topBars }
         case .floor: FloorScreen()
         case .bookings: BookingsScreen()
         case .kitchen: KitchenScreen()
@@ -154,8 +160,20 @@ struct HeaderBar: View {
     @Environment(AppEnvironment.self) private var environment
 
     var body: some View {
+        // Barre étroite (Caisse en portrait) : le nom cède la place, les initiales restent.
+        ViewThatFits(in: .horizontal) {
+            bar(showsName: true)
+            bar(showsName: false)
+        }
+        .padding(.horizontal, Theme.Space.xl)
+        .frame(height: Theme.headerHeight)
+        .background(Theme.surface)
+        .overlay(alignment: .bottom) { Theme.line.frame(height: 1) }
+    }
+
+    private func bar(showsName: Bool) -> some View {
         HStack(spacing: Theme.Space.l) {
-            Text(router.section.title).font(.posTitle).foregroundStyle(Theme.ink)
+            Text(router.section.title).font(.posTitle).foregroundStyle(Theme.ink).lineLimit(1)
             if let context {
                 Text(context).font(Font.pos(15, .semibold)).foregroundStyle(Theme.inkMuted).lineLimit(1)
             }
@@ -169,26 +187,25 @@ struct HeaderBar: View {
                         .foregroundStyle(Theme.primaryInk)
                         .frame(width: 40, height: 40)
                         .background(Circle().fill(Theme.primarySoft))
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(op.name).font(Font.pos(15, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
-                        Text(op.role.label).font(Font.pos(12, .semibold)).foregroundStyle(Theme.inkMuted)
+                    if showsName {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(op.name).font(Font.pos(15, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
+                            Text(op.role.label).font(Font.pos(12, .semibold)).foregroundStyle(Theme.inkMuted).lineLimit(1)
+                        }
                     }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(op.name), \(op.role.label)")
                 .accessibilityIdentifier("header.operator")
             }
         }
-        .padding(.horizontal, Theme.Space.xl)
-        .frame(height: Theme.headerHeight)
-        .background(Theme.surface)
-        .overlay(alignment: .bottom) { Theme.line.frame(height: 1) }
     }
 
-    /// Table en cours sur l'écran Caisse.
+    /// Table en cours sur l'écran Caisse ; le comptoir est déjà nommé en tête du ticket.
     private var context: String? {
         guard router.section == .order else { return nil }
         let ticket = model.ticket
-        if ticket.isCounter { return ticket.title }
+        if ticket.isCounter { return nil }
         return ticket.covers > 0 ? "\(ticket.title) · \(ticket.covers) couvert(s)" : ticket.title
     }
 
@@ -272,7 +289,7 @@ struct ConnectionBadge: View {
     var body: some View {
         HStack(spacing: Theme.Space.s) {
             Circle().fill(isOnline ? Theme.success : Theme.danger).frame(width: 8, height: 8)
-            Text(isOnline ? "common.status_online \(terminal)" : "common.status_offline").font(.posLabel).foregroundStyle(Theme.ink)
+            Text(isOnline ? "common.status_online \(terminal)" : "common.status_offline").font(.posLabel).foregroundStyle(Theme.ink).lineLimit(1)
             if isRealtime { Image(systemName: "bolt.fill").font(.caption2).foregroundStyle(Theme.brandCyan) }
         }
         .padding(.horizontal, Theme.Space.m)
