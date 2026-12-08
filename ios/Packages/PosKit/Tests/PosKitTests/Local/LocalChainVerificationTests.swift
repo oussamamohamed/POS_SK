@@ -207,7 +207,8 @@ struct LocalChainVerificationTests {
         let first = try #require(try copy.query("SELECT OrderId, SignatureHash FROM FiscalReceipts").first)
         try insertVersion1Receipt(copy, orderId: try #require(first.uuid("OrderId")), sequence: 2, previous: try #require(first.string("SignatureHash")))
         #expect(try status(copy, "receipts")?.break?.kind == "version_downgrade")
-        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#2: version_downgrade"])
+        // Le reçu inséré à la main n'a pas d'entrée au journal : signalé aussi.
+        #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["receipt T01#2: version_downgrade", "journal - T01-000002#2: missing_journal_entry"])
     }
 
     @Test(arguments: [

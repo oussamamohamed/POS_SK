@@ -624,6 +624,7 @@
   "journal.LOGIN_FAILED": "فشل تسجيل الدخول",
   "journal.LOGIN_SUCCEEDED": "تسجيل دخول ناجح",
   "journal.PERIOD_CLOSURE": "إقفال فترة",
+  "journal.RECEIPT_ISSUED": "إصدار إيصال",
   "journal.RECEIPT_VOIDED": "إلغاء إيصال",
   "journal.SERVER_STARTED": "بدء الخادم",
   "journal.SERVER_STOPPED": "إيقاف الخادم",

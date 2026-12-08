@@ -142,7 +142,7 @@ struct LocalFiscalRepository {
         let contextJson = try db.query("SELECT ContextJson FROM FiscalReceipts WHERE Id = ?", [.uuid(originalId)]).first?.string("ContextJson")
             ?? receiptContext(orderId: original.orderId)?.json
         let voided = try insertReceipt(
-            orderId: original.orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, contextJson: contextJson, voidedReceiptId: originalId, now: now
+            orderId: original.orderId, terminalId: terminalId, amounts: amounts, tenders: tenders, contextJson: contextJson, voidedReceiptId: originalId, operatorId: operatorId, now: now
         )
         try appendJournal(
             eventType: LocalJournalEvents.receiptVoided,
@@ -178,7 +178,7 @@ struct LocalFiscalRepository {
         return try db.query("SELECT * FROM FiscalReceipts WHERE ReceiptNumber = ?", [.text(identifier)]).first.flatMap(record)
     }
 
-    private func insertReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], contextJson: String?, voidedReceiptId: UUID?, now: Date) throws -> FiscalReceiptRecord {
+    private func insertReceipt(orderId: UUID, terminalId: String, amounts: FiscalReceiptAmounts, tenders: [FiscalTenderInput], contextJson: String?, voidedReceiptId: UUID?, operatorId: UUID? = nil, now: Date) throws -> FiscalReceiptRecord {
         let tail = try db.query(
             "SELECT SequenceNumber, SignatureHash FROM FiscalReceipts WHERE TerminalId = ? ORDER BY SequenceNumber DESC LIMIT 1", [.text(terminalId)]
         ).first
@@ -224,6 +224,18 @@ struct LocalFiscalRepository {
                 [.uuid(UUID()), .uuid(id), .integer(tender.method.rawValue), .integer(tender.amount), .integer(tender.tendered), .integer(tender.change)]
             )
         }
+        // Un par reçu, comme le serveur : permet de voir qu'un reçu a disparu de la base.
+        try appendJournal(
+            eventType: LocalJournalEvents.receiptIssued,
+            payloadJson: FiscalJSON.object([
+                ("ReceiptId", FiscalJSON.guid(id)),
+                ("ReceiptNumber", FiscalJSON.string(number)),
+                ("TerminalId", FiscalJSON.string(terminalId)),
+                ("SequenceNumber", "\(sequence)"),
+                ("SignatureHash", FiscalJSON.string(signature)),
+            ]),
+            terminalId: terminalId, operatorId: operatorId, now: now
+        )
         return FiscalReceiptRecord(
             id: id, orderId: orderId, terminalId: terminalId, receiptNumber: number, sequence: sequence, ttcCents: amounts.ttcCents,
             htCents: amounts.htCents, taxBreakdownJson: amounts.taxBreakdownJson, htBreakdownJson: amounts.htBreakdownJson, signature: signature,
@@ -653,6 +665,9 @@ struct LocalFiscalRepository {
             previous = row.string("EntryHash") ?? ""
             expected += 1
         }
+        for found in try crossCheckIssues() {
+            issues.append("\(found.chain) \(found.terminalId ?? "-") \(found.chainBreak.reference)#\(found.chainBreak.sequenceNumber): \(found.chainBreak.kind)")
+        }
         // Clôtures de période et archives : même contrôle que `verifyAllChains` (la restauration d'une sauvegarde les couvre ainsi).
         for status in try periodClosureChainStatuses() + [archiveChainStatus()] {
             guard let broken = status.break else { continue }
@@ -789,6 +804,18 @@ struct LocalFiscalRepository {
             expected += 1
         }
         chainStatuses.append(FiscalChainStatus(chain: "journal", terminalId: nil, checkedCount: jetRows.count, isValid: jetValid, break: jetBreak))
+
+        // 4 bis. Recoupement reçus / clôtures / JET (suppressions en fin de chaîne)
+        for found in try crossCheckIssues() {
+            if let index = chainStatuses.firstIndex(where: { $0.chain == found.chain && $0.terminalId == found.terminalId }) {
+                let status = chainStatuses[index]
+                if status.isValid {
+                    chainStatuses[index] = FiscalChainStatus(chain: status.chain, terminalId: status.terminalId, checkedCount: status.checkedCount, isValid: false, break: found.chainBreak)
+                }
+            } else {
+                chainStatuses.append(FiscalChainStatus(chain: found.chain, terminalId: found.terminalId, checkedCount: 0, isValid: false, break: found.chainBreak))
+            }
+        }
 
         // 5. Archives (chaîne globale)
         chainStatuses.append(try archiveChainStatus())

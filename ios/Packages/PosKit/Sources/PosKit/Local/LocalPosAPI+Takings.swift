@@ -177,7 +177,8 @@ extension LocalPosAPI {
         let startUtc = Date(timeIntervalSince1970: (localNow / 86_400).rounded(.down) * 86_400 - offset)
         let rows = try db.query("SELECT Id, LocalSequence, TerminalId, OccurredAtUtc, EventType, PayloadJson, OperatorId FROM JournalEntries")
         return rows.compactMap { row -> (JournalEntry, Int)? in
-            guard let id = row.uuid("Id"), let at = row.date("OccurredAtUtc"), at >= startUtc else { return nil }
+            guard let id = row.uuid("Id"), let at = row.date("OccurredAtUtc"), at >= startUtc,
+                  row.string("EventType") != LocalJournalEvents.receiptIssued else { return nil }
             let name = row.uuid("OperatorId").flatMap { try? staffRepository.member(id: $0)?.name }
             return (JournalEntry(id: id, atUtc: at, eventType: row.string("EventType") ?? "", terminalId: row.string("TerminalId"), operatorName: name, payloadJson: row.string("PayloadJson") ?? "{}"), row.int("LocalSequence") ?? 0)
         }.sorted { ($0.0.atUtc, $0.1) > ($1.0.atUtc, $1.1) }.prefix(300).map(\.0)

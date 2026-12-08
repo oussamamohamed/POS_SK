@@ -624,6 +624,7 @@
   "journal.LOGIN_FAILED": "Login failed",
   "journal.LOGIN_SUCCEEDED": "Login succeeded",
   "journal.PERIOD_CLOSURE": "Period closure",
+  "journal.RECEIPT_ISSUED": "Receipt issued",
   "journal.RECEIPT_VOIDED": "Receipt voided",
   "journal.SERVER_STARTED": "Server started",
   "journal.SERVER_STOPPED": "Server stopped",

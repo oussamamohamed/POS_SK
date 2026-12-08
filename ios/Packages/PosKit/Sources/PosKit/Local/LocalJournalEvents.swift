@@ -2,6 +2,7 @@ import Foundation
 
 /// Types d'événements du JET : mêmes valeurs que `JournalEventTypes.cs`. `BACKUP_*` existent aussi côté .NET (`DatabaseBackupWorker`).
 enum LocalJournalEvents {
+    static let receiptIssued = "RECEIPT_ISSUED"
     static let receiptVoided = "RECEIPT_VOIDED"
     static let duplicatePrinted = "DUPLICATE_PRINTED"
     static let heldOrderVoided = "EVENT_HELD_ORDER_VOIDED"

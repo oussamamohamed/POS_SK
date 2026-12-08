@@ -101,8 +101,8 @@ struct LocalFiscalRepositoryTests {
         #expect(row.uuid("VoidedReceiptId") == sale.id && row.int("IsVoid") == 0)
         let tender = try #require(try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ?", [.uuid(voided.id)]).first)
         #expect(tender.int("Amount") == -1250 && tender.int("Tendered") == -2000 && tender.int("ChangeGiven") == -750)
-        let entry = try #require(try db.query("SELECT * FROM JournalEntries").first)
-        #expect(entry.string("EventType") == "RECEIPT_VOIDED" && entry.int("ChainSequence") == 1 && entry.uuid("OperatorId") == operatorId)
+        let entry = try #require(try db.query("SELECT * FROM JournalEntries WHERE EventType = 'RECEIPT_VOIDED'").first)
+        #expect(entry.int("ChainSequence") == 3 && entry.uuid("OperatorId") == operatorId) // après les deux RECEIPT_ISSUED
         let payload = try #require(entry.string("PayloadJson"))
         #expect(payload.contains("\"OriginalReceiptNumber\":\"T01-000001\"") && payload.contains("\"VoidReceiptNumber\":\"T01-VOID-000002\"") && payload.contains("\"TotalTtcCents\":1250"))
         #expect(try repo.verifyChains().isEmpty)
@@ -118,7 +118,7 @@ struct LocalFiscalRepositoryTests {
         #expect(try repo.voidReceipt(originalId: sale.id, terminalId: "T01", operatorId: UUID(), now: at) == nil) // déjà annulé
         #expect(try repo.voidReceipt(originalId: voided.id, terminalId: "T01", operatorId: UUID(), now: at) == nil) // annulation d'une annulation
         #expect(try db.query("SELECT COUNT(*) AS n FROM FiscalReceipts").first?.int("n") == 3)
-        #expect(try db.query("SELECT COUNT(*) AS n FROM JournalEntries").first?.int("n") == 1)
+        #expect(try db.query("SELECT COUNT(*) AS n FROM JournalEntries").first?.int("n") == 4) // 3 reçus émis + 1 annulation
     }
 
     @Test func aFailureWhileWritingTendersRollsTheWholeReceiptBack() throws {

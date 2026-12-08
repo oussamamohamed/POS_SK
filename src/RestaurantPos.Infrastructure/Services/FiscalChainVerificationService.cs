@@ -109,6 +109,20 @@ public class FiscalChainVerificationService : IFiscalChainVerificationService
 
         chainResults.Add(VerifyJournalChain(chainedJournalEntries, legacyCount));
 
+        // 4 bis. Recoupement reçus / clôtures / JET (suppressions en fin de chaîne)
+        var crossIssues = FiscalCrossCheck.Run(
+            await _dbContext.FiscalReceipts.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false),
+            await _dbContext.DailyFiscalClosures.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false),
+            await _dbContext.PeriodClosures.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false),
+            chainedJournalEntries);
+        foreach (var issue in crossIssues)
+        {
+            var found = new ChainBreakDto(issue.Sequence, issue.Reference, issue.Kind);
+            var index = chainResults.FindIndex(c => c.Chain == issue.Chain && c.TerminalId == issue.TerminalId);
+            if (index < 0) chainResults.Add(new ChainStatusDto(issue.Chain, issue.TerminalId, 0, false, found));
+            else if (chainResults[index].IsValid) chainResults[index] = chainResults[index] with { IsValid = false, Break = found };
+        }
+
         // 5. Archives
         var allArchives = await _dbContext.FiscalArchives
             .AsNoTracking()

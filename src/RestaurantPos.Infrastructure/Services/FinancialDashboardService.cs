@@ -180,7 +180,7 @@ public sealed class FinancialDashboardService : IFinancialDashboardService
     public async Task<IReadOnlyList<JournalEntryDto>> GetJournalAsync(DateTimeOffset fromUtc, CancellationToken cancellationToken = default)
     {
         var entries = (await _dbContext.JournalEntries.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false))
-            .Where(e => e.OccurredAtUtc >= fromUtc).OrderByDescending(e => e.OccurredAtUtc).ThenByDescending(e => e.LocalSequence).Take(300).ToList();
+            .Where(e => e.OccurredAtUtc >= fromUtc && e.EventType != JournalEventTypes.ReceiptIssued).OrderByDescending(e => e.OccurredAtUtc).ThenByDescending(e => e.LocalSequence).Take(300).ToList();
         var users = await _dbContext.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.Name, cancellationToken).ConfigureAwait(false);
         return entries.Select(e => new JournalEntryDto(
             e.Id, e.OccurredAtUtc, e.EventType, e.TerminalId,

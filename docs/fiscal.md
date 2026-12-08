@@ -66,6 +66,7 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
 - **Événements tracés** :
   - `Z_CLOSURE` : exécution d'un rapport Z journalier.
   - `PERIOD_CLOSURE` : clôture mensuelle ou annuelle.
+  - `RECEIPT_ISSUED` : un par reçu signé (vente et annulation), dans la même transaction. Charge utile `ReceiptId`, `ReceiptNumber`, `TerminalId`, `SequenceNumber`, `SignatureHash`. Masqué du journal du jour.
   - `RECEIPT_VOIDED` : annulation de reçu par contre-passation.
   - `DUPLICATE_PRINTED` : réimpression d'un duplicata (ticket de caisse, clôture Z scellée ou job d'impression ; le champ `documentType` du payload distingue le type).
   - `DEVICE_PAIRED`, `DEVICE_REVOKED` : appairage et révocation de terminaux iPad.
@@ -197,12 +198,22 @@ En cas de contrôle fiscal ou d'audit indépendant :
 
 ---
 
+### Recoupement reçus / clôtures / journal
+
+La vérification contrôle aussi les chaînes entre elles (`FiscalCrossCheck.cs`, miroir `LocalFiscalRepository+CrossCheck.swift`) :
+
+| `kind` | Chaîne | Sens |
+|---|---|---|
+| `missing_receipt` | `receipts` | une entrée `RECEIPT_ISSUED` n'a plus son reçu |
+| `missing_closure` | `z_closures`, `period_closures` | une entrée de clôture n'a plus sa clôture |
+| `missing_journal_entry` | `journal` | un reçu ou une clôture sans entrée (à partir du premier numéro journalisé) |
+| `total_mismatch` | `z_closures` | le total d'une Z diffère de la somme des reçus de sa période |
+
 ## 6. Écarts restants
 
-- Suppression des derniers reçus ou clôtures d'une chaîne : non détectée.
+- Effacement cohérent des derniers reçus **et** de leurs entrées du journal : non détecté (aucune trace hors de la base).
 - Chaîne entière recalculée par qui accède au fichier de base : non détectée (pas de clé de signature hors base).
 - Aucun trigger SQL côté serveur.
-- Pas d'événement de journal par reçu ni de recoupement reçus / Z / journal à la vérification.
 - Cumul de l'exercice absent ; clôture journalière non imposée ; FEC à valider.
 - TPE simulateur sans mention « simulation » ; note provisoire avant paiement non traitée ; `/api/sync/receipt` fige une ligne « Vente … » à 10 % pour une commande inconnue.
 - Notice et format des lignes non relus par un organisme certificateur ; référentiel NF525 non consulté.

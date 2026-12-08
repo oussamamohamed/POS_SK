@@ -94,6 +94,10 @@ private struct ChainRow: View {
         case "sequence_gap": "fiscal.break_sequence_gap"
         case "previous_hash_mismatch": "fiscal.break_previous_hash_mismatch"
         case "signature_mismatch": "fiscal.break_signature_mismatch"
+        case "missing_receipt": "fiscal.break_missing_receipt"
+        case "missing_closure": "fiscal.break_missing_closure"
+        case "missing_journal_entry": "fiscal.break_missing_journal_entry"
+        case "total_mismatch": "fiscal.break_total_mismatch"
         default: LocalizedStringKey(code)
         }
     }

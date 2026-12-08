@@ -624,6 +624,7 @@
   "journal.LOGIN_FAILED": "Connexion refusée",
   "journal.LOGIN_SUCCEEDED": "Connexion réussie",
   "journal.PERIOD_CLOSURE": "Clôture de période",
+  "journal.RECEIPT_ISSUED": "Ticket émis",
   "journal.RECEIPT_VOIDED": "Ticket annulé",
   "journal.SERVER_STARTED": "Démarrage du serveur",
   "journal.SERVER_STOPPED": "Arrêt du serveur",

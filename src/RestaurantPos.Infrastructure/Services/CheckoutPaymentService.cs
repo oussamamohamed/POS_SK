@@ -29,6 +29,14 @@ public class CheckoutPaymentService : ICheckoutPaymentService
         _fiscalJournal = fiscalJournal ?? new FiscalJournalService(dbContext);
     }
 
+    private Task<TransactionJournalEntry> JournalReceiptAsync(FiscalReceipt receipt, Guid? operatorId, CancellationToken ct) =>
+        _fiscalJournal.AppendAsync(
+            JournalEventTypes.ReceiptIssued,
+            new { ReceiptId = receipt.Id, receipt.ReceiptNumber, receipt.TerminalId, receipt.SequenceNumber, receipt.SignatureHash },
+            terminalId: receipt.TerminalId,
+            operatorId: operatorId,
+            cancellationToken: ct);
+
     public IReadOnlyList<long> CalculateEqualSplitPartitions(long totalAmountCents, int numberOfGuests)
     {
         if (numberOfGuests <= 1) return [totalAmountCents];
@@ -212,6 +220,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
                 }
 
                 await _dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
+                await JournalReceiptAsync(fiscalReceipt, null, ct).ConfigureAwait(false);
 
                 return new CheckoutResult(
                     IsSuccess: true,
@@ -358,6 +367,7 @@ public class CheckoutPaymentService : ICheckoutPaymentService
 
                 await _dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
 
+                await JournalReceiptAsync(voidReceipt, operatorId, ct).ConfigureAwait(false);
                 await _fiscalJournal.AppendAsync(
                     JournalEventTypes.ReceiptVoided,
                     new

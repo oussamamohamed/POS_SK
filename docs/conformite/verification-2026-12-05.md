@@ -126,3 +126,18 @@ iPad autonome : mêmes règles, parité vérifiée par fixtures et tests ; alté
 ## Paiement par article (reçus version 3)
 
 Branche `feature/paiement-par-article`, 06/12/2026. Les lignes figées portent `PaidQuantity` et `SharedBy`, signés en version 3 (`FiscalHashingTests`: toute modification de l'un ou de l'autre change la signature ; la version 2 les ignore). Les chaînes, X, Z, FEC et archives sont comparées entre .NET et iPad par la journée simulée (cas bouteille à 3/2/1, ligne entamée, annulation d'un reçu par article, remise refusée après paiement par article). Non rejoué : altération directe en base de `PaidQuantity` / `SharedBy` sur une copie (couverte seulement au niveau du calcul de signature). La notice jointe aux archives est à faire relire par l'organisme certificateur.
+
+## Détection des suppressions (08/12/2026)
+
+Branche `feature/detection-suppressions`. Une entrée `RECEIPT_ISSUED` par reçu et un recoupement reçus / clôtures / journal ([conception](../superpowers/specs/2026-12-08-detection-suppressions-design.md)). Rejeu sur le serveur (base SQLite jetable) :
+
+| Altération | Avant | Après |
+|---|---|---|
+| 7. Dernier reçu supprimé | non détectée | **détectée** |
+| 8. Tous les reçus sauf le premier supprimés | non détectée | **détectée** |
+| Toutes les clôtures Z supprimées | non détectée | **détectée** |
+| Dernière entrée du journal supprimée (celle d'un reçu) | non détectée | **détectée** |
+
+Les altérations 1 à 6 et 9 restent détectées. Non rejoué : 10 (chaîne recalculée sans secret), toujours indétectable faute de clé. Reste indétectable : l'effacement cohérent des derniers reçus et de leurs entrées, et la suppression des dernières entrées sans document associé (connexion, sauvegarde…). Le point 3 de la liste des corrections est traité ; les points 4 et 8 ne le sont pas. **Le logiciel n'est pas déclaré conforme.**
+
+iPad autonome : mêmes règles, couvertes par `LocalDeletionDetectionTests`.

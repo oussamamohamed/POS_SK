@@ -14,6 +14,8 @@ public static class JournalEventTypes
     public const string FecExported = "FEC_EXPORTED";
     public const string TaxRateChanged = "TAX_RATE_CHANGED";
     public const string FiscalSettingsChanged = "FISCAL_SETTINGS_CHANGED";
+    /// <summary>Un par reçu signé (vente et annulation) : permet de voir qu'un reçu a disparu de la base.</summary>
+    public const string ReceiptIssued = "RECEIPT_ISSUED";
     public const string ReceiptVoided = "RECEIPT_VOIDED";
     public const string OrderLineVoided = "ORDER_LINE_VOIDED";
     public const string DuplicatePrinted = "DUPLICATE_PRINTED";
