@@ -84,6 +84,14 @@ public record OrderItemInputDto(
     int? SeatNumber = null
 );
 
+/// <summary>Issue du changement de siège d'une ligne (route <c>/seat</c>).</summary>
+public enum SeatChangeResult
+{
+    Updated,
+    NotFound,
+    AlreadySent
+}
+
 public interface ITableManagementService
 {
     Task<IReadOnlyList<DiningTableDto>> GetFloorPlanTablesAsync(CancellationToken cancellationToken = default);
@@ -95,4 +103,7 @@ public interface ITableManagementService
     Task<bool> TransferTableAsync(string sourceTableNumber, string targetTableNumber, CancellationToken cancellationToken = default);
     Task<bool> MergeTablesAsync(string sourceTableNumber, string targetTableNumber, CancellationToken cancellationToken = default);
     Task<bool> UpdateTableStatusAsync(string tableNumber, TableStatus newStatus, CancellationToken cancellationToken = default);
+
+    /// <summary>Change le siège d'une ligne pas encore envoyée en cuisine (null = partagé). Sans fusion avec une ligne identique du siège cible.</summary>
+    Task<SeatChangeResult> SetLineSeatAsync(Guid orderId, Guid itemId, int? seatNumber, CancellationToken cancellationToken = default);
 }

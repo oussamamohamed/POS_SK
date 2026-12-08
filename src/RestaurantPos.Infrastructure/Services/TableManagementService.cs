@@ -464,6 +464,37 @@ public class TableManagementService : ITableManagementService
             }, cancellationToken: cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<SeatChangeResult> SetLineSeatAsync(
+        Guid orderId,
+        Guid itemId,
+        int? seatNumber,
+        CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.ExecuteInTransactionAsync(
+            async ct =>
+            {
+                var item = await _dbContext.OrderItems
+                    .FirstOrDefaultAsync(i => i.Id == itemId && i.OrderId == orderId, ct)
+                    .ConfigureAwait(false);
+                if (item is null)
+                {
+                    return SeatChangeResult.NotFound;
+                }
+
+                await PaymentSettlementRules.EnsureNoActiveReceiptAsync(_dbContext, orderId, ct).ConfigureAwait(false);
+
+                // Ligne partie en cuisine : siège figé (le ticket imprimé porte déjà l'ancien).
+                if (item.IsDispatched)
+                {
+                    return SeatChangeResult.AlreadySent;
+                }
+
+                item.SeatNumber = seatNumber;
+                await _dbContext.SaveChangesAsync(ct).ConfigureAwait(false);
+                return SeatChangeResult.Updated;
+            }, cancellationToken: cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<bool> DispatchOrderLinesAsync(
         string tableNumber,
         CancellationToken cancellationToken = default)

@@ -643,4 +643,10 @@
   <data name="errors.idempotency_key_invalid" xml:space="preserve">
     <value>L'identifiant de la demande (Idempotency-Key) doit être un UUID.</value>
   </data>
+  <data name="errors.seat_invalid" xml:space="preserve">
+    <value>Numéro de siège invalide : 1 à 99, ou aucun pour une ligne partagée.</value>
+  </data>
+  <data name="errors.line_already_sent" xml:space="preserve">
+    <value>Cette ligne est déjà partie en cuisine : son siège ne peut plus changer.</value>
+  </data>
 </root>

@@ -215,4 +215,14 @@ public class ReceiptLockTests
         (await s.Client.PostAsJsonAsync($"/api/checkout/void/{receiptId}", new { operatorId = Guid.NewGuid() })).EnsureSuccessStatusCode();
         (await DiscountAsync(s, seeded.OrderId)).StatusCode.Should().Be(HttpStatusCode.OK);
     }
+
+    [Fact]
+    public async Task SetSeat_AfterPartial_409()
+    {
+        using var s = await Server.StartAsync();
+        var seeded = await s.SeedAsync("L_SEAT");
+        await s.PayPartAsync(seeded);
+
+        await ShouldBeLockedAsync(await s.Client.PostAsJsonAsync($"/api/orders/{seeded.OrderId}/items/{seeded.ItemId}/seat", new SetLineSeatRequest(2)));
+    }
 }

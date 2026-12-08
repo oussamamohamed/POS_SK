@@ -1113,6 +1113,7 @@ public record TransferTableRequest(string TargetTableNumber);
 public record MergeTablesRequest(string TargetTableNumber);
 public record ApplyOrderDiscountRequest(DiscountType Type, decimal Value, string Reason, Guid? OperatorId);
 public record CompOrderItemRequest(string Reason, Guid? OperatorId);
+public record SetLineSeatRequest(int? SeatNumber);
 public record DiscountOrderItemRequest(decimal Percent, string? Reason, Guid? OperatorId, DiscountType? Type = null, decimal? Value = null);
 public record VoidOrderItemRequest(int Quantity, string? Reason);
 public record RoomChargeRequest(Guid OrderId, string TableNumber, string RoomNumber, string GuestName, decimal Amount, decimal TipAmount, string? SignatureDataUrl, string? Notes);

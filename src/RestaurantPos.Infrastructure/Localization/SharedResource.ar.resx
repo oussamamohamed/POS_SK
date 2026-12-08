@@ -643,4 +643,10 @@
   <data name="errors.idempotency_key_invalid" xml:space="preserve">
     <value>يجب أن يكون معرّف الطلب (Idempotency-Key) بصيغة UUID.</value>
   </data>
+  <data name="errors.seat_invalid" xml:space="preserve">
+    <value>رقم المقعد غير صالح: من 1 إلى 99، أو بدون رقم لسطر مشترك.</value>
+  </data>
+  <data name="errors.line_already_sent" xml:space="preserve">
+    <value>تم إرسال هذا السطر إلى المطبخ: لا يمكن تغيير مقعده بعد الآن.</value>
+  </data>
 </root>

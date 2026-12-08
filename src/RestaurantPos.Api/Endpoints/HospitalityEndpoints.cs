@@ -166,6 +166,36 @@ public static class HospitalityEndpoints
             }
         }).RequireAuthorization("RequireManagerOrAdmin");
 
+        // Siège d'une ligne non envoyée (null = partagé) : geste de serveur, tout opérateur. Fixe une valeur : pas de clé d'idempotence,
+        // pas de diffusion SignalR (comme la remise de ligne) ; les autres appareils le voient au rechargement de la table.
+        orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/seat", async (
+            Guid orderId,
+            Guid itemId,
+            SetLineSeatRequest req,
+            ITableManagementService tableService) =>
+        {
+            if (req.SeatNumber is < 1 or > 99)
+            {
+                return Results.BadRequest(new { Success = false, Code = "seat_invalid", Message = Texts.T("errors.seat_invalid") });
+            }
+
+            try
+            {
+                return await tableService.SetLineSeatAsync(orderId, itemId, req.SeatNumber) switch
+                {
+                    SeatChangeResult.NotFound => Results.NotFound(new { Success = false, Message = Texts.T("errors.order_not_found") }),
+                    SeatChangeResult.AlreadySent => Results.Json(
+                        new { Success = false, Code = "line_already_sent", Message = Texts.T("errors.line_already_sent") },
+                        statusCode: StatusCodes.Status409Conflict),
+                    _ => Results.Ok(new { Success = true, req.SeatNumber })
+                };
+            }
+            catch (OrderLockedByReceiptException)
+            {
+                return OrderLocked();
+            }
+        }).RequireAuthorization();
+
         // Ligne envoyée : annulation (manager ou admin, motif, trace, JET). Ligne non envoyée : correction (tout opérateur).
         orderGroup.MapPost("/{orderId:guid}/items/{itemId:guid}/void", async (
             Guid orderId,

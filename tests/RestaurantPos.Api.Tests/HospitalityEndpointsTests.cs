@@ -307,4 +307,120 @@ public class HospitalityEndpointsTests : IClassFixture<PosApiApplicationFactory>
         var tableOrderResp = await client.GetAsync($"/api/tables/{tableNumber}/order");
         tableOrderResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    private static async Task<(Guid OrderId, ActiveOrderLineDto Line)> SeatTableAsync(HttpClient client, string table, int? seat)
+    {
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest(
+        [
+            new OrderItemInputDto(Guid.NewGuid(), "Plat Siège", 1, 12.00m, 10.0m, "HOT_KITCHEN", null) with { SeatNumber = seat }
+        ]));
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        var order = (await resp.Content.ReadFromJsonAsync<ActiveTableOrderDto>())!;
+        return (order.OrderId, order.Lines.Single());
+    }
+
+    private static Task<HttpResponseMessage> SetSeatAsync(HttpClient client, Guid orderId, Guid lineId, int? seat) =>
+        client.PostAsJsonAsync($"/api/orders/{orderId}/items/{lineId}/seat", new SetLineSeatRequest(seat));
+
+    private static async Task<int?> SeatOnTableAsync(HttpClient client, string table, Guid lineId)
+    {
+        var order = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{table}/order");
+        return order!.Lines.Single(l => l.LineId == lineId).SeatNumber;
+    }
+
+    [Fact]
+    public async Task SetSeat_UnsentLine_Updates()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(client, table, 1);
+
+        var resp = await SetSeatAsync(client, orderId, line.LineId, 4);
+
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SeatOnTableAsync(client, table, line.LineId)).Should().Be(4);
+    }
+
+    [Fact]
+    public async Task SetSeat_Null_ClearsSeat()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(client, table, 2);
+
+        var resp = await SetSeatAsync(client, orderId, line.LineId, null);
+
+        resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SeatOnTableAsync(client, table, line.LineId)).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task SetSeat_SentLine_Returns409()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(client, table, 1);
+        (await client.PostAsync($"/api/tables/{table}/dispatch", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var resp = await SetSeatAsync(client, orderId, line.LineId, 2);
+
+        resp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var body = await resp.Content.ReadFromJsonAsync<JsonElement>();
+        body.GetProperty("code").GetString().Should().Be("line_already_sent");
+        (await SeatOnTableAsync(client, table, line.LineId)).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetSeat_UnknownLine_Returns404()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, _) = await SeatTableAsync(client, table, 1);
+
+        (await SetSeatAsync(client, orderId, Guid.NewGuid(), 2)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await SetSeatAsync(client, Guid.NewGuid(), Guid.NewGuid(), 2)).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    public async Task SetSeat_OutOfRange_Returns400(int seat)
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(client, table, 1);
+
+        (await SetSeatAsync(client, orderId, line.LineId, seat)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await SeatOnTableAsync(client, table, line.LineId)).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SetSeat_WaiterAllowed_AnonymousRefused()
+    {
+        var waiter = CreateAuthenticatedClient("Waiter");
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var (orderId, line) = await SeatTableAsync(waiter, table, 1);
+
+        (await SetSeatAsync(_factory.CreateClient(), orderId, line.LineId, 3)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await SetSeatAsync(waiter, orderId, line.LineId, 3)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await SeatOnTableAsync(waiter, table, line.LineId)).Should().Be(3);
+    }
+
+    [Fact]
+    public async Task SetSeat_DoesNotMergeWithIdenticalLineOfTargetSeat()
+    {
+        var client = CreateAuthenticatedClient();
+        var table = "T_SS_" + Random.Shared.Next(10000, 99999);
+        var productId = Guid.NewGuid();
+        OrderItemInputDto Line(int seat) => new OrderItemInputDto(productId, "Café", 1, 2.00m, 10.0m, null, null) with { SeatNumber = seat };
+        await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([Line(1)]));
+        var resp = await client.PostAsJsonAsync($"/api/tables/{table}/items", new AddOrderItemsRequest([Line(2)]));
+        var order = (await resp.Content.ReadFromJsonAsync<ActiveTableOrderDto>())!;
+        var seat2 = order.Lines.Single(l => l.SeatNumber == 2);
+
+        (await SetSeatAsync(client, order.OrderId, seat2.LineId, 1)).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var after = await client.GetFromJsonAsync<ActiveTableOrderDto>($"/api/tables/{table}/order");
+        after!.Lines.Should().HaveCount(2).And.OnlyContain(l => l.SeatNumber == 1 && l.Quantity == 1);
+    }
 }
