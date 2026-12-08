@@ -279,6 +279,33 @@ public static class FiscalEndpoints
             return Results.Ok(new { printQueued, duplicateNumber });
         });
 
+        group.MapGet("/sales-csv", async (
+            DateOnly from,
+            DateOnly to,
+            IFecExportService fecService,
+            IFiscalJournal fiscalJournal,
+            ClaimsPrincipal user,
+            CancellationToken ct) =>
+        {
+            if (from > to)
+            {
+                (from, to) = (to, from);
+            }
+
+            var result = await fecService.GenerateSalesCsvAsync(from, to, ct);
+
+            Guid? opId = Guid.TryParse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user.FindFirst("sub")?.Value, out var parsedOpId) ? parsedOpId : null;
+            await fiscalJournal.AppendAsync(
+                JournalEventTypes.SalesCsvExported,
+                new { From = from, To = to, result.FileName },
+                terminalId: null,
+                operatorId: opId,
+                cancellationToken: ct
+            );
+
+            return Results.File(result.FileBytes, contentType: "text/csv; charset=utf-8", fileDownloadName: result.FileName);
+        });
+
         group.MapGet("/fec", async (
             DateTimeOffset? from,
             DateTimeOffset? to,

@@ -12,6 +12,7 @@ public static class JournalEventTypes
     public const string ArchiveCreated = "ARCHIVE_CREATED";
     public const string ArchiveExported = "ARCHIVE_EXPORTED";
     public const string FecExported = "FEC_EXPORTED";
+    public const string SalesCsvExported = "SALES_CSV_EXPORTED";
     public const string TaxRateChanged = "TAX_RATE_CHANGED";
     public const string FiscalSettingsChanged = "FISCAL_SETTINGS_CHANGED";
     /// <summary>Un par reçu signé (vente et annulation) : permet de voir qu'un reçu a disparu de la base.</summary>

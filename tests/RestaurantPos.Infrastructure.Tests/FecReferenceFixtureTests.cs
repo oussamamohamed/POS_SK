@@ -200,4 +200,93 @@ public class FecReferenceFixtureTests
             TimeZoneInfo.ClearCachedData();
         }
     }
+
+    private static readonly (string Name, string From, string To)[] SalesExports =
+    [
+        // Paris : le reçu 1 (31 août 23 h 59 UTC) tombe le 1er septembre, le reçu 5 (23 h 30 UTC) le 3.
+        ("septembre 2026", "2026-09-01", "2026-09-30"),
+        ("dates inversees", "2026-09-03", "2026-09-02"),
+        ("periode sans recu", "2026-11-01", "2026-11-30"),
+    ];
+
+    private static async Task InParisAsync(Func<Task> body)
+    {
+        string? previousTz = Environment.GetEnvironmentVariable("TZ");
+        try
+        {
+            Environment.SetEnvironmentVariable("TZ", "Europe/Paris");
+            TimeZoneInfo.ClearCachedData();
+            TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 9, 2)).Should().Be(TimeSpan.FromHours(2), "le test doit tourner en heure de Paris");
+            await body();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TZ", previousTz);
+            TimeZoneInfo.ClearCachedData();
+        }
+    }
+
+    private static async Task<AppDbContext> SeededAsync(List<Receipt> receipts)
+    {
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("SalesCsv_" + Guid.NewGuid().ToString("N")).Options;
+        await SeedAsync(options, receipts);
+        return new AppDbContext(options);
+    }
+
+    private static DateOnly Day(string iso) => DateOnly.ParseExact(iso, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    [Fact]
+    public Task GeneratesOrChecksTheSalesCsvFixture() => InParisAsync(async () =>
+    {
+        using var db = await SeededAsync(Receipts());
+        var service = new FecExportService(db);
+        var exports = new List<object>();
+        foreach (var (name, from, to) in SalesExports)
+        {
+            var r = await service.GenerateSalesCsvAsync(Day(from), Day(to));
+            exports.Add(new { name, from, to, fileName = r.FileName, csvText = Encoding.UTF8.GetString(r.FileBytes), csvBase64 = Convert.ToBase64String(r.FileBytes) });
+        }
+
+        string json = JsonSerializer.Serialize(new { exports }, JsonOptions);
+        string path = Path.Combine(Path.GetDirectoryName(FixturePath())!, "sales_csv_reference.json");
+        if (Environment.GetEnvironmentVariable("WRITE_SALES_CSV_FIXTURE") == "1")
+        {
+            File.WriteAllText(path, json);
+        }
+
+        File.ReadAllText(path).ReplaceLineEndings().Should().Be(json.ReplaceLineEndings(),
+            "la fixture iPad doit refléter le .NET ; régénérer avec WRITE_SALES_CSV_FIXTURE=1");
+    });
+
+    [Fact]
+    public Task SalesCsvBalancesEveryDay() => InParisAsync(async () =>
+    {
+        // Le reçu 11 est historique et déséquilibré par construction (comme dans le FEC).
+        using var db = await SeededAsync(Receipts().Where(r => r.Seq != 11).ToList());
+        var r = await new FecExportService(db).GenerateSalesCsvAsync(Day("2026-01-01"), Day("2026-12-31"));
+        var rows = Encoding.UTF8.GetString(r.FileBytes).Split("\r\n", StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(l => l.Split(';')).ToList();
+
+        decimal Amount(string s) => s.Length == 0 ? 0 : decimal.Parse(s.Replace(',', '.'), CultureInfo.InvariantCulture);
+        rows.Should().NotBeEmpty();
+        foreach (var day in rows.GroupBy(c => c[0]))
+        {
+            day.Sum(c => Amount(c[5])).Should().Be(day.Sum(c => Amount(c[6])), day.Key);
+            day.Select(c => c[3]).Should().OnlyHaveUniqueItems(day.Key);
+        }
+    });
+
+    [Fact]
+    public Task ASaleVoidedTheSameDayLeavesNoLine() => InParisAsync(async () =>
+    {
+        using var db = await SeededAsync(
+        [
+            new(1, "T01-000001", "2026-09-01T10:00:00Z", 1100, 1000, "{\"10\":100}", "{\"10\":1000}", null, [new(PaymentMethod.Cash, 1100, 1100, 0)]),
+            new(2, "T01-VOID-000002", "2026-09-01T10:05:00Z", -1100, -1000, "{\"10\":-100}", "{\"10\":-1000}", 1, [new(PaymentMethod.Cash, -1100, -1100, 0)]),
+        ]);
+        var r = await new FecExportService(db).GenerateSalesCsvAsync(Day("2026-09-01"), Day("2026-09-01"));
+
+        Encoding.UTF8.GetString(r.FileBytes).TrimStart('\uFEFF').Should().Be("Date;Journal;Pièce;Compte;Libellé;Débit;Crédit\r\n");
+        r.FileName.Should().Be("ventes-20260901-20260901.csv");
+        r.TotalRecords.Should().Be(0);
+    });
 }

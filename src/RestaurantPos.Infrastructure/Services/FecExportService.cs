@@ -87,155 +87,26 @@ public sealed class FecExportService : IFecExportService
         foreach (var receipt in receipts)
         {
             var ecritureNumStr = entryNumber.ToString("D7", CultureInfo.InvariantCulture);
-            var ecritureDateStr = receipt.CreatedAtUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-            var validDateStr = receipt.CreatedAtUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
-            var pieceRef = receipt.ReceiptNumber;
-            var isVoid = receipt.VoidedReceiptId != null || receipt.TotalTtcAmount.AmountInCents < 0;
+            var dateStr = receipt.CreatedAtUtc.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
 
-            // 1. Determine VAT & HT breakdowns
-            var vatItems = ParseVatBreakdown(receipt);
-
-            // 2. Generate Sales Lines (Compte 706xxx)
-            foreach (var item in vatItems)
+            foreach (var line in EntryLines(receipt))
             {
-                long absHt = Math.Abs(item.HtCents);
-                long absVat = Math.Abs(item.VatCents);
-
-                if (absHt <= 0 && absVat <= 0)
-                {
-                    continue;
-                }
-
-                var (salesAccount, salesLibelle) = GetSalesAccountForRate(item.TaxRatePercent);
-                var (vatAccount, vatLibelle) = GetVatAccountForRate(item.TaxRatePercent);
-
-                // Sales Line (HT)
-                long htDebit = isVoid ? absHt : 0;
-                long htCredit = isVoid ? 0 : absHt;
-
                 sb.AppendLine(FormatFecLine(
                     "VT",
                     "Journal des Ventes",
                     ecritureNumStr,
-                    ecritureDateStr,
-                    salesAccount,
-                    salesLibelle,
-                    pieceRef,
-                    ecritureDateStr,
-                    $"Vente {pieceRef} (HT {FormatRateForLabel(item.TaxRatePercent)}%)",
-                    htDebit,
-                    htCredit,
-                    validDateStr
+                    dateStr,
+                    line.AccountNum,
+                    line.AccountLib,
+                    receipt.ReceiptNumber,
+                    dateStr,
+                    line.Label,
+                    line.DebitCents,
+                    line.CreditCents,
+                    dateStr
                 ));
-                cumulativeDebitCents += htDebit;
-                cumulativeCreditCents += htCredit;
-                totalRecords++;
-
-                // VAT Line
-                if (absVat > 0)
-                {
-                    long vatDebit = isVoid ? absVat : 0;
-                    long vatCredit = isVoid ? 0 : absVat;
-
-                    sb.AppendLine(FormatFecLine(
-                        "VT",
-                        "Journal des Ventes",
-                        ecritureNumStr,
-                        ecritureDateStr,
-                        vatAccount,
-                        vatLibelle,
-                        pieceRef,
-                        ecritureDateStr,
-                        $"TVA Collectee {FormatRateForLabel(item.TaxRatePercent)}% {pieceRef}",
-                        vatDebit,
-                        vatCredit,
-                        validDateStr
-                    ));
-                    cumulativeDebitCents += vatDebit;
-                    cumulativeCreditCents += vatCredit;
-                    totalRecords++;
-                }
-            }
-
-            // 3. Generate Settlement Lines (Payment Tenders)
-            if (receipt.Tenders.Count > 0)
-            {
-                foreach (var tender in receipt.Tenders)
-                {
-                    var (accountNum, accountLib) = GetPaymentAccount(tender.Method);
-                    long amountCents = Math.Abs(tender.Amount.AmountInCents);
-                    long debitCents = isVoid ? 0 : amountCents;
-                    long creditCents = isVoid ? amountCents : 0;
-
-                    sb.AppendLine(FormatFecLine(
-                        "VT",
-                        "Journal des Ventes",
-                        ecritureNumStr,
-                        ecritureDateStr,
-                        accountNum,
-                        accountLib,
-                        pieceRef,
-                        ecritureDateStr,
-                        $"Reglement {tender.Method} {pieceRef}",
-                        debitCents,
-                        creditCents,
-                        validDateStr
-                    ));
-                    cumulativeDebitCents += debitCents;
-                    cumulativeCreditCents += creditCents;
-                    totalRecords++;
-                }
-
-                // Excédent de règlement (pourboire déclaré ; le surpaiement est refusé par CheckoutPaymentService, libellé neutre conservé) : encaissé hors reçu fiscal (TTC) ; dette, pas un produit.
-                // Sans cette contrepartie l'écriture serait déséquilibrée du montant du pourboire.
-                long tipCents = receipt.Tenders.Sum(t => Math.Abs(t.Amount.AmountInCents)) - Math.Abs(receipt.TotalTtcAmount.AmountInCents);
-                if (tipCents > 0)
-                {
-                    long tipDebit = isVoid ? tipCents : 0;
-                    long tipCredit = isVoid ? 0 : tipCents;
-
-                    sb.AppendLine(FormatFecLine(
-                        "VT",
-                        "Journal des Ventes",
-                        ecritureNumStr,
-                        ecritureDateStr,
-                        TipsAccount,
-                        "Pourboires et excedents de reglement a reverser",
-                        pieceRef,
-                        ecritureDateStr,
-                        $"Excedent de reglement / pourboire {pieceRef}",
-                        tipDebit,
-                        tipCredit,
-                        validDateStr
-                    ));
-                    cumulativeDebitCents += tipDebit;
-                    cumulativeCreditCents += tipCredit;
-                    totalRecords++;
-                }
-            }
-            else
-            {
-                // Fallback settlement to cash (530000) if no specific tenders recorded
-                long amountCents = Math.Abs(receipt.TotalTtcAmount.AmountInCents);
-                long debitCents = isVoid ? 0 : amountCents;
-                long creditCents = isVoid ? amountCents : 0;
-
-                sb.AppendLine(FormatFecLine(
-                    "VT",
-                    "Journal des Ventes",
-                    ecritureNumStr,
-                    ecritureDateStr,
-                    "530000",
-                    "Caisse Especes",
-                    pieceRef,
-                    ecritureDateStr,
-                    $"Reglement Caisse {pieceRef}",
-                    debitCents,
-                    creditCents,
-                    validDateStr
-                ));
-                cumulativeDebitCents += debitCents;
-                cumulativeCreditCents += creditCents;
+                cumulativeDebitCents += line.DebitCents;
+                cumulativeCreditCents += line.CreditCents;
                 totalRecords++;
             }
 
@@ -251,6 +122,127 @@ public sealed class FecExportService : IFecExportService
             cumulativeDebitCents / 100.0m,
             cumulativeCreditCents / 100.0m
         );
+    }
+
+    // Écritures agrégées par jour local et par compte, au solde, pour l'import dans un logiciel comptable.
+    public async Task<FecExportResult> GenerateSalesCsvAsync(DateOnly firstDay, DateOnly lastDay, CancellationToken cancellationToken = default)
+    {
+        if (firstDay > lastDay)
+        {
+            (firstDay, lastDay) = (lastDay, firstDay);
+        }
+
+        var receipts = await _dbContext.FiscalReceipts
+            .AsNoTracking()
+            .Include(r => r.Tenders)
+            .OrderBy(r => r.SequenceNumber)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        var balances = new Dictionary<(DateOnly Day, string Account), (string Label, long Cents)>();
+        foreach (var receipt in receipts)
+        {
+            var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(receipt.CreatedAtUtc, TimeZoneInfo.Local).DateTime);
+            if (day < firstDay || day > lastDay)
+            {
+                continue;
+            }
+
+            foreach (var line in EntryLines(receipt))
+            {
+                var key = (day, line.AccountNum);
+                var (label, cents) = balances.TryGetValue(key, out var found) ? found : (line.AccountLib, 0L);
+                balances[key] = (label, cents + line.DebitCents - line.CreditCents);
+            }
+        }
+
+        var sb = new StringBuilder("Date;Journal;Pièce;Compte;Libellé;Débit;Crédit\r\n");
+        long debit = 0;
+        long credit = 0;
+        int records = 0;
+        foreach (var ((day, account), (label, cents)) in balances.OrderBy(b => b.Key.Day).ThenBy(b => b.Key.Account, StringComparer.Ordinal))
+        {
+            if (cents == 0)
+            {
+                continue;
+            }
+
+            string amount = (Math.Abs(cents) / 100.0m).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
+            sb.Append(day.ToString("dd'/'MM'/'yyyy", CultureInfo.InvariantCulture))
+                .Append(";VT;VT").Append(day.ToString("yyyyMMdd", CultureInfo.InvariantCulture))
+                .Append(';').Append(account)
+                .Append(';').Append(label)
+                .Append(';').Append(cents > 0 ? amount : string.Empty)
+                .Append(';').Append(cents < 0 ? amount : string.Empty)
+                .Append("\r\n");
+            debit += Math.Max(cents, 0);
+            credit += Math.Max(-cents, 0);
+            records++;
+        }
+
+        // BOM : sans lui, Excel lit les accents de travers.
+        byte[] bytes = [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(sb.ToString())];
+        string fileName = string.Create(CultureInfo.InvariantCulture, $"ventes-{firstDay:yyyyMMdd}-{lastDay:yyyyMMdd}.csv");
+        return new FecExportResult(fileName, bytes, records, debit / 100.0m, credit / 100.0m);
+    }
+
+    private sealed record EntryLine(string AccountNum, string AccountLib, string Label, long DebitCents, long CreditCents);
+
+    /// <summary>Lignes comptables d'un reçu, communes au FEC et au CSV des ventes : ventes HT et TVA par taux, règlements, excédent.</summary>
+    private static IEnumerable<EntryLine> EntryLines(FiscalReceipt receipt)
+    {
+        var pieceRef = receipt.ReceiptNumber;
+        var isVoid = receipt.VoidedReceiptId != null || receipt.TotalTtcAmount.AmountInCents < 0;
+
+        // Montant au crédit pour une vente, au débit pour son annulation.
+        EntryLine Revenue(string account, string accountLib, string label, long cents) =>
+            new(account, accountLib, label, isVoid ? cents : 0, isVoid ? 0 : cents);
+
+        // L'inverse pour les encaissements.
+        EntryLine Settlement(string account, string accountLib, string label, long cents) =>
+            new(account, accountLib, label, isVoid ? 0 : cents, isVoid ? cents : 0);
+
+        foreach (var item in ParseVatBreakdown(receipt))
+        {
+            long absHt = Math.Abs(item.HtCents);
+            long absVat = Math.Abs(item.VatCents);
+
+            if (absHt <= 0 && absVat <= 0)
+            {
+                continue;
+            }
+
+            var (salesAccount, salesLibelle) = GetSalesAccountForRate(item.TaxRatePercent);
+            var (vatAccount, vatLibelle) = GetVatAccountForRate(item.TaxRatePercent);
+
+            yield return Revenue(salesAccount, salesLibelle, $"Vente {pieceRef} (HT {FormatRateForLabel(item.TaxRatePercent)}%)", absHt);
+
+            if (absVat > 0)
+            {
+                yield return Revenue(vatAccount, vatLibelle, $"TVA Collectee {FormatRateForLabel(item.TaxRatePercent)}% {pieceRef}", absVat);
+            }
+        }
+
+        if (receipt.Tenders.Count == 0)
+        {
+            // Fallback settlement to cash (530000) if no specific tenders recorded
+            yield return Settlement("530000", "Caisse Especes", $"Reglement Caisse {pieceRef}", Math.Abs(receipt.TotalTtcAmount.AmountInCents));
+            yield break;
+        }
+
+        foreach (var tender in receipt.Tenders)
+        {
+            var (accountNum, accountLib) = GetPaymentAccount(tender.Method);
+            yield return Settlement(accountNum, accountLib, $"Reglement {tender.Method} {pieceRef}", Math.Abs(tender.Amount.AmountInCents));
+        }
+
+        // Excédent de règlement (pourboire déclaré ; le surpaiement est refusé par CheckoutPaymentService, libellé neutre conservé) : encaissé hors reçu fiscal (TTC) ; dette, pas un produit.
+        // Sans cette contrepartie l'écriture serait déséquilibrée du montant du pourboire.
+        long tipCents = receipt.Tenders.Sum(t => Math.Abs(t.Amount.AmountInCents)) - Math.Abs(receipt.TotalTtcAmount.AmountInCents);
+        if (tipCents > 0)
+        {
+            yield return Revenue(TipsAccount, "Pourboires et excedents de reglement a reverser", $"Excedent de reglement / pourboire {pieceRef}", tipCents);
+        }
     }
 
     private static string FormatFecLine(
