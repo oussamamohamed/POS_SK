@@ -102,6 +102,31 @@ struct LocalCardPaymentTests {
         #expect(await fake.calls.prefix(2) == ["POST /v1/payment_intents", "POST /v1/terminal/readers/tmr_1/process_payment_intent"])
     }
 
+    @Test func stripeTestKeyIsASimulationLiveKeyIsNot() {
+        #expect(StripeCardTerminal(secretKey: "rk_test_51abc", readerId: "tmr_1").isSimulation)
+        #expect(StripeCardTerminal(secretKey: "sk_test_51abc", readerId: "tmr_1").isSimulation)
+        #expect(!StripeCardTerminal(secretKey: "rk_live_51abc", readerId: "tmr_1").isSimulation)
+        #expect(!ScriptedTerminal(.approved).isSimulation)
+    }
+
+    /// BOFiP § 150, comme `SimulationReceiptTests` .NET : même texte signé, chaînes valides, rien sur un paiement en espèces.
+    @Test func cardOnATestAccountIsMarkedAndSignedCashIsNot() async throws {
+        let (api, db) = try await makeLocalAPIWithDatabase()
+        await api.setCardTerminal(StripeCardTerminal(secretKey: "rk_test_51abc", readerId: "tmr_1", pollInterval: .milliseconds(1)) { request in
+            let json = request.url!.path.hasSuffix("/payment_intents") ? #"{"id":"pi_1"}"# : request.httpMethod == "GET" ? #"{"action":{"status":"succeeded"}}"# : "{}"
+            return (Data(json.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+        })
+        let order = try await seat(api)
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.creditCard, 1000)]))
+        _ = try await api.pay(localPayment(order, table: "T1", tenders: [localTender(.cash, 950)]))
+
+        let contexts = try db.query("SELECT ContextJson FROM FiscalReceipts ORDER BY SequenceNumber").map { $0.string("ContextJson") ?? "" }
+        #expect(contexts.count == 2)
+        #expect(contexts[0].hasSuffix(#""certificateNumber":"","simulation":true}"#))
+        #expect(!contexts[1].contains("simulation"))
+        #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
+    }
+
     @Test func onlyRestrictedKeysAndReaderIdsAreAccepted() {
         #expect(StripeReaderSettings(secretKey: "rk_test_51abcdef", readerId: "tmr_FDOt2wlRZEdpd7").isValid)
         #expect(!StripeReaderSettings(secretKey: "sk_live_51abcdef", readerId: "tmr_FDOt2wlRZEdpd7").isValid)

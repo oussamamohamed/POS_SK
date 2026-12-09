@@ -22,6 +22,12 @@ public struct CardChargeResult: Sendable, Equatable {
 /// L'annulation de la tâche (délai dépassé) doit annuler la transaction sur le terminal.
 public protocol CardTerminal: Sendable {
     func charge(amount: Money, reference: String) async throws -> CardChargeResult
+    /// Vrai si aucun argent réel ne circule (compte de test) : le reçu porte la mention « simulation » (BOFiP § 150), comme `ICardTerminal.IsSimulation`.
+    var isSimulation: Bool { get }
+}
+
+public extension CardTerminal {
+    var isSimulation: Bool { false }
 }
 
 /// Stripe Terminal, intégration pilotée par l'application (lecteurs BBPOS WisePOS E, Stripe S700…) : un PaymentIntent est créé, envoyé au
@@ -35,6 +41,9 @@ public struct StripeCardTerminal: CardTerminal {
     private let send: Send
     private let pollInterval: Duration
     private static let base = "https://api.stripe.com/v1/"
+
+    /// Clé du mode test (`sk_test_…`, `rk_test_…`) : aucun débit réel.
+    public var isSimulation: Bool { secretKey.hasPrefix("sk_test_") || secretKey.hasPrefix("rk_test_") }
 
     public init(secretKey: String, readerId: String, pollInterval: Duration = .milliseconds(1500), send: Send? = nil) {
         self.secretKey = secretKey

@@ -20,4 +20,7 @@ public sealed record CardChargeResult(CardChargeStatus Status, string? Reference
 public interface ICardTerminal
 {
     Task<CardChargeResult> ChargeAsync(long amountCents, string reference, CancellationToken cancellationToken);
+
+    /// <summary>Vrai si aucun argent réel ne circule (simulateur, compte de test) : le reçu porte alors la mention « simulation » (BOFiP § 150).</summary>
+    bool IsSimulation => false;
 }

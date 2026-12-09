@@ -19,11 +19,19 @@ public sealed class StripeCardTerminal : ICardTerminal
     private readonly HttpClient _http;
     private readonly string _readerId;
 
-    public StripeCardTerminal(HttpClient http, string readerId)
+    public StripeCardTerminal(HttpClient http, string readerId, bool isTestMode = false)
     {
         _http = http;
         _readerId = Uri.EscapeDataString(readerId);
+        IsSimulation = isTestMode;
     }
+
+    /// <summary>Clé de test Stripe : aucun débit réel, les reçus portent la mention « simulation ».</summary>
+    public bool IsSimulation { get; }
+
+    /// <summary>Clé secrète ou restreinte du mode test (<c>sk_test_…</c>, <c>rk_test_…</c>).</summary>
+    public static bool IsTestKey(string key) =>
+        key.StartsWith("sk_test_", StringComparison.Ordinal) || key.StartsWith("rk_test_", StringComparison.Ordinal);
 
     public async Task<CardChargeResult> ChargeAsync(long amountCents, string reference, CancellationToken cancellationToken)
     {

@@ -51,6 +51,20 @@ public class SimulationReceiptTests
     }
 
     [Theory]
+    [InlineData("sk_test_abc", true)]
+    [InlineData("rk_test_abc", true)]
+    [InlineData("sk_live_abc", false)]
+    [InlineData("rk_live_abc", false)]
+    public async Task StripeTestKey_IsMarked_LiveKeyIsNot(string key, bool marked)
+    {
+        var stripe = new StripeCardTerminal(new System.Net.Http.HttpClient(), "tmr_1", StripeCardTerminal.IsTestKey(key));
+        var (_, order, receipt) = await PayAsync(stripe, PaymentMethod.CreditCard);
+
+        receipt.ContextJson!.Contains("\"simulation\":true", StringComparison.Ordinal).Should().Be(marked);
+        HasBanner(receipt, order).Should().Be(marked);
+    }
+
+    [Theory]
     [InlineData(true, PaymentMethod.Cash)]
     [InlineData(false, PaymentMethod.CreditCard)]
     public async Task RealPayments_AreNotMarked(bool simulator, PaymentMethod method)

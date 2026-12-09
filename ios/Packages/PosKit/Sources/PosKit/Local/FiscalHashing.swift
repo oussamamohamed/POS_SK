@@ -158,7 +158,7 @@ struct ReceiptContext: Equatable, Decodable, Sendable {
     let vatNumber: String
     let softwareVersion: String
     let certificateNumber: String
-    /// Posé par le serveur seul (TPE simulateur) : le poste autonome n'en a pas, il ne l'écrit donc jamais (`json`).
+    /// Paiement par carte fictif (TPE simulateur du serveur, compte Stripe de test) ; absent du texte signé quand faux, comme le .NET.
     var simulation: Bool? = nil
 
     var json: String {
@@ -167,7 +167,7 @@ struct ReceiptContext: Equatable, Decodable, Sendable {
             ("companyName", FiscalJSON.string(companyName)), ("addressLines", FiscalJSON.string(addressLines)), ("siret", FiscalJSON.string(siret)),
             ("vatNumber", FiscalJSON.string(vatNumber)), ("softwareVersion", FiscalJSON.string(softwareVersion)),
             ("certificateNumber", FiscalJSON.string(certificateNumber)),
-        ])
+        ] + (simulation == true ? [("simulation", "true")] : []))
     }
 }
 

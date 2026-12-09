@@ -82,7 +82,9 @@ extension LocalPosAPI {
             change += tenderChange
             inputs.append(FiscalTenderInput(method: tender.method, amount: tender.amount.cents, tendered: tender.tendered.cents, change: tenderChange.cents))
         }
-        guard let context = try fiscal.receiptContext(orderId: order.orderId) else { throw Self.paymentFailed }
+        guard var context = try fiscal.receiptContext(orderId: order.orderId) else { throw Self.paymentFailed }
+        // BOFiP § 150 : carte payée sur un compte Stripe de test, le reçu (signé) doit le dire.
+        if cardTerminal?.isSimulation == true, tenders.contains(where: { $0.method == .creditCard }) { context.simulation = true }
         let receipt = try fiscal.appendReceipt(orderId: order.orderId, terminalId: terminal, amounts: amounts, tenders: inputs, context: context, now: clock())
         let remaining = remainingBefore - totalPaid
         if remaining == .zero { try closeOrder(order, as: .paid) }

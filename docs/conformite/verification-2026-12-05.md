@@ -148,4 +148,9 @@ Branche `feature/triggers-fiscaux`. Triggers `UPDATE` / `DELETE` sur `FiscalRece
 
 ## Mention « simulation » (08/12/2026)
 
-Un reçu payé par carte avec le TPE simulateur porte « SIMULATION — TICKET FACTICE », figée et signée avec le reçu (§ 150). Les encaissements en espèces de la même installation ne sont pas marqués. Non traité : les totaux X, Z et FEC incluent ces ventes sans les distinguer ; le mode test de Stripe n'est pas marqué ; il n'y a pas de mode école. **Le logiciel n'est pas déclaré conforme.**
+Un reçu payé par carte avec le TPE simulateur porte « SIMULATION — TICKET FACTICE », figée et signée avec le reçu (§ 150). Les encaissements en espèces de la même installation ne sont pas marqués. Non traité : les totaux X, Z et FEC incluent ces ventes sans les distinguer ; il n'y a pas de mode école. **Le logiciel n'est pas déclaré conforme.**
+
+
+## Mode test Stripe (09/12/2026)
+
+Une clé Stripe de test (`sk_test_…`, `rk_test_…`) marque les reçus payés par carte « SIMULATION — TICKET FACTICE », comme le TPE simulateur, sur le serveur et sur l'iPad autonome (même texte signé, `SimulationReceiptTests`, `LocalCardPaymentTests`). Restent : les totaux X, Z et FEC incluent ces ventes sans les distinguer ; pas de cumul de l'exercice sur le Z ; pas de mode école. **Le logiciel n'est pas déclaré conforme.**

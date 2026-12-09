@@ -151,7 +151,7 @@ public partial class Program
                     c.BaseAddress = new Uri("https://api.stripe.com/v1/");
                     c.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", stripeKey);
                 });
-                builder.Services.AddSingleton<ICardTerminal>(sp => new StripeCardTerminal(sp.GetRequiredService<IHttpClientFactory>().CreateClient("stripe-terminal"), stripeReader));
+                builder.Services.AddSingleton<ICardTerminal>(sp => new StripeCardTerminal(sp.GetRequiredService<IHttpClientFactory>().CreateClient("stripe-terminal"), stripeReader, StripeCardTerminal.IsTestKey(stripeKey)));
                 break;
         }
         builder.Services.AddSingleton<CardTerminalCharger>();
