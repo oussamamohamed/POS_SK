@@ -5,7 +5,7 @@ import Testing
 @MainActor
 @Suite("Ticket : siège et suite actifs")
 struct TicketStoreSeatTests {
-    private func store(covers: Int = 0) async throws -> (AppModel, InMemoryPosAPI) {
+    private func store(covers: Int = 0) async throws -> (AppModel, SpyPosAPI) {
         let (model, api) = await makeModel()
         if covers > 0 { try await api.openTable(number: "T1", covers: covers, operatorId: nil, waiterName: nil) }
         await model.ticket.load(table: "T1")

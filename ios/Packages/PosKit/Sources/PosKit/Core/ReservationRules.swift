@@ -23,7 +23,7 @@ public enum ReservationError: Error, Equatable, Sendable {
     }
 }
 
-/// Règles des réservations partagées par `InMemoryPosAPI` et `LocalPosAPI` ; miroir de `ReservationService` (.NET).
+/// Règles des réservations de `LocalPosAPI` ; miroir de `ReservationService` (.NET).
 public enum ReservationRules {
     /// Une réservation attendue est « en retard » 15 minutes après l'heure prévue.
     public static let lateGrace: TimeInterval = 15 * 60

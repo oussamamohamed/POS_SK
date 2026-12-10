@@ -13,16 +13,4 @@ struct ServerBackupTests {
         #expect(status.lastFileName == "pos-backup-20261110T071744Z.posbak" && status.lastSizeBytes == 561_208)
         #expect(status.lastSuccessUtc != nil && status.lastFailureUtc == nil && status.lastError == nil)
     }
-
-    @Test func runNowRefreshesTheStatus() async {
-        let (model, _) = await makeModel()
-        await model.serverBackup.load()
-        #expect(model.serverBackup.status?.overdue == true)
-
-        await model.serverBackup.runNow()
-
-        #expect(model.serverBackup.status?.overdue == false)
-        #expect(model.serverBackup.status?.copies == 1)
-        #expect(model.serverBackup.isRunning == false)
-    }
 }

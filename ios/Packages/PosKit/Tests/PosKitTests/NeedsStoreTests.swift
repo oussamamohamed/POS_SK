@@ -6,7 +6,8 @@ import Testing
 @Suite("À traiter : cloche et pastilles")
 struct NeedsStoreTests {
     @Test func collectsLateBookingsAndOverdueWaitlistFromTheDemoBook() async throws {
-        let api = InMemoryPosAPI()
+        let api = try SpyPosAPI.demo()
+        try await api.base.seedDemoBookings()
         _ = try await api.login(pin: "1234")
         let store = NeedsStore(api: api)
         await store.refresh()
@@ -19,7 +20,7 @@ struct NeedsStoreTests {
     }
 
     @Test func aWaitlistEntryWithinItsQuoteIsNotUrgent() async throws {
-        let api = InMemoryPosAPI(seed: false)
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         _ = try await api.createReservation(ReservationDraft(guestName: "Okafor", startsAt: Date().addingTimeInterval(-5 * 60), isWaitlist: true, quoteMinutes: 20))
         let store = NeedsStore(api: api)
@@ -28,7 +29,7 @@ struct NeedsStoreTests {
     }
 
     @Test func rejectsAnInvalidQuote() async throws {
-        let api = InMemoryPosAPI()
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         await #expect(throws: ReservationError.invalidQuote.apiError) {
             try await api.createReservation(ReservationDraft(guestName: "X", isWaitlist: true, quoteMinutes: 0))
@@ -39,15 +40,21 @@ struct NeedsStoreTests {
 @MainActor
 @Suite("Analyse du menu : tri, famille et plat choisi")
 struct MenuAnalysisStoreTests {
-    private func loadedStore(_ api: InMemoryPosAPI) async throws -> MenuAnalysisStore {
-        _ = try await api.login(pin: "1234")
+    /// Ventes réglées sur deux familles, quantités différentes : le rapport n'est pas vide.
+    private func loadedStore() async throws -> (MenuAnalysisStore, SpyPosAPI) {
+        let (model, api) = await makeModel()
+        await model.ticket.load(table: "T1")
+        for name in ["Burger Gourmet Rossini", "Burger Gourmet Rossini", "Café Gourmand", "Pizza Margherita AOP"] { model.ticket.add(product(model, name)) }
+        let due = model.ticket.amountDue
+        #expect(await model.ticket.pay(method: .cash, amount: due, tendered: due)?.isComplete == true)
         let store = MenuAnalysisStore(api: api, notifier: Notifier())
         await store.load()
-        return store
+        #expect(store.items.count >= 3)
+        return (store, api)
     }
 
     @Test func sortsByQuantityDescendingThenTogglesAndSortsByName() async throws {
-        let store = try await loadedStore(InMemoryPosAPI())
+        let (store, _) = try await loadedStore()
         #expect(store.items.map(\.quantity) == store.items.map(\.quantity).sorted(by: >))
         store.sort(by: .quantity)
         #expect(store.items.map(\.quantity) == store.items.map(\.quantity).sorted())
@@ -58,8 +65,7 @@ struct MenuAnalysisStoreTests {
     }
 
     @Test func pickTogglesAndCategoryFilterNarrowsTheReport() async throws {
-        let api = InMemoryPosAPI()
-        let store = try await loadedStore(api)
+        let (store, api) = try await loadedStore()
         let first = try #require(store.items.first)
         store.togglePick(first.productId)
         #expect(store.pickedItem?.productId == first.productId)

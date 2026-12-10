@@ -28,7 +28,7 @@ struct RestaurantPOSApp: App {
 }
 
 /// Configuration de lancement.
-/// - `-UITestMode` : backend en mémoire, réglages éphémères, animations coupées (tests XCUITest).
+/// - `-UITestMode` : base SQLite de démonstration en mémoire (`LocalPosAPI`, mode serveur ou autonome), réglages éphémères, animations coupées (tests XCUITest).
 /// - `-UITestHappyHour` : Happy Hour forcé dès le lancement (mode test).
 /// - `POS_SERVER_URL` (variable d'environnement) : force l'adresse du serveur.
 /// - `-UITestFailedPrintJob` : une impression en échec sur l'imprimante cuisine (mode test).
@@ -133,7 +133,8 @@ final class AppEnvironment {
         let settings = mode == .standalone ? Self.standaloneSettings(defaults: defaults) : serverSettings
         var api: LocalPosAPI?
         var startupError: String?
-        if mode == .standalone {
+        // En test UI, la base SQLite de démonstration sert aussi de serveur : aucun backend simulé en mémoire.
+        if mode == .standalone || launch.isUITest {
             do { api = try Self.openLocal(launch: launch) } catch { startupError = Self.describe(error) }
         }
 
@@ -186,7 +187,7 @@ final class AppEnvironment {
         let api: LocalPosAPI
         if launch.isUITest {
             // Faux transport : aucun accès réseau en test (la base démo a une imprimante de ticket à une vraie adresse IP).
-            api = try LocalPosAPI(path: ":memory:", seed: launch.usesLocalBackend && !launch.localIsBlank ? .demoWithRecipes : .blank, transport: FakePrinterTransport())
+            api = try LocalPosAPI(path: ":memory:", seed: launch.localIsBlank ? .blank : .demoWithRecipes, transport: FakePrinterTransport())
         } else {
             // Transports Star et Epson (nil sans SDK Epson).
             let transport = RoutingPrinterTransport(lan: LANPrinterTransport(), star: StarPrinters.transport(), epson: EpsonPrinters.transport())
@@ -201,14 +202,15 @@ final class AppEnvironment {
     }
 
     private static func makeModel(settings: TerminalSettings, launch: LaunchConfiguration, localAPI: LocalPosAPI?) -> AppModel {
-        if let localAPI { return AppModel(api: localAPI, settings: settings) }
-        if launch.isUITest {
-            let api = InMemoryPosAPI()
-            if launch.forceHappyHour { Task { await api.forceHappyHour(minutes: 45) } }
-            if launch.seedsFailedPrintJob {
-                Task { if let kitchen = try? await api.printers().first(where: { $0.name.contains("Cuisine") }) { await api.seedFailedPrintJob(printerId: kitchen.id) } }
+        if let localAPI {
+            if launch.forceHappyHour {
+                Task { _ = try? await localAPI.activateHappyHourOverride(terminalId: settings.terminalId, pin: "1234", minutes: 45, reason: "Test UI") }
             }
-            return AppModel(api: api, settings: settings)
+            Task { try? await localAPI.seedDemoBookings() } // carnet de démonstration (`BookingsUITests`)
+            if launch.seedsFailedPrintJob {
+                Task { if let kitchen = try? await localAPI.printers().first(where: { $0.name.contains("Cuisine") }) { try? await localAPI.seedFailedPrintJob(printerId: kitchen.id) } }
+            }
+            return AppModel(api: localAPI, settings: settings)
         }
         let url = settings.url ?? URL(string: "http://localhost:5080")!
         return AppModel(api: HTTPPosAPI(baseURL: url, deviceToken: settings.credentials?.token), settings: settings, realtimeBaseURL: url)
@@ -230,7 +232,7 @@ final class AppEnvironment {
         } else {
             setupState = .done
         }
-        model = Self.makeModel(settings: settings, launch: launch, localAPI: newMode == .standalone ? localAPI : nil)
+        model = Self.makeModel(settings: settings, launch: launch, localAPI: newMode == .standalone || launch.isUITest ? localAPI : nil)
         backup = makeBackup()
         cardTerminal = makeCardTerminal()
         router.section = .order
@@ -258,7 +260,7 @@ final class AppEnvironment {
     /// Applique une nouvelle adresse serveur : nouvelle session, nouvel état (mode serveur).
     func reconnect() {
         model.stopRealtime()
-        model = Self.makeModel(settings: settings, launch: launch, localAPI: nil)
+        model = Self.makeModel(settings: settings, launch: launch, localAPI: launch.isUITest ? localAPI : nil)
         router.section = .order
         generation += 1
     }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Règles de validation des ingrédients et fiches, communes à `LocalPosAPI` et `InMemoryPosAPI` (miroir de `RecipeService`).
+/// Règles de validation des ingrédients et fiches, de `LocalPosAPI` (miroir de `RecipeService`).
 public enum RecipeRules {
     /// Nom nettoyé ; refuse un ingrédient invalide ou un nom déjà pris (comparaison sans casse, accents distincts).
     public static func validate(_ draft: IngredientDraft, otherNames: [String]) throws -> String {

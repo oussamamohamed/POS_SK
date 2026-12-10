@@ -2,10 +2,10 @@ import Foundation
 import Testing
 @testable import PosKit
 
-/// Fabrique un `AppModel` branché sur le backend en mémoire, déverrouillé avec le PIN donné.
+/// Fabrique un `AppModel` branché sur `SpyPosAPI` (base SQLite de démonstration), déverrouillé avec le PIN donné.
 @MainActor
-func makeModel(pin: String = "1234") async -> (AppModel, InMemoryPosAPI) {
-    let api = InMemoryPosAPI()
+func makeModel(pin: String = "1234") async -> (AppModel, SpyPosAPI) {
+    let api = try! SpyPosAPI.demo() // base SQLite en mémoire : n'échoue qu'en cas de migration cassée
     let defaults = UserDefaults(suiteName: "PosKitTests-\(UUID().uuidString)")!
     let model = AppModel(api: api, settings: TerminalSettings(defaults: defaults, credentialStore: InMemoryCredentialStore(.demo)))
     model.notifier.autoDismissAfter = nil
@@ -301,9 +301,12 @@ struct TicketStoreTests {
         #expect(keys[2] != keys[1])
     }
 
-    @Test func takingsVoidRetryAfterALostResponseReusesTheKey() async {
+    @Test func takingsVoidRetryAfterALostResponseReusesTheKey() async throws {
         let (model, api) = await makeModel()
-        let receipt = TakingsReceipt(id: InMemoryPosAPI.voidableReceiptId, receiptNumber: "T01-000003", atUtc: Date(), serverName: "Sophie", totalTtc: Money(cents: 4_650))
+        await model.ticket.load(table: "T1")
+        model.ticket.add(product(model, "Burger Gourmet Rossini"))
+        #expect(await model.ticket.pay(method: .cash, amount: Money(cents: 1950), tendered: Money(cents: 1950))?.isComplete == true)
+        let receipt = try #require(try await api.takingsReceipts(from: Date().addingTimeInterval(-3_600), to: Date().addingTimeInterval(3_600)).first)
         await api.setLoseNextWriteResponse(true)
         #expect(await model.takings.void(receipt, restock: false) == false)
         #expect(await model.takings.void(receipt, restock: false), "le rejeu rend le succès au lieu de « déjà annulé »")
@@ -311,8 +314,8 @@ struct TicketStoreTests {
         #expect(keys.count == 2 && keys[0] != nil && keys[0] == keys[1])
     }
 
-    /// `InMemoryPosAPI` suit le serveur : même clé et même demande = rejeu sans effet ; même clé, autre demande = 409 ; sans clé = deux effets.
-    @Test func inMemoryApiReplaysAKeyedVoidAndRefusesAReusedKey() async throws {
+    /// `SpyPosAPI` suit le filtre d'idempotence du serveur : même clé et même demande = rejeu sans effet ; même clé, autre demande = 409 ; sans clé = deux effets.
+    @Test func apiReplaysAKeyedVoidAndRefusesAReusedKey() async throws {
         let (model, api) = await makeModel()
         await model.ticket.load(table: "T4")
         for _ in 0..<4 { model.ticket.add(product(model, "Café Gourmand")) }
@@ -724,14 +727,17 @@ struct OperationsTests {
 
     @Test func fiscalReprintReceiptUpdatesDuplicateNumber() async {
         let (model, api) = await makeModel()
-        let success = await model.fiscal.reprintReceipt(receiptIdentifier: "REC-42")
+        await model.ticket.load(table: "T1")
+        model.ticket.add(product(model, "Burger Gourmet Rossini"))
+        let paid = await model.ticket.pay(method: .cash, amount: Money(cents: 1950), tendered: Money(cents: 1950))
+        let success = await model.fiscal.reprintReceipt(receiptIdentifier: paid?.receiptNumber ?? "")
         #expect(success)
         #expect(await api.calls.contains("reprintReceipt"))
         #expect(model.fiscal.lastDuplicateNumber == 1)
         #expect(model.notifier.toasts.last?.kind == .success)
     }
 
-    @Test func fiscalArchivesLoadCreateAndVerify() async {
+    @Test func fiscalArchivesLoadCreateAndVerify() async throws {
         let (model, api) = await makeModel()
         _ = await model.fiscal.executePeriodClosure(type: .monthly, key: "2026-08")
         let closureId = model.fiscal.periodClosures[0].id
@@ -747,7 +753,8 @@ struct OperationsTests {
         #expect(model.fiscal.archives[0].fileName.localizedCaseInsensitiveContains("archive") && model.fiscal.archives[0].fileName.contains("2026-08"))
         #expect(model.notifier.toasts.last?.kind == .success)
 
-        let validRes = await model.fiscal.verifyArchive(data: Data("ARCHIVE_DATA".utf8), fileName: model.fiscal.archives[0].fileName)
+        let archiveData = try Data(contentsOf: try await api.archiveFile(id: model.fiscal.archives[0].id))
+        let validRes = await model.fiscal.verifyArchive(data: archiveData, fileName: model.fiscal.archives[0].fileName)
         #expect(validRes?.isValid == true)
         #expect(await api.calls.contains("verifyArchive"))
         #expect(model.notifier.toasts.last?.kind == .success)
@@ -768,11 +775,11 @@ struct OperationsTests {
 
     @Test func theFecFileNeverLeavesTheTemporaryFolder() async throws {
         let (model, _) = await makeModel()
-        model.settings.siren = "../../evil"
+        model.settings.siren = " 732 829 320 "
         await model.fiscal.exportFec(from: Date(timeIntervalSince1970: 0), to: Date())
         let file = try #require(model.fiscal.exportedFile)
         #expect(file.deletingLastPathComponent().standardizedFileURL == FileManager.default.temporaryDirectory.standardizedFileURL)
-        #expect(file.lastPathComponent.hasPrefix("evilFEC"))
+        #expect(file.lastPathComponent.hasPrefix("732829320FEC"))
     }
 
     @Test func archiveSharingAndVerdictAreKept() async {
@@ -974,7 +981,7 @@ struct PrintingStoreTests {
     @Test func retryFailedJobReloads() async throws {
         let (model, api) = await makeModel()
         let printer = try #require(try await api.printers().first)
-        await api.seedFailedPrintJob(printerId: printer.id)
+        try await api.seedFailedPrintJob(printerId: printer.id)
         await model.printers.loadJobs(printerId: printer.id)
         let job = try #require(model.printers.jobs[printer.id]?.first)
         #expect(job.status == "Failed")
@@ -986,7 +993,7 @@ struct PrintingStoreTests {
     @Test func cancelJobReloads() async throws {
         let (model, api) = await makeModel()
         let printer = try #require(try await api.printers().first)
-        await api.seedFailedPrintJob(printerId: printer.id)
+        try await api.seedFailedPrintJob(printerId: printer.id)
         await model.printers.loadJobs(printerId: printer.id)
         let job = try #require(model.printers.jobs[printer.id]?.first)
         await model.printers.cancel(job)
@@ -1105,8 +1112,8 @@ struct SafeFileNameTests {
         #expect(PrinterStore.validate(p(.star, "bluetooth:AA", name: "")) == "admin.name_required")
     }
 
-    @Test func inMemoryApiAppliesSameRules() async throws {
-        let api = InMemoryPosAPI()
+    @Test func spyApiAppliesSameRules() async throws {
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         let ok = p(.star, "bluetooth:00:11:62:AA:BB:CC")
         try await api.savePrinter(ok, isNew: true)

@@ -16,7 +16,7 @@ ios/
 │   ├── Networking/             # Protocole PosAPI + HTTPPosAPI (URLSession)
 │   ├── Realtime/               # Client SignalR minimal (WebSocket, protocole JSON)
 │   ├── Stores/                 # État @Observable : session, catalogue, ticket, salle, KDS, fiscal, admin
-│   └── Testing/InMemoryPosAPI  # Backend en mémoire (données d'amorçage identiques au serveur)
+│   ├── Local/                  # LocalPosAPI : mode autonome et tests (SQLite)
 ├── RestaurantPOS/              # App SwiftUI (vues uniquement)
 │   ├── App/                    # Point d'entrée, verrouillage PIN, navigation
 │   ├── DesignSystem/           # Thème, pavé numérique, boutons, toasts
@@ -25,9 +25,9 @@ ios/
 ```
 
 Les vues n'appellent jamais le réseau directement : elles passent par les stores de
-`PosKit`, qui dépendent du protocole `PosAPI`. En test, `InMemoryPosAPI` remplace
-`HTTPPosAPI` : pas de serveur, des données identiques à chaque lancement, des tests
-déterministes.
+`PosKit`, qui dépendent du protocole `PosAPI`. En test, `LocalPosAPI` (base SQLite en
+mémoire avec les données de démonstration) remplace `HTTPPosAPI` : pas de serveur, mais le
+vrai moteur, des données identiques à chaque lancement, des tests déterministes.
 
 ### Choix importants
 

@@ -13,8 +13,6 @@ struct ActiveOrderDueTests {
         let steps: [Step]
         /// nil : plus de commande active sur la table (soldée).
         let expected: (paid: Int, due: Int)?
-        /// L'annulation de reçu n'est qu'un bouchon dans `InMemoryPosAPI` : ces cas ne tournent qu'en mode autonome.
-        var needsVoid: Bool { steps.contains { if case .voidFirst = $0 { true } else if case .voidLast = $0 { true } else { false } } }
         var testDescription: String { name }
     }
 
@@ -62,13 +60,6 @@ struct ActiveOrderDueTests {
             ).compactMap { $0.uuid("Id") }
             _ = try await api.voidReceipt(receiptId: try #require(first ? ids.first : ids.last))
         }
-        check(order, c)
-    }
-
-    @Test(arguments: cases.filter { !$0.needsVoid }) func inMemory(_ c: Case) async throws {
-        let api = InMemoryPosAPI()
-        _ = try await api.login(pin: "1234")
-        let order = try await play(api, c.steps) { _ in Issue.record("annulation non simulée") }
         check(order, c)
     }
 

@@ -43,7 +43,7 @@ POS_API_URL=http://localhost:5080 ./scripts/test.sh contract   # live flow again
 cd Packages/PosKit && swift test --filter <TestName>           # single unit test
 ```
 
-Test-only launch args: `-UITestMode` (in-memory backend, no server), `-UITestPaired` (start already paired), `-UITestPin 1234`, `-UITestSection <Router.Section>` (ex. `floor`, `kitchen`, `fiscal`, `admin`, `bookings`, `menu`, `takings`), `-UITestHappyHour`, `-UITestLocal` (mode autonome, base SQLite en mémoire avec données de démonstration), `-UITestLocalBlank` (mode autonome vierge : première configuration), `-UITestModeChoice` (écran « Serveur / Autonome »).
+Test-only launch args: `-UITestMode` (demo SQLite database in memory, no server), `-UITestPaired` (start already paired), `-UITestPin 1234`, `-UITestSection <Router.Section>` (ex. `floor`, `kitchen`, `fiscal`, `admin`, `bookings`, `menu`, `takings`), `-UITestHappyHour`, `-UITestLocal` (mode autonome, base SQLite en mémoire avec données de démonstration), `-UITestLocalBlank` (mode autonome vierge : première configuration), `-UITestModeChoice` (écran « Serveur / Autonome »).
 
 ### Web E2E (Playwright)
 
@@ -85,7 +85,7 @@ Receipt-writing routes (`POST /api/checkout/pay`, `/api/checkout/void/{id}`, `/a
 
 ## iOS architecture (summary)
 
-All logic lives in the `PosKit` Swift package (Core math, Codable models, `PosAPI` protocol + `HTTPPosAPI`, minimal SignalR client, `@Observable` stores). SwiftUI views in `RestaurantPOS/` only talk to stores, never to the network. `InMemoryPosAPI` replaces HTTP in tests and in `-UITestMode`. The server API only *appends* order lines, so the iPad keeps a local draft ticket and sends it only on kitchen send, payment, discount, hold, transfer, or table change.
+All logic lives in the `PosKit` Swift package (Core math, Codable models, `PosAPI` protocol + `HTTPPosAPI`, minimal SignalR client, `@Observable` stores). SwiftUI views in `RestaurantPOS/` only talk to stores, never to the network. There is no in-memory backend: `-UITestMode` runs on `LocalPosAPI` (SQLite `:memory:` with demo data, also as the "server" in server mode; pairing and server backup are server-only and unsupported there), and store tests use `SpyPosAPI` (test target: a real `LocalPosAPI` behind a layer that records calls and idempotency keys, injects latency, errors and lost responses, and replays a known key like `IdempotencyFilter`). The server API only *appends* order lines, so the iPad keeps a local draft ticket and sends it only on kitchen send, payment, discount, hold, transfer, or table change.
 
 ## Spec workflow
 

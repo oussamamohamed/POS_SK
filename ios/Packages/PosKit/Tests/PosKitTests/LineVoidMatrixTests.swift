@@ -3,7 +3,7 @@ import Testing
 @testable import PosKit
 
 // Matrice de cas limites de l'annulation / correction de ligne, miroir de `OrderLineVoidMatrixTests` (.NET) : UNE table de cas jouée sur
-// `LocalPosAPI` (base SQLite, JET, bons) et sur `InMemoryPosAPI` (double des tests UI). Chaque cas vérifie l'issue (type, statut, message
+// `LocalPosAPI` (base SQLite, JET, bons). Chaque cas vérifie l'issue (type, statut, message
 // de l'`APIError`) ET l'état : lignes et total, articles de bon ; côté autonome aussi `OrderLineVoids` (R2 serveur, R9 prix facturé),
 // JET `ORDER_LINE_VOIDED` et bons d'annulation en file (un par annulation, aucun pour une correction ou un refus). Refus = rien ne change.
 
@@ -17,7 +17,7 @@ extension LocalPosAPI {
     }
 }
 
-enum VoidBackend: String, CaseIterable, Sendable { case local, memory }
+enum VoidBackend: String, CaseIterable, Sendable { case local }
 
 enum VoidRole: String, Sendable {
     case manager = "1234", waiter = "2468", kitchen = "5678", admin = "9999"
@@ -86,7 +86,7 @@ let voidCases: [VoidCase] = [
     // Contrôles avant le rôle et le motif (même ordre que le .NET).
     .init(name: "serveur, quantité invalide avant le rôle", role: .waiter, quantity: 9, expected: .invalidQuantity),
     .init(name: "serveur, motif absent : rôle d'abord", role: .waiter, reason: nil, expected: .forbidden),
-    // État de commande (statut forcé : autonome seulement, le double en mémoire ne suit pas les statuts).
+    // État de commande (statut forcé directement en base).
     .init(name: "commande ouverte", status: .open, expected: .voided, backends: [.local]),
     .init(name: "addition demandée", status: .billRequested, expected: .voided, backends: [.local]),
     .init(name: "commande réglée (statut)", status: .paid, expected: .notModifiable, backends: [.local]),
@@ -112,7 +112,6 @@ let voidCases: [VoidCase] = [
 private struct Seeded {
     let api: any PosAPI
     let local: LocalPosAPI?
-    let memory: InMemoryPosAPI?
     let fake: FakePrinterTransport?
     let orderId: UUID
     let lineId: UUID
@@ -121,7 +120,7 @@ private struct Seeded {
 
 private func seed(_ c: VoidCase, on backend: VoidBackend) async throws -> Seeded {
     let fake = FakePrinterTransport()
-    var local: LocalPosAPI?, memory: InMemoryPosAPI?
+    var local: LocalPosAPI?
     let api: any PosAPI
     switch backend {
     case .local:
@@ -129,10 +128,6 @@ private func seed(_ c: VoidCase, on backend: VoidBackend) async throws -> Seeded
         for seeded in try await l.printers() { try await l.setTestPrinterActive(seeded.id, false) }
         try await l.addTestPrinter(Printer(name: "Chaud", ipAddress: "10.0.0.1", assignedStationIds: ["HOT_KITCHEN"], textMode: true))
         local = l; api = l
-    case .memory:
-        let m = InMemoryPosAPI()
-        _ = try await m.login(pin: VoidRole.manager.rawValue)
-        memory = m; api = m
     }
     let product = try #require(try await api.products().first { $0.name == burgerName })
     var input = OrderItemInput(
@@ -170,7 +165,7 @@ private func seed(_ c: VoidCase, on backend: VoidBackend) async throws -> Seeded
     if let status = c.status { try await local?.testExec("UPDATE Orders SET Status = \(status.rawValue) WHERE Id = '\(order.orderId.uuidString)'") }
     try await local?.deleteTestJobs()
     if c.role != .manager { _ = try await api.login(pin: c.role.rawValue) }
-    return Seeded(api: api, local: local, memory: memory, fake: fake, orderId: order.orderId, lineId: line.lineId, table: table)
+    return Seeded(api: api, local: local, fake: fake, orderId: order.orderId, lineId: line.lineId, table: table)
 }
 
 /// Lignes, total TTC et articles de bon de la commande, quel que soit l'état de la table.
@@ -187,7 +182,7 @@ private struct VoidSnapshot: Equatable {
 
 private func snapshot(_ s: Seeded) async throws -> VoidSnapshot {
     let order: ActiveOrder?
-    if let local = s.local { order = try await local.testOrder(s.orderId) } else { order = await s.memory?.orders[s.orderId]?.order }
+    order = try await s.local?.testOrder(s.orderId)
     let o = try #require(order)
     let total = OrderMath.totals(lines: o.lines.map(CartLine.init(serverLine:)), destination: o.destination, discount: o.globalDiscount).totalTtc.cents
     let items = try await s.api.kitchenTickets().filter { $0.orderId == s.orderId }.flatMap(\.items)
@@ -195,7 +190,7 @@ private func snapshot(_ s: Seeded) async throws -> VoidSnapshot {
                         ticketItems: Dictionary(uniqueKeysWithValues: items.map { ($0.id, ($0.quantity, $0.cancelledQuantity, $0.status)) }))
 }
 
-/// Le message et le statut exacts du .NET (textes FR). Le double en mémoire ne connaît pas les numéros de reçu : préfixe et suffixe seulement.
+/// Le message et le statut exacts du .NET (textes FR) ; numéros de reçu variables : préfixe et suffixe seulement.
 private func matches(_ error: Error?, _ expected: VoidOutcome) -> Bool {
     guard let error = error as? APIError else { return false }
     switch (expected, error) {
@@ -214,13 +209,10 @@ private func matches(_ error: Error?, _ expected: VoidOutcome) -> Bool {
     }
 }
 
-@Suite("Matrice d'annulation de ligne (autonome et mémoire)")
+@Suite("Matrice d'annulation de ligne (autonome, SQLite)")
 struct LineVoidMatrixTests {
     @Test(arguments: voidCases)
     func localBackend(_ c: VoidCase) async throws { if c.backends.contains(.local) { try await run(c, .local) } }
-
-    @Test(arguments: voidCases)
-    func memoryBackend(_ c: VoidCase) async throws { if c.backends.contains(.memory) { try await run(c, .memory) } }
 
     private func run(_ c: VoidCase, _ backend: VoidBackend) async throws {
         let s = try await seed(c, on: backend)
@@ -406,7 +398,7 @@ struct LineVoidMatrixTests {
         #expect(try await snapshot(s) == before)
     }
 
-    /// Compte désactivé après la connexion : aucune annulation. Le .NET et le double en mémoire refusent (403) ;
+    /// Compte désactivé après la connexion : aucune annulation. Le .NET refuse (403) ;
     /// l'autonome refuse toute session d'un compte inactif (`requireAuth`, règle commune à toutes ses routes) : 401.
     @Test(arguments: VoidBackend.allCases)
     func managerDeactivatedAfterLogin(_ backend: VoidBackend) async throws {
@@ -416,14 +408,8 @@ struct LineVoidMatrixTests {
         try await s.api.updateStaff(id: try #require(login.operatorId), name: try #require(login.operatorName), role: .floorManager, pin: nil, isActive: false)
         await s.api.setToken(login.token)
         let before = try await snapshot(s)
-        switch backend {
-        case .local:
-            await #expect(throws: APIError.unauthorized) { try await s.api.voidLine(orderId: s.orderId, lineId: s.lineId, quantity: 1, reason: "Erreur", operatorId: nil) }
-            #expect(try await snapshot(s) == before)
-        case .memory:
-            await #expect(throws: APIError.forbidden("Autorisation insuffisante : code PIN superviseur ou gérant requis.")) { try await s.api.voidLine(orderId: s.orderId, lineId: s.lineId, quantity: 1, reason: "Erreur", operatorId: nil) }
-            #expect(try await snapshot(s) == before)
-        }
+        await #expect(throws: APIError.unauthorized) { try await s.api.voidLine(orderId: s.orderId, lineId: s.lineId, quantity: 1, reason: "Erreur", operatorId: nil) }
+        #expect(try await snapshot(s) == before)
     }
 
     @Test(arguments: VoidBackend.allCases, [true, false])

@@ -53,6 +53,22 @@ struct HTTPPosAPITests {
 
     var last: URLRequest { StubURLProtocol.lock.withLock { StubURLProtocol.captured.last! } }
 
+    /// Sauvegarde du serveur (sans équivalent autonome) : lancer puis relire l'état.
+    @MainActor @Test func serverBackupRunNowRefreshesTheStatus() async throws {
+        let api = makeAPI { request in
+            request.httpMethod == "POST"
+                ? .init(status: 200, body: #"{"fileName":"pos-backup-20261110T071744Z.posbak","sizeBytes":561208}"#)
+                : .init(status: 200, body: #"{"configured":true,"folder":"backups","copies":1,"overdue":false}"#)
+        }
+        let notifier = Notifier()
+        let store = ServerBackupStore(api: api, notifier: notifier)
+        await store.runNow()
+        #expect(StubURLProtocol.lock.withLock { StubURLProtocol.captured.map { "\($0.httpMethod ?? "") \($0.url?.path ?? "")" } } == ["POST /api/backup/run", "GET /api/backup/status"])
+        #expect(store.status?.overdue == false && store.status?.copies == 1)
+        #expect(store.isRunning == false)
+        #expect(notifier.toasts.last?.kind == .success)
+    }
+
     @Test func archiveFileIsDownloadedUnderASafeName() async throws {
         let id = UUID()
         let api = makeAPI { _ in .init(status: 200, body: "PK", headers: ["Content-Disposition": "attachment; filename=../archive-T01-M-2026-09.zip"]) }

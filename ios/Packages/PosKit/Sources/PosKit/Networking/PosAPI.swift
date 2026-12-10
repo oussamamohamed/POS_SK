@@ -31,7 +31,7 @@ public enum APIError: Error, Equatable, Sendable, LocalizedError {
 }
 
 /// Contrat de l'API REST `RestaurantPos.Api`. Toute l'app dépend de ce protocole :
-/// `HTTPPosAPI` en production, `InMemoryPosAPI` pour les tests unitaires, les tests UI et les aperçus.
+/// `HTTPPosAPI` en mode serveur, `LocalPosAPI` (SQLite) en mode autonome, pour les tests UI (`-UITestMode`) et, derrière `SpyPosAPI`, pour les tests des stores.
 public protocol PosAPI: Sendable {
     // Auth
     func login(pin: String) async throws -> LoginResponse

@@ -11,7 +11,7 @@ public enum LocalSeedMode: Sendable {
 }
 
 /// Données d'amorçage du premier lancement : mêmes comptes, familles, articles et tables que `Program.SeedDatabase`
-/// (réutilise `Seed.make()` du backend en mémoire).
+/// (`Seed.make()`, `LocalDemoSeed.swift`).
 enum LocalSeeder {
     static func seedIfEmpty(_ db: SQLiteDatabase, mode: LocalSeedMode) throws {
         guard mode != .blank,try db.query("SELECT COUNT(*) AS n FROM Users").first?.int("n") == 0 else { return }

@@ -22,15 +22,15 @@ import Testing
         #expect(!a.canMerge(with: b))
     }
 
-    @Test func inMemorySetSeatThenRefusedOnceSent() async throws {
-        let api = InMemoryPosAPI()
+    @Test func setSeatThenRefusedOnceSent() async throws {
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         var order = try await api.addItems(table: "T1", items: [input(seat: nil)], idempotencyKey: nil)
         let line = try #require(order.lines.first)
         try await api.setLineSeat(orderId: order.orderId, lineId: line.lineId, seatNumber: 3)
         order = try #require(try await api.activeOrder(table: "T1"))
         #expect(order.lines.first?.seatNumber == 3)
-        await #expect(throws: APIError.server(status: 400, message: "Numéro de siège invalide.")) {
+        await #expect(throws: APIError.server(status: 400, message: "Ligne de commande invalide : la quantité doit être positive et les montants ne peuvent pas être négatifs.")) {
             try await api.setLineSeat(orderId: order.orderId, lineId: line.lineId, seatNumber: 100)
         }
         try await api.dispatch(table: "T1")
@@ -39,8 +39,8 @@ import Testing
         }
     }
 
-    @Test func inMemorySameProductAtTwoSeatsMakesTwoLines() async throws {
-        let api = InMemoryPosAPI()
+    @Test func sameProductAtTwoSeatsMakesTwoLines() async throws {
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         let product = input(seat: 1)
         var other = product; other.seatNumber = 2
@@ -48,8 +48,8 @@ import Testing
         #expect(order.lines.map(\.seatNumber) == [1, 2] && order.lines.map(\.quantity) == [2, 1])
     }
 
-    @Test func inMemorySetSeatNilClearsIt() async throws {
-        let api = InMemoryPosAPI()
+    @Test func setSeatNilClearsIt() async throws {
+        let api = try SpyPosAPI.demo()
         _ = try await api.login(pin: "1234")
         let order = try await api.addItems(table: "T1", items: [input(seat: 5)], idempotencyKey: nil)
         try await api.setLineSeat(orderId: order.orderId, lineId: order.lines[0].lineId, seatNumber: nil)

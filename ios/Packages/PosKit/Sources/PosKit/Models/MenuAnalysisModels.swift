@@ -78,7 +78,7 @@ public struct MenuSale: Sendable {
     }
 }
 
-/// Calcul des classes, partagé par `InMemoryPosAPI` et `LocalPosAPI` ; miroir de `MenuAnalysisService` (.NET).
+/// Calcul des classes, de `LocalPosAPI` ; miroir de `MenuAnalysisService` (.NET).
 public enum MenuAnalysisCalculator {
     /// Un plat est « populaire » s'il pèse au moins 70 % de la part moyenne (règle de Kasavana-Smith).
     // Décimal exact : un littéral `0.7` passerait par un Double (0,6999…).
