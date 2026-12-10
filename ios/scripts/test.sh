@@ -4,6 +4,7 @@
 #   ./scripts/test.sh              # tests unitaires + tests UI (simulateur)
 #   ./scripts/test.sh unit         # tests unitaires PosKit et PosPrinters seulement (quelques secondes)
 #   ./scripts/test.sh ui           # tests UI XCUITest seulement
+#   POS_SERVER_URL=http://localhost:5080 ./scripts/test.sh ui   # avec les tests d'appairage contre la vraie API .NET
 #   POS_API_URL=http://localhost:5080 ./scripts/test.sh contract   # contrat contre la vraie API .NET
 #
 # Variables : SIMULATOR (défaut « iPad Pro 13-inch (M5) »), RESULTS_DIR (défaut build/test-results).
@@ -37,7 +38,7 @@ run_ui() {
   xcodegen generate --quiet
   mkdir -p "$RESULTS_DIR"
   rm -rf "$RESULTS_DIR/ui.xcresult"
-  xcodebuild test \
+  TEST_RUNNER_POS_SERVER_URL="${POS_SERVER_URL:-}" xcodebuild test \
     -project RestaurantPOS.xcodeproj \
     -scheme RestaurantPOS \
     -destination "platform=iOS Simulator,name=$SIMULATOR" \

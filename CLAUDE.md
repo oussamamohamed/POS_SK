@@ -39,6 +39,7 @@ Demo PINs (seeded): `1234` manager, `2468` waiter, `5678` kitchen, `9999` admin.
 cd ios && xcodegen generate      # .xcodeproj is generated from project.yml — edit project.yml, never the .xcodeproj
 ./scripts/test.sh unit           # PosKit Swift Testing, ~1 s
 ./scripts/test.sh ui             # XCUITest on iPad simulator, ~8 min
+POS_SERVER_URL=http://localhost:5080 ./scripts/test.sh ui   # + PairingUITests against the real .NET API (skipped without it)
 POS_API_URL=http://localhost:5080 ./scripts/test.sh contract   # live flow against the real .NET API
 cd Packages/PosKit && swift test --filter <TestName>           # single unit test
 ```

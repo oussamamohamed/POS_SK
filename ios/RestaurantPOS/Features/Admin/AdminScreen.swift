@@ -773,7 +773,7 @@ struct NetworkSettingsView: View {
                 CardTerminalSection()
             } else {
             Section("common.master_server_section") {
-                LabeledContent("admin.address_label", value: environment.launch.isUITest ? String(localized: "admin.demo_data_label") : model.settings.serverURL)
+                LabeledContent("admin.address_label", value: environment.launch.simulatesServer ? String(localized: "admin.demo_data_label") : model.settings.serverURL)
                 LabeledContent("admin.status_label", value: network.isOnline ? String(localized: "common.status_online_simple") : String(localized: "common.status_offline"))
                 LabeledContent("admin.realtime_label", value: model.isRealtimeConnected ? String(localized: "admin.connected_label") : String(localized: "admin.disconnected_label"))
                 if let info = network.info {

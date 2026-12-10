@@ -107,7 +107,7 @@ struct LockScreen: View {
                             .foregroundStyle(Theme.inkMuted)
                             .accessibilityIdentifier("lock.standalone")
                     } else {
-                        Label(environment.launch.isUITest ? String(localized: "login.demo_mode_label") : model.settings.serverURL, systemImage: "server.rack")
+                        Label(environment.launch.simulatesServer ? String(localized: "login.demo_mode_label") : model.settings.serverURL, systemImage: "server.rack")
                             .font(.footnote)
                             .foregroundStyle(Theme.inkMuted)
                         Button("login.change_server") { showsServerSettings = true }

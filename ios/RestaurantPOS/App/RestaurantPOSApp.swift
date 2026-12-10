@@ -30,7 +30,7 @@ struct RestaurantPOSApp: App {
 /// Configuration de lancement.
 /// - `-UITestMode` : base SQLite de démonstration en mémoire (`LocalPosAPI`, mode serveur ou autonome), réglages éphémères, animations coupées (tests XCUITest).
 /// - `-UITestHappyHour` : Happy Hour forcé dès le lancement (mode test).
-/// - `POS_SERVER_URL` (variable d'environnement) : force l'adresse du serveur.
+/// - `POS_SERVER_URL` (variable d'environnement) : force l'adresse du serveur ; en test UI, vrai serveur .NET au lieu de la base de démonstration (tests d'appairage).
 /// - `-UITestFailedPrintJob` : une impression en échec sur l'imprimante cuisine (mode test).
 /// - `-UITestPin 1234` : déverrouillage automatique (mode test uniquement).
 /// - `-UITestSection floor` : écran affiché après connexion (mode test uniquement).
@@ -52,6 +52,8 @@ struct LaunchConfiguration {
     let seedsDemoSales: Bool
     let showsModeChoice: Bool
     let backupFolder: URL?
+    /// Test UI sans serveur imposé : la base SQLite de démonstration tient lieu de serveur.
+    var simulatesServer: Bool { isUITest && serverOverride == nil }
 
     static let current: LaunchConfiguration = {
         let args = ProcessInfo.processInfo.arguments
@@ -133,8 +135,8 @@ final class AppEnvironment {
         let settings = mode == .standalone ? Self.standaloneSettings(defaults: defaults) : serverSettings
         var api: LocalPosAPI?
         var startupError: String?
-        // En test UI, la base SQLite de démonstration sert aussi de serveur : aucun backend simulé en mémoire.
-        if mode == .standalone || launch.isUITest {
+        // En test UI, la base SQLite de démonstration sert aussi de serveur (sauf `POS_SERVER_URL`) : aucun backend simulé en mémoire.
+        if mode == .standalone || launch.simulatesServer {
             do { api = try Self.openLocal(launch: launch) } catch { startupError = Self.describe(error) }
         }
 
@@ -232,7 +234,7 @@ final class AppEnvironment {
         } else {
             setupState = .done
         }
-        model = Self.makeModel(settings: settings, launch: launch, localAPI: newMode == .standalone || launch.isUITest ? localAPI : nil)
+        model = Self.makeModel(settings: settings, launch: launch, localAPI: newMode == .standalone || launch.simulatesServer ? localAPI : nil)
         backup = makeBackup()
         cardTerminal = makeCardTerminal()
         router.section = .order
@@ -260,7 +262,7 @@ final class AppEnvironment {
     /// Applique une nouvelle adresse serveur : nouvelle session, nouvel état (mode serveur).
     func reconnect() {
         model.stopRealtime()
-        model = Self.makeModel(settings: settings, launch: launch, localAPI: launch.isUITest ? localAPI : nil)
+        model = Self.makeModel(settings: settings, launch: launch, localAPI: launch.simulatesServer ? localAPI : nil)
         router.section = .order
         generation += 1
     }

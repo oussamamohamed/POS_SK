@@ -1,7 +1,7 @@
 import XCTest
 
-/// Base des tests UI : lance l'app sur le backend en mémoire (`-UITestMode`), donc sans serveur,
-/// avec des données identiques à chaque lancement.
+/// Base des tests UI : lance l'app sur la base SQLite de démonstration (`-UITestMode`), donc sans serveur,
+/// avec des données identiques à chaque lancement ; `server` la branche sur un vrai serveur .NET.
 class PosUITestCase: XCTestCase {
     var app: XCUIApplication!
 
@@ -25,9 +25,11 @@ class PosUITestCase: XCTestCase {
     ///   - section: écran initial après connexion.
     ///   - paired: démarre avec un poste déjà appairé (sinon écran d'appairage).
     ///   - language: langue de l'app (`-AppleLanguages`/`-AppleLocale`). Les tests existants restent en français.
+    ///   - server: adresse d'un vrai serveur .NET (`POS_SERVER_URL`) au lieu de la base de démonstration.
     @discardableResult
-    func launch(pin: String? = "1234", section: String? = nil, happyHour: Bool = false, failedPrintJob: Bool = false, paired: Bool = true, language: String = "fr", floorMode: String = "cards") -> XCUIApplication {
+    func launch(pin: String? = "1234", section: String? = nil, happyHour: Bool = false, failedPrintJob: Bool = false, paired: Bool = true, language: String = "fr", floorMode: String = "cards", server: String? = nil) -> XCUIApplication {
         app = XCUIApplication()
+        if let server { app.launchEnvironment["POS_SERVER_URL"] = server }
         // Les tests existants pilotent la grille de cartes ; le plan dessiné est le défaut hors test (`-floorMode plan` pour l'exercer).
         app.launchArguments = ["-UITestMode", "-floorMode", floorMode]
         if paired { app.launchArguments.append("-UITestPaired") }
