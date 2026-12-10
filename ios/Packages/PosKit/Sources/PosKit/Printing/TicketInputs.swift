@@ -204,6 +204,9 @@ public struct ReportActivity: Codable, Hashable, Sendable {
     public var compsCents: Int
     public var voidCount: Int
     public var voidCents: Int
+    /// Ventes au paiement fictif (TPE simulateur, compte de test), comprises dans les totaux ; `nil` = serveur antérieur.
+    public var simulationCount: Int?
+    public var simulationCents: Int?
 }
 
 /// Dernier comptage de caisse de la période (fond, compté, écart).

@@ -548,6 +548,7 @@
   "fiscal.slip_items_before_discount": "Amounts before order discount",
   "fiscal.slip_other_category": "Other",
   "fiscal.slip_subtotal": "Subtotal",
+  "fiscal.slip_simulation": "Incl. simulated sales ({count})",
   "fiscal.slip_hash_pending_z": "GENERATED AT Z CLOSURE",
   "fiscal.slip_live_data_unsealed": "ℹ️ Live data of the current service (Not sealed)",
   "fiscal.slip_payment_row_label": "{method}:",

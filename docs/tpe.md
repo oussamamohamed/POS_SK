@@ -22,7 +22,7 @@ Sans fournisseur configuré, rien ne change : la carte reste saisie à la main (
 | `CardTerminal:Stripe:SecretKey` | Clé secrète Stripe (`sk_…`). |
 | `CardTerminal:Stripe:ReaderId` | Identifiant du lecteur (`tmr_…`). |
 
-`Simulator` : accepte tout montant, refuse ceux dont les centimes valent 13 (ex. 10,13 €). Tout reçu payé par carte avec le simulateur porte « SIMULATION — TICKET FACTICE » (champ `simulation` du contexte signé), annulation et duplicata compris. Même mention avec Stripe en mode test (clé `sk_test_…` ou `rk_test_…`), sur le serveur comme sur l'iPad autonome.
+`Simulator` : accepte tout montant, refuse ceux dont les centimes valent 13 (ex. 10,13 €). Tout reçu payé par carte avec le simulateur porte « SIMULATION — TICKET FACTICE » (champ `simulation` du contexte signé), annulation et duplicata compris. Même mention avec Stripe en mode test (clé `sk_test_…` ou `rk_test_…`), sur le serveur comme sur l'iPad autonome. Ces ventes restent dans les totaux X et Z, qui les signalent à part (« Dont ventes simulées »), et n'entrent pas dans le FEC.
 
 ## Mode autonome de l'iPad
 

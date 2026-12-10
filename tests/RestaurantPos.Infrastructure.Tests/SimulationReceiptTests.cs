@@ -50,6 +50,32 @@ public class SimulationReceiptTests
         HasBanner(voided, order).Should().BeTrue();
     }
 
+    [Fact]
+    public async Task SimulatedSale_IsOutOfTheFec_AndSetApartOnTheReport()
+    {
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        async Task PayAsync(string table, ICardTerminal? terminal, PaymentMethod method, long cents)
+        {
+            var order = new Order { TableNumber = table };
+            order.Items.Add(new OrderItem { ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(cents), TaxRatePercent = 10m });
+            db.Orders.Add(order);
+            await db.SaveChangesAsync();
+            var checkout = new CheckoutPaymentService(db, new NF525FiscalAuditService(db), cardTerminal: terminal);
+            (await checkout.ProcessPaymentTendersAsync(order.Id, "T01", [new PaymentTenderRequest(method, cents, cents)])).IsSuccess.Should().BeTrue();
+        }
+        await PayAsync("T1", new SimulatorCardTerminal(), PaymentMethod.CreditCard, 1000);
+        await PayAsync("T2", null, PaymentMethod.Cash, 2500);
+        var start = DateTimeOffset.UtcNow.AddHours(-1);
+        var end = DateTimeOffset.UtcNow.AddHours(1);
+
+        var fec = System.Text.Encoding.UTF8.GetString((await new FecExportService(db).GenerateFecAsync(new RestaurantPos.Application.DTOs.FecExportRequest(start, end))).FileBytes);
+        fec.Should().Contain("T01-000002").And.NotContain("T01-000001");
+
+        var activity = (await new ReportPrintDataService(db).BuildAsync("POS_MAIN_TERM", start, end)).Activity!;
+        activity.SimulationCount.Should().Be(1);
+        activity.SimulationCents.Should().Be(1000);
+    }
+
     [Theory]
     [InlineData("sk_test_abc", true)]
     [InlineData("rk_test_abc", true)]

@@ -47,8 +47,9 @@ public sealed class FecExportService : IFecExportService
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
+        // Ventes simulées (paiement fictif) : aucune écriture comptable.
         var receipts = allReceipts
-            .Where(r => r.CreatedAtUtc >= startUtc && r.CreatedAtUtc <= endUtc)
+            .Where(r => r.CreatedAtUtc >= startUtc && r.CreatedAtUtc <= endUtc && !ReceiptContext.IsSimulation(r.ContextJson))
             .ToList();
 
         var siren = string.IsNullOrWhiteSpace(request.SirenNumber) ? "000000000" : request.SirenNumber.Trim();
@@ -141,7 +142,7 @@ public sealed class FecExportService : IFecExportService
             .ConfigureAwait(false);
 
         var balances = new Dictionary<(DateOnly Day, string Account), (string Label, long Cents)>();
-        foreach (var receipt in receipts)
+        foreach (var receipt in receipts.Where(r => !ReceiptContext.IsSimulation(r.ContextJson)))
         {
             var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(receipt.CreatedAtUtc, TimeZoneInfo.Local).DateTime);
             if (day < firstDay || day > lastDay)

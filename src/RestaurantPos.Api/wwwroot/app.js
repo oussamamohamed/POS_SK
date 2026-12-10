@@ -6655,6 +6655,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     ${group.items.map(item => row(`${Number(item.quantity)}x ${escapeHtml(item.productName)}`, item.totalTtcCents)).join('')}
                     ${row(t('fiscal.slip_subtotal'), group.subtotalTtcCents, true)}
                 `).join('')}`;
+            // Ventes au paiement fictif : comprises dans les totaux signés, signalées à part (BOFiP § 150).
+            const sim = data.details?.activity;
+            if (sim?.simulationCount > 0) elements.slipItems.innerHTML += row(t('fiscal.slip_simulation', { count: Number(sim.simulationCount) }), sim.simulationCents, true);
         }
 
         // Dynamic VAT rows

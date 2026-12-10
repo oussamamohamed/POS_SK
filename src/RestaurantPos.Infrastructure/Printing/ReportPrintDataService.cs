@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using RestaurantPos.Domain.Entities;
+using RestaurantPos.Domain.ValueObjects;
 using RestaurantPos.Infrastructure.Persistence;
 
 namespace RestaurantPos.Infrastructure.Printing;
@@ -16,7 +17,9 @@ public sealed record ReportCategoryGroup(string? CategoryName, IReadOnlyList<Rep
 /// <param name="ServerName">null = serveur inconnu.</param>
 public sealed record ReportTipLine(string? ServerName, long TipCents);
 /// <summary>Remises (lignes et note), offerts, et annulations (avoirs) de la période, en centimes. Informatif.</summary>
-public sealed record ReportActivity(long DiscountsCents, long CompsCents, int VoidCount, long VoidCents);
+/// <param name="SimulationCount">Reçus de vente au paiement fictif (TPE simulateur, compte de test) de la période, comptés dans les totaux.</param>
+/// <param name="SimulationCents">Montant net de ces ventes (avoirs déduits), compris dans les totaux X et Z.</param>
+public sealed record ReportActivity(long DiscountsCents, long CompsCents, int VoidCount, long VoidCents, int SimulationCount = 0, long SimulationCents = 0);
 /// <param name="Activity">null = non calculé (aucun bloc imprimé).</param>
 /// <param name="Cash">Dernier comptage de caisse de la période ; null = aucun (aucun bloc imprimé).</param>
 public sealed record ReportPrintData(IReadOnlyList<ReportCategoryGroup> Categories, IReadOnlyList<ReportTipLine> Tips, long TotalTipsCents, bool HasGlobalDiscount, ReportActivity? Activity = null, RestaurantPos.Application.Common.Interfaces.CashZSummary? Cash = null);
@@ -87,7 +90,14 @@ public sealed class ReportPrintDataService
             comps += orderComps;
         }
         var credits = receipts.Where(r => r.VoidedReceiptId != null && r.CreatedAtUtc >= periodStartUtc && r.CreatedAtUtc <= periodEndUtc).ToList();
-        var activity = new ReportActivity(discounts, comps, credits.Count, Math.Abs(credits.Sum(r => r.TotalTtcAmount.AmountInCents)));
+        // Ventes simulées : seuls les reçus de la période, pour ne pas lire le contexte de tout l'historique.
+        var simulated = (await _db.FiscalReceipts.AsNoTracking()
+                .Where(r => (isMainTerminal || r.TerminalId == terminalId) && r.CreatedAtUtc >= periodStartUtc && r.CreatedAtUtc <= periodEndUtc)
+                .Select(r => new { r.VoidedReceiptId, r.TotalTtcAmount, r.ContextJson })
+                .ToListAsync(ct).ConfigureAwait(false))
+            .Where(r => ReceiptContext.IsSimulation(r.ContextJson)).ToList();
+        var activity = new ReportActivity(discounts, comps, credits.Count, Math.Abs(credits.Sum(r => r.TotalTtcAmount.AmountInCents)),
+            simulated.Count(r => r.VoidedReceiptId == null), simulated.Sum(r => r.TotalTtcAmount.AmountInCents));
         var cash = _cash is null ? null : await _cash.CashForPeriodAsync(terminalId, periodStartUtc, periodEndUtc, ct).ConfigureAwait(false);
 
         return new ReportPrintData(categories, tips, tips.Sum(t => t.TipCents), orders.Any(o => o.GlobalDiscountType is not null), activity, cash);

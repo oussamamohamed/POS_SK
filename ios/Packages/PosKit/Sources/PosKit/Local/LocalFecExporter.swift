@@ -50,7 +50,9 @@ struct LocalFecExporter {
         return try db.query(
             """
             SELECT Id, ReceiptNumber, CreatedAtUtc, TotalTtcAmount, TotalHtAmount, TaxBreakdownJson, HtBreakdownJson, VoidedReceiptId
-            FROM FiscalReceipts WHERE CreatedAtUtc >= ? AND CreatedAtUtc <= ? ORDER BY SequenceNumber, rowid
+            FROM FiscalReceipts WHERE CreatedAtUtc >= ? AND CreatedAtUtc <= ?
+            AND (ContextJson IS NULL OR ContextJson NOT LIKE '%"simulation":true%')
+            ORDER BY SequenceNumber, rowid
             """,
             bounds
         ).map { row throws -> FecReceipt in

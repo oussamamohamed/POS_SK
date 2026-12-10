@@ -598,6 +598,9 @@
   <data name="report.voids" xml:space="preserve">
     <value>Voids (credit notes): {count}</value>
   </data>
+  <data name="report.simulation" xml:space="preserve">
+    <value>Incl. simulated sales: {count}</value>
+  </data>
   <data name="report.cash" xml:space="preserve">
     <value>CASH DRAWER</value>
   </data>

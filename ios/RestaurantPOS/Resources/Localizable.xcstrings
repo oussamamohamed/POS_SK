@@ -5981,6 +5981,29 @@
         }
       }
     },
+    "fiscal.slip_simulation %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منها مبيعات تجريبية (%lld)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incl. simulated sales (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dont ventes simulées (%lld)"
+          }
+        }
+      }
+    },
     "fiscal.slip_voids %lld": {
       "extractionState": "manual",
       "localizations": {

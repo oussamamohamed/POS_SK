@@ -598,6 +598,9 @@
   <data name="report.voids" xml:space="preserve">
     <value>Annulations (avoirs) : {count}</value>
   </data>
+  <data name="report.simulation" xml:space="preserve">
+    <value>Dont ventes simulées : {count}</value>
+  </data>
   <data name="report.cash" xml:space="preserve">
     <value>CAISSE</value>
   </data>

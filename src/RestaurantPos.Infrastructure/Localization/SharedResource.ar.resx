@@ -592,6 +592,9 @@
   <data name="report.voids" xml:space="preserve">
     <value>الإلغاءات (إشعارات دائنة): {count}</value>
   </data>
+  <data name="report.simulation" xml:space="preserve">
+    <value>منها مبيعات تجريبية: {count}</value>
+  </data>
   <data name="report.cash" xml:space="preserve">
     <value>الصندوق</value>
   </data>

@@ -107,6 +107,7 @@ enum TicketTexts {
         "report.tips_total": "Total tips",
         "report.unknown_server": "Unknown",
         "report.voids": "Voids (credit notes): {count}",
+        "report.simulation": "Incl. simulated sales: {count}",
         "report.x_title": "X REPORT",
         "report.z_title": "Z CLOSURE #{sequence}",
     ]
@@ -196,6 +197,7 @@ enum TicketTexts {
         "report.tips_total": "Total pourboires",
         "report.unknown_server": "Inconnu",
         "report.voids": "Annulations (avoirs) : {count}",
+        "report.simulation": "Dont ventes simulées : {count}",
         "report.x_title": "RAPPORT X",
         "report.z_title": "CLÔTURE Z n° {sequence}",
     ]
@@ -285,6 +287,7 @@ enum TicketTexts {
         "report.tips_total": "مجموع الإكراميات",
         "report.unknown_server": "غير معروف",
         "report.voids": "الإلغاءات (إشعارات دائنة): {count}",
+        "report.simulation": "منها مبيعات تجريبية: {count}",
         "report.x_title": "تقرير X",
         "report.z_title": "إغلاق Z رقم {sequence}",
     ]

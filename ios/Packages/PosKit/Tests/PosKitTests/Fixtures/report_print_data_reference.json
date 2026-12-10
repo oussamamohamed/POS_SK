@@ -656,7 +656,9 @@
           "discountsCents": 1245,
           "compsCents": 650,
           "voidCount": 0,
-          "voidCents": 0
+          "voidCents": 0,
+          "simulationCount": 0,
+          "simulationCents": 0
         },
         "cash": null
       }
@@ -1020,7 +1022,9 @@
           "discountsCents": 0,
           "compsCents": 0,
           "voidCount": 0,
-          "voidCents": 0
+          "voidCents": 0,
+          "simulationCount": 0,
+          "simulationCents": 0
         },
         "cash": null
       }
@@ -1418,7 +1422,9 @@
           "discountsCents": 0,
           "compsCents": 1200,
           "voidCount": 2,
-          "voidCents": 2000
+          "voidCents": 2000,
+          "simulationCount": 0,
+          "simulationCents": 0
         },
         "cash": null
       }
@@ -1510,7 +1516,9 @@
           "discountsCents": 200,
           "compsCents": 0,
           "voidCount": 0,
-          "voidCents": 0
+          "voidCents": 0,
+          "simulationCount": 0,
+          "simulationCents": 0
         },
         "cash": null
       }
@@ -1534,7 +1542,9 @@
           "discountsCents": 0,
           "compsCents": 0,
           "voidCount": 0,
-          "voidCents": 0
+          "voidCents": 0,
+          "simulationCount": 0,
+          "simulationCents": 0
         },
         "cash": null
       }
@@ -1698,7 +1708,9 @@
             "discountsCents": 15825,
             "compsCents": 9498,
             "voidCount": 9,
-            "voidCents": 28602
+            "voidCents": 28602,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": null
         }
@@ -1839,7 +1851,9 @@
             "discountsCents": 8658,
             "compsCents": 2329,
             "voidCount": 3,
-            "voidCents": 6200
+            "voidCents": 6200,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": null
         }
@@ -1956,7 +1970,9 @@
             "discountsCents": 11475,
             "compsCents": 8835,
             "voidCount": 9,
-            "voidCents": 34574
+            "voidCents": 34574,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": null
         }

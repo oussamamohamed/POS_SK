@@ -232,13 +232,15 @@ public static class TicketDocumentBuilder
                 lines.Add(new TicketColumns(tip.ServerName ?? Texts.Get(c, "report.unknown_server"), Amount(tip.TipCents)));
             lines.Add(new TicketColumns(Texts.Get(c, "report.tips_total"), Amount(data.TotalTipsCents)));
         }
-        if (data.Activity is { } a && (a.DiscountsCents > 0 || a.CompsCents > 0 || a.VoidCount > 0))
+        if (data.Activity is { } a && (a.DiscountsCents > 0 || a.CompsCents > 0 || a.VoidCount > 0 || a.SimulationCount > 0))
         {
             lines.Add(new TicketSeparator());
             lines.Add(new TicketText(Texts.Get(c, "report.activity"), TicketAlign.Center, Bold: true));
             if (a.DiscountsCents > 0) lines.Add(new TicketColumns(Texts.Get(c, "report.discounts"), Amount(a.DiscountsCents)));
             if (a.CompsCents > 0) lines.Add(new TicketColumns(Texts.Get(c, "report.comps"), Amount(a.CompsCents)));
             if (a.VoidCount > 0) lines.Add(new TicketColumns(Texts.Get(c, "report.voids", ("count", a.VoidCount)), Amount(a.VoidCents)));
+            // BOFiP § 150 : les ventes au paiement fictif restent dans les totaux signés, mais le rapport les distingue.
+            if (a.SimulationCount > 0) lines.Add(new TicketColumns(Texts.Get(c, "report.simulation", ("count", a.SimulationCount)), Amount(a.SimulationCents)));
         }
         if (data.Cash is { } cash)
         {

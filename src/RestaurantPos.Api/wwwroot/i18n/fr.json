@@ -548,6 +548,7 @@
   "fiscal.slip_items_before_discount": "Montants avant remise globale",
   "fiscal.slip_other_category": "Autres",
   "fiscal.slip_subtotal": "Sous-total",
+  "fiscal.slip_simulation": "Dont ventes simulées ({count})",
   "fiscal.slip_hash_pending_z": "GÉNÉRÉ À LA CLÔTURE Z",
   "fiscal.slip_live_data_unsealed": "ℹ️ Données en direct du service en cours (Non scellé)",
   "fiscal.slip_payment_row_label": "{method} :",

@@ -368,12 +368,13 @@ enum TicketBuilder {
             }
             lines.append(.columns(label: text(lang, "report.tips_total"), value: TicketFormat.amount(data.totalTipsCents)))
         }
-        if let a = data.activity, a.discountsCents > 0 || a.compsCents > 0 || a.voidCount > 0 {
+        if let a = data.activity, a.discountsCents > 0 || a.compsCents > 0 || a.voidCount > 0 || (a.simulationCount ?? 0) > 0 {
             lines.append(.separator())
             lines.append(.text(text(lang, "report.activity"), align: .center, bold: true))
             if a.discountsCents > 0 { lines.append(.columns(label: text(lang, "report.discounts"), value: TicketFormat.amount(a.discountsCents))) }
             if a.compsCents > 0 { lines.append(.columns(label: text(lang, "report.comps"), value: TicketFormat.amount(a.compsCents))) }
             if a.voidCount > 0 { lines.append(.columns(label: text(lang, "report.voids", ["count": String(a.voidCount)]), value: TicketFormat.amount(a.voidCents))) }
+            if let count = a.simulationCount, count > 0 { lines.append(.columns(label: text(lang, "report.simulation", ["count": String(count)]), value: TicketFormat.amount(a.simulationCents ?? 0))) }
         }
         if let cash = data.cash {
             lines.append(.separator())

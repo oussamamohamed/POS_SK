@@ -144,9 +144,20 @@ extension LocalFiscalRepository {
             guard r.string("VoidedReceiptId") != nil, let at = r.string("CreatedAtUtc") else { return false }
             return at <= end && (start.map { at >= $0 } ?? true)
         }
+        // Ventes simulées de la période (port de `ReceiptContext.IsSimulation`) : nombre de ventes, montant net des avoirs.
+        var simulationCount = 0, simulationCents = 0
+        for r in try db.query(
+            "SELECT TotalTtcAmount, VoidedReceiptId, CreatedAtUtc FROM FiscalReceipts WHERE TerminalId = ? AND ContextJson LIKE '%\"simulation\":true%'",
+            [.text(terminalId)]
+        ) {
+            guard let at = r.string("CreatedAtUtc"), at <= end, start.map({ at >= $0 }) ?? true else { continue }
+            if r.string("VoidedReceiptId") == nil { simulationCount += 1 }
+            simulationCents += r.int("TotalTtcAmount") ?? 0
+        }
         let activity = ReportActivity(
             discountsCents: discounts, compsCents: comps, voidCount: credits.count,
-            voidCents: abs(credits.reduce(0) { $0 + ($1.int("TotalTtcAmount") ?? 0) })
+            voidCents: abs(credits.reduce(0) { $0 + ($1.int("TotalTtcAmount") ?? 0) }),
+            simulationCount: simulationCount, simulationCents: simulationCents
         )
         let cash = try LocalCashRepository(db: db).summary(terminalId: terminalId, from: periodStart ?? .distantPast, to: periodEnd)
             .map { ReportCash(floatCents: $0.float, countedCents: $0.counted, varianceCents: $0.variance) }

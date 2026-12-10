@@ -13,4 +13,8 @@ public sealed record ReceiptContext(
     private static readonly JsonSerializerOptions Options = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     public string ToJson() => JsonSerializer.Serialize(this, Options);
+
+    /// <summary>Contexte figé d'un reçu au paiement fictif (TPE simulateur, compte de test) : exclu du FEC, signalé sur X et Z.</summary>
+    public static bool IsSimulation(string? contextJson) =>
+        contextJson is not null && contextJson.Contains("\"simulation\":true", System.StringComparison.Ordinal);
 }

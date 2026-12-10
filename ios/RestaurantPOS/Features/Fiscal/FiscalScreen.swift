@@ -213,12 +213,13 @@ struct FiscalSlip: View {
                 }
                 line(String(localized: "fiscal.slip_tips_total"), Money(cents: details.totalTipsCents).formatted, bold: true)
             }
-            if let a = details.activity, a.discountsCents > 0 || a.compsCents > 0 || a.voidCount > 0 {
+            if let a = details.activity, a.discountsCents > 0 || a.compsCents > 0 || a.voidCount > 0 || (a.simulationCount ?? 0) > 0 {
                 dashed
                 heading("fiscal.slip_activity_title")
                 if a.discountsCents > 0 { line(String(localized: "fiscal.slip_discounts"), Money(cents: a.discountsCents).formatted) }
                 if a.compsCents > 0 { line(String(localized: "fiscal.slip_comps"), Money(cents: a.compsCents).formatted) }
                 if a.voidCount > 0 { line(String(localized: "fiscal.slip_voids \(a.voidCount)"), Money(cents: a.voidCents).formatted) }
+                if let count = a.simulationCount, count > 0 { line(String(localized: "fiscal.slip_simulation \(count)"), Money(cents: a.simulationCents ?? 0).formatted) }
             }
         }
         if let cash = report.details?.cash.map({ CashZSummary(floatCents: $0.floatCents, countedCents: $0.countedCents, varianceCents: $0.varianceCents) }) ?? report.cash {

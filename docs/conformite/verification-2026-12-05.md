@@ -154,3 +154,7 @@ Un reçu payé par carte avec le TPE simulateur porte « SIMULATION — TICKET F
 ## Mode test Stripe (09/12/2026)
 
 Une clé Stripe de test (`sk_test_…`, `rk_test_…`) marque les reçus payés par carte « SIMULATION — TICKET FACTICE », comme le TPE simulateur, sur le serveur et sur l'iPad autonome (même texte signé, `SimulationReceiptTests`, `LocalCardPaymentTests`). Restent : les totaux X, Z et FEC incluent ces ventes sans les distinguer ; pas de cumul de l'exercice sur le Z ; pas de mode école. **Le logiciel n'est pas déclaré conforme.**
+
+## Ventes simulées sur X, Z et FEC (10/12/2026)
+
+Les rapports X et Z (ticket imprimé, aperçu web, écran fiscal de l'iPad) ajoutent « Dont ventes simulées : N » avec leur montant net des avoirs. Les totaux signés du Z ne changent pas : ces ventes y restent comprises. Le FEC et l'export des ventes ne contiennent aucune écriture pour ces reçus. Serveur et iPad autonome (`SimulationReceiptTests`, `LocalCardPaymentTests`). Restent : pas de cumul de l'exercice sur le Z ; pas de mode école ; clôture journalière non imposée. **Le logiciel n'est pas déclaré conforme.**

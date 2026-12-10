@@ -125,6 +125,12 @@ struct LocalCardPaymentTests {
         #expect(contexts[0].hasSuffix(#""certificateNumber":"","simulation":true}"#))
         #expect(!contexts[1].contains("simulation"))
         #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
+
+        // Comme `SimulatedSale_IsOutOfTheFec_AndSetApartOnTheReport` .NET : hors FEC, distinguée sur le rapport.
+        let fec = String(decoding: try LocalFecExporter(db: db).export(from: .distantPast, to: .distantFuture, siren: "").data, as: UTF8.self)
+        #expect(fec.contains("T01-000002") && !fec.contains("T01-000001"))
+        let activity = try #require(try LocalFiscalRepository(db: db).reportPrintData(terminalId: "T01", periodStart: nil, periodEnd: .distantFuture).activity)
+        #expect(activity.simulationCount == 1 && activity.simulationCents == 1000)
     }
 
     @Test func onlyRestrictedKeysAndReaderIdsAreAccepted() {

@@ -83,6 +83,7 @@
       "report.printed_at": "Printed",
       "report.receipt_count": "Receipts",
       "report.signature": "Signature",
+      "report.simulation": "Incl. simulated sales: {count}",
       "report.subtotal": "Subtotal",
       "report.tips_by_server": "TIPS BY SERVER",
       "report.tips_total": "Total tips",
@@ -172,6 +173,7 @@
       "report.printed_at": "Imprimé le",
       "report.receipt_count": "Tickets",
       "report.signature": "Signature",
+      "report.simulation": "Dont ventes simulées : {count}",
       "report.subtotal": "Sous-total",
       "report.tips_by_server": "POURBOIRES PAR SERVEUR",
       "report.tips_total": "Total pourboires",
@@ -261,6 +263,7 @@
       "report.printed_at": "طُبع في",
       "report.receipt_count": "عدد الإيصالات",
       "report.signature": "التوقيع",
+      "report.simulation": "منها مبيعات تجريبية: {count}",
       "report.subtotal": "المجموع الفرعي",
       "report.tips_by_server": "الإكراميات حسب النادل",
       "report.tips_total": "مجموع الإكراميات",
@@ -7770,7 +7773,9 @@
             "discountsCents": 1200,
             "compsCents": 650,
             "voidCount": 2,
-            "voidCents": 3000
+            "voidCents": 3000,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": {
             "floatCents": 10000,
@@ -8561,7 +8566,9 @@
             "discountsCents": 1200,
             "compsCents": 650,
             "voidCount": 2,
-            "voidCents": 3000
+            "voidCents": 3000,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": {
             "floatCents": 10000,
@@ -9404,7 +9411,9 @@
             "discountsCents": 1200,
             "compsCents": 650,
             "voidCount": 2,
-            "voidCents": 3000
+            "voidCents": 3000,
+            "simulationCount": 0,
+            "simulationCents": 0
           },
           "cash": {
             "floatCents": 10000,

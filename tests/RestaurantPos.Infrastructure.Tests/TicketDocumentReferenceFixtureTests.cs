@@ -729,7 +729,7 @@ public class TicketDocumentReferenceFixtureTests
         tips = d.Tips.Select(t => new { serverName = t.ServerName, tipCents = t.TipCents }).ToArray(),
         totalTipsCents = d.TotalTipsCents,
         hasGlobalDiscount = d.HasGlobalDiscount,
-        activity = d.Activity is { } a ? new { discountsCents = a.DiscountsCents, compsCents = a.CompsCents, voidCount = a.VoidCount, voidCents = a.VoidCents } : null,
+        activity = d.Activity is { } a ? new { discountsCents = a.DiscountsCents, compsCents = a.CompsCents, voidCount = a.VoidCount, voidCents = a.VoidCents, simulationCount = a.SimulationCount, simulationCents = a.SimulationCents } : null,
         cash = d.Cash is { } k ? new { floatCents = k.FloatCents, countedCents = k.CountedCents, varianceCents = k.VarianceCents } : null
     };
 
