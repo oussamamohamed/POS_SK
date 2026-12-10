@@ -20,7 +20,7 @@ public class CheckoutPaymentServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -71,7 +71,7 @@ public class CheckoutPaymentServiceTests
         // Arrange — total 12.50 €, tip 2.00 €, client donne 20 €
         // Expected change = 20 - (12.50 + 2.00) = 5.50 €  (was wrongly 7.50 € before fix)
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutTipDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutTipDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -109,7 +109,7 @@ public class CheckoutPaymentServiceTests
     {
         // Régression : sans tip, la monnaie = tendered - totalTtc
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutNoTipDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutNoTipDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -144,7 +144,7 @@ public class CheckoutPaymentServiceTests
     {
         // Arrange — commande 20.00 € TTC, pourboire 2.00 € déjà porté sur la commande
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutTipReceiptDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutTipReceiptDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -176,7 +176,7 @@ public class CheckoutPaymentServiceTests
     {
         // Arrange : Commande de 30.00 € partagée entre 2 convives (15.00 € chacun)
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutSplitDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutSplitDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -245,7 +245,7 @@ public class CheckoutPaymentServiceTests
         decimal unitPrice, decimal tip = 0m)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "CheckoutGuardDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("CheckoutGuardDb_" + Guid.NewGuid().ToString("N")))
             .Options;
         var db = new AppDbContext(options);
         var service = new CheckoutPaymentService(db, new NF525FiscalAuditService(db));

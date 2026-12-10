@@ -115,7 +115,7 @@ public partial class FiscalArchiveService : IFiscalArchiveService
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
 
-        var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
+        var jsonOptions = new JsonSerializerOptions { WriteIndented = true, Converters = { new NormalizedDecimalConverter() } };
 
         byte[] receiptsBytes = JsonSerializer.SerializeToUtf8Bytes(receipts, jsonOptions);
         byte[] closuresBytes = JsonSerializer.SerializeToUtf8Bytes(closures, jsonOptions);
@@ -471,4 +471,13 @@ public partial class FiscalArchiveService : IFiscalArchiveService
         a.SignatureHash,
         a.CreatedByUserId,
         a.CreatedAtUtc);
+
+    // Décimaux sans zéros de fin (0, 5.5, 100) : SQLite rend « 0.0 », l'iPad « 0 » ; même forme que la signature (FiscalHashing).
+    private sealed class NormalizedDecimalConverter : System.Text.Json.Serialization.JsonConverter<decimal>
+    {
+        public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.GetDecimal();
+
+        public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options) =>
+            writer.WriteNumberValue(value / 1.0000000000000000000000000000m);
+    }
 }

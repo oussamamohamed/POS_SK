@@ -66,6 +66,23 @@ public class AppDbContext : DbContext
     {
     }
 
+    // SQLite ne sait ni comparer ni trier des DateTimeOffset : on les stocke en texte au format qu'EF écrivait déjà,
+    // ramené en UTC, pour que l'ordre du texte soit celui du temps. Les données existantes (UTC) se relisent à l'identique.
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<UtcTextDateTimeOffsetConverter>();
+    }
+
+    private sealed class UtcTextDateTimeOffsetConverter : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTimeOffset, string>
+    {
+        public UtcTextDateTimeOffsetConverter()
+            : base(
+                v => v.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss.FFFFFFFzzz", System.Globalization.CultureInfo.InvariantCulture),
+                v => DateTimeOffset.Parse(v, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None))
+        {
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

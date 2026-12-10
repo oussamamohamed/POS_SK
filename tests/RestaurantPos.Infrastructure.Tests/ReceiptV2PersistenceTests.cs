@@ -16,7 +16,7 @@ public class ReceiptV2PersistenceTests
 
     private static AppDbContext Db(bool interceptor = false)
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString("N"));
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection(Guid.NewGuid().ToString("N")));
         if (interceptor) options.AddInterceptors(new FiscalImmutabilityInterceptor());
         return new AppDbContext(options.Options);
     }
@@ -176,6 +176,7 @@ public class ReceiptV2PersistenceTests
             default: receipt.ContextJson = "{}"; break;
         }
 
+        TestDb.DropAppendOnlyTriggers(db);
         await db.SaveChangesAsync();
         (await BreakAsync(db, "receipts"))!.Kind.Should().Be("signature_mismatch");
     }
@@ -193,6 +194,7 @@ public class ReceiptV2PersistenceTests
         closure.HashVersion.Should().Be(3);
         (await BreakAsync(db, "z_closures")).Should().BeNull();
         if (field == "perpetual") closure.PerpetualGrandTotalCents = 1; else if (field == "fiscalYear") closure.FiscalYearTotalCents = 1; else closure.TenderTotalsJson = "{}";
+        TestDb.DropAppendOnlyTriggers(db);
         await db.SaveChangesAsync();
         (await BreakAsync(db, "z_closures"))!.Kind.Should().Be("signature_mismatch");
     }

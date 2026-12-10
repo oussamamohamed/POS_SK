@@ -20,7 +20,7 @@ public class GridManagementServiceTests
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .Options;
 
         var db = new AppDbContext(options);

@@ -14,7 +14,7 @@ public class BackOfficeCatalogServiceTests
     private static (AppDbContext Context, IMemoryCache Cache) CreateContextAndCache()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: $"PosTest_Catalog_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Catalog_{Guid.NewGuid()}"))
             .Options;
         var cache = new MemoryCache(new MemoryCacheOptions());
         return (new AppDbContext(options), cache);

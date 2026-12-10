@@ -10,35 +10,13 @@ namespace RestaurantPos.Api.Tests;
 
 public class PosApiApplicationFactory : WebApplicationFactory<Program>
 {
-    private readonly string _dbName = Guid.NewGuid().ToString();
+    // Une base SQLite fichier par fabrique : même moteur, mêmes triggers et même concurrence qu'en production.
+    private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"pos-test-{Guid.NewGuid():N}.db");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureServices(services =>
         {
-            // Remove existing DbContext configuration
-            var descriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
-
-            if (descriptor != null)
-            {
-                services.Remove(descriptor);
-            }
-
-            var dbConnectionDescriptor = services.SingleOrDefault(
-                d => d.ServiceType == typeof(System.Data.Common.DbConnection));
-
-            if (dbConnectionDescriptor != null)
-            {
-                services.Remove(dbConnectionDescriptor);
-            }
-
-            // Use In-Memory Database for testing
-            services.AddDbContext<AppDbContext>(options =>
-            {
-                options.UseInMemoryDatabase(_dbName);
-            });
-
             // Configure TestAuthHandler for testing environment
             services.AddAuthentication(options =>
             {
@@ -50,7 +28,18 @@ public class PosApiApplicationFactory : WebApplicationFactory<Program>
         });
 
         // Use a test environment & configure test JWT secret
+        builder.UseSetting("ConnectionStrings:DefaultConnection", $"Data Source={_dbPath}");
         builder.UseSetting("Jwt:Secret", "SuperSecretKeyForPOSRestaurant2026SecureDevKey!");
         builder.UseEnvironment("Testing");
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        foreach (var suffix in new[] { "", "-wal", "-shm" })
+        {
+            File.Delete(_dbPath + suffix);
+        }
     }
 }

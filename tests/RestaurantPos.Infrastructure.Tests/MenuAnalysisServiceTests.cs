@@ -17,7 +17,7 @@ public sealed class MenuAnalysisServiceTests
     private static readonly DateTimeOffset Now = new(2026, 10, 20, 12, 0, 0, TimeSpan.Zero);
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("MenuDb_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("MenuDb_" + Guid.NewGuid().ToString("N"))).Options);
 
     // Prix TTC 11,00 € à 10 % de TVA = 10,00 € HT ; coût en euros HT (null = inconnu).
     private static Product AddProduct(AppDbContext db, string name, decimal? cost)

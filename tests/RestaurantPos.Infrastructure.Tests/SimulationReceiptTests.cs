@@ -21,7 +21,7 @@ public class SimulationReceiptTests
 
     private static async Task<(AppDbContext Db, Order Order, FiscalReceipt Receipt)> PayAsync(ICardTerminal? terminal, PaymentMethod method)
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection(Guid.NewGuid().ToString())).Options);
         var order = new Order { TableNumber = "T1" };
         order.Items.Add(new OrderItem { ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(1000), TaxRatePercent = 10m });
         db.Orders.Add(order);

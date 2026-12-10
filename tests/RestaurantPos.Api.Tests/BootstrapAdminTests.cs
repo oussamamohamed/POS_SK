@@ -1,3 +1,4 @@
+using RestaurantPos.Infrastructure.Tests;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +16,7 @@ public class BootstrapAdminTests
     private static readonly string[] DemoPins = ["0000", "1234", "2468", "5678", "9999"];
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Bootstrap_" + Guid.NewGuid()).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Bootstrap_" + Guid.NewGuid())).Options);
 
     private static IConfiguration Config(string? pin) =>
         new ConfigurationBuilder().AddInMemoryCollection(pin is null

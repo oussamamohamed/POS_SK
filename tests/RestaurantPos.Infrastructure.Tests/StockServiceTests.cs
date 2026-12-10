@@ -12,7 +12,7 @@ namespace RestaurantPos.Infrastructure.Tests;
 public sealed class StockServiceTests
 {
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("StockDb_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("StockDb_" + Guid.NewGuid().ToString("N"))).Options);
 
     private static Ingredient Raw(AppDbContext db, string name, long mc = 1000)
     {

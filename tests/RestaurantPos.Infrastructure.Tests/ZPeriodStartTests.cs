@@ -17,7 +17,7 @@ public class ZPeriodStartTests
 
     private static (NF525FiscalAuditService Fiscal, AppDbContext Db) Create()
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("ZStart_" + Guid.NewGuid().ToString("N")).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("ZStart_" + Guid.NewGuid().ToString("N"))).Options);
         return (new NF525FiscalAuditService(db, new FiscalJournalService(db)), db);
     }
 

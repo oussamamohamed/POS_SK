@@ -18,7 +18,7 @@ public class ReportPrintDataServiceTests
 
     private sealed class Seed
     {
-        public AppDbContext Db { get; } = new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Report_" + Guid.NewGuid().ToString("N")).Options);
+        public AppDbContext Db { get; } = new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Report_" + Guid.NewGuid().ToString("N"))).Options);
         private int _seq;
 
         public Product Product(string name, string? categoryId)
@@ -49,7 +49,7 @@ public class ReportPrintDataServiceTests
             foreach (var l in lines)
                 order.Items.Add(new OrderItem { ProductId = l.P.Id, ProductName = l.P.Name, Quantity = l.Qty, UnitPrice = Money.FromCents(l.UnitCents), IsComp = l.Comp });
             Db.Orders.Add(order);
-            Db.FiscalReceipts.Add(new FiscalReceipt { TerminalId = "T01", ReceiptNumber = $"T01-{++_seq:D6}", OrderId = order.Id, TotalTtcAmount = Money.FromCents(Math.Max(1, order.TotalTtc.AmountInCents)), CreatedAtUtc = at });
+            Db.FiscalReceipts.Add(new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = "T01", ReceiptNumber = $"T01-{++_seq:D6}", OrderId = order.Id, TotalTtcAmount = Money.FromCents(Math.Max(1, order.TotalTtc.AmountInCents)), CreatedAtUtc = at });
             Db.SaveChanges();
             return order;
         }

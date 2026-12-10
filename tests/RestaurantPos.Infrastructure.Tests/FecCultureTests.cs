@@ -21,7 +21,7 @@ public sealed class FecCultureTests
         try
         {
             CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
-            var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("FecCulture_" + Guid.NewGuid().ToString("N")).Options;
+            var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("FecCulture_" + Guid.NewGuid().ToString("N"))).Options;
             using var db = new AppDbContext(options);
             db.FiscalReceipts.Add(new FiscalReceipt
             {

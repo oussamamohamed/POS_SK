@@ -14,14 +14,14 @@ public sealed class CashSessionServiceTests
     private static readonly Guid Op = Guid.NewGuid();
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("CashDb_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("CashDb_" + Guid.NewGuid().ToString("N"))).Options);
 
     private static CashSessionService Service(AppDbContext db) => new(db, new AlertService(db));
 
     /// <summary>Reçu du poste avec ses règlements (montant imputé, remis, rendu) ; avoir si <paramref name="credit"/>.</summary>
     private static void Receipt(AppDbContext db, string terminal, bool credit, params (PaymentMethod Method, long Amount, long Tendered)[] tenders)
     {
-        var receipt = new FiscalReceipt { TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = Guid.NewGuid(), CreatedAtUtc = DateTimeOffset.UtcNow, VoidedReceiptId = credit ? Guid.NewGuid() : null };
+        var receipt = new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = Guid.NewGuid(), CreatedAtUtc = DateTimeOffset.UtcNow, VoidedReceiptId = credit ? Guid.NewGuid() : null };
         foreach (var (method, amount, tendered) in tenders)
             receipt.Tenders.Add(new PaymentTender { Method = method, Amount = Money.FromCents(amount), Tendered = Money.FromCents(tendered), ChangeGiven = Money.FromCents(Math.Max(0, tendered - amount)) });
         db.FiscalReceipts.Add(receipt);

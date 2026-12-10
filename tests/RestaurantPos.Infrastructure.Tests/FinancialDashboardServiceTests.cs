@@ -19,7 +19,7 @@ public sealed class FinancialDashboardServiceTests
     [Fact]
     public async Task GetTakingsAsync_BucketsByLocalHourAndComparesWithSameDayLastWeek()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("TakingsDb_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("TakingsDb_" + Guid.NewGuid().ToString("N"))).Options;
         using var db = new AppDbContext(options);
         var dayStart = new DateTimeOffset(2026, 10, 12, 0, 0, 0, TimeSpan.Zero);
         var now = dayStart.AddHours(19);
@@ -55,7 +55,7 @@ public sealed class FinancialDashboardServiceTests
     [Fact]
     public async Task GetTakingsAsync_OverSeveralDays_ComparesWithThePreviousPeriodByDay()
     {
-        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("TakingsDays_" + Guid.NewGuid().ToString("N")).Options);
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("TakingsDays_" + Guid.NewGuid().ToString("N"))).Options);
         var start = new DateTimeOffset(2026, 10, 10, 0, 0, 0, TimeSpan.Zero);
         void Receipt(DateTimeOffset at, int cents, string number)
         {
@@ -83,7 +83,7 @@ public sealed class FinancialDashboardServiceTests
     [Fact]
     public async Task GetTakingsAsync_AWeekAcrossADaylightSavingChange_StillHasSevenDays()
     {
-        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("TakingsDst_" + Guid.NewGuid().ToString("N")).Options);
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("TakingsDst_" + Guid.NewGuid().ToString("N"))).Options);
         // Semaine locale du 24 au 30 octobre 2026 à Paris : le 25 dure 25 h, donc 7 jours + 1 h en UTC.
         var from = new DateTimeOffset(2026, 10, 23, 22, 0, 0, TimeSpan.Zero);
         var to = new DateTimeOffset(2026, 10, 30, 23, 0, 0, TimeSpan.Zero);
@@ -96,7 +96,7 @@ public sealed class FinancialDashboardServiceTests
     [Fact]
     public async Task GetTakingsAsync_BreaksDownTipsDiscountsCompsVoidsCategoriesAndVat()
     {
-        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("TakingsDetail_" + Guid.NewGuid().ToString("N")).Options);
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("TakingsDetail_" + Guid.NewGuid().ToString("N"))).Options);
         var day = new DateTimeOffset(2026, 10, 12, 0, 0, 0, TimeSpan.Zero);
         var at = day.AddHours(12);
         db.Categories.Add(new Category { Id = "PLATS", Name = "Plats" });
@@ -146,7 +146,7 @@ public sealed class FinancialDashboardServiceTests
     [Fact]
     public async Task GetJournalAsync_ReturnsOnlyEntriesSinceTheGivenDayStartNewestFirst()
     {
-        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Journal_" + Guid.NewGuid().ToString("N")).Options);
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Journal_" + Guid.NewGuid().ToString("N"))).Options);
         var start = new DateTimeOffset(2026, 10, 12, 0, 0, 0, TimeSpan.Zero);
         TransactionJournalEntry Entry(string type, DateTimeOffset at, long seq) => new() { LocalSequence = seq, OccurredAtUtc = at, IdempotencyKey = type + seq, EventType = type, PayloadJson = "{}", EntryHash = "h" + seq };
         db.JournalEntries.AddRange(Entry("OLD", start.AddHours(-1), 1), Entry("A", start.AddHours(9), 2), Entry("B", start.AddHours(10), 3));
@@ -162,7 +162,7 @@ public sealed class FinancialDashboardServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "DashDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("DashDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -257,7 +257,7 @@ public sealed class FinancialDashboardServiceTests
     public async Task GetFinancialDashboardAsync_VoidedSale_ExcludesOriginalAndCreditNote()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "DashDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("DashDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -307,7 +307,7 @@ public sealed class FinancialDashboardServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "DashDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("DashDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

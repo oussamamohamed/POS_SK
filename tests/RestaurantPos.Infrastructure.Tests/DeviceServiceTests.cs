@@ -20,7 +20,7 @@ public class DeviceServiceTests
 
     private static DbContextOptions<AppDbContext> NewOptions() =>
         new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase($"PosTest_Devices_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Devices_{Guid.NewGuid()}"))
             .Options;
 
     private static (DeviceService Service, AppDbContext Db, MutableTimeProvider Clock) Create()

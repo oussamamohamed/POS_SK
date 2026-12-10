@@ -99,7 +99,7 @@ public class PeriodClosureReferenceFixtureTests
 
     private static async Task<object> RunAsync(Case c)
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("PeriodFixture_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("PeriodFixture_" + Guid.NewGuid().ToString("N"))).Options;
         using var db = new AppDbContext(options);
         db.RestaurantSettings.Add(new RestaurantSettings { ReceiptLanguage = "fr", KitchenTicketLanguage = "fr", FiscalYearStartMonth = c.Month, FiscalYearStartDay = c.Day });
         foreach (var d in c.Dailies)

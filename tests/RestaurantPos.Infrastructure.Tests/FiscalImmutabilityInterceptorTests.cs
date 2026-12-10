@@ -16,7 +16,7 @@ public class FiscalImmutabilityInterceptorTests
     private static AppDbContext CreateDbContextWithInterceptor()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .AddInterceptors(new FiscalImmutabilityInterceptor())
             .Options;
         return new AppDbContext(options);
@@ -73,9 +73,11 @@ public class FiscalImmutabilityInterceptorTests
     public async Task ModifyOrDelete_PaymentTender_ThrowsInvalidOperationException()
     {
         using var db = CreateDbContextWithInterceptor();
+        var receipt = new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = "T01", ReceiptNumber = "T01-TENDER" };
+        db.FiscalReceipts.Add(receipt);
         var tender = new PaymentTender
         {
-            FiscalReceiptId = Guid.NewGuid(),
+            FiscalReceiptId = receipt.Id,
             Method = PaymentMethod.CreditCard,
             Amount = Money.FromCents(1500),
             Tendered = Money.FromCents(1500)

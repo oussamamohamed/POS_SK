@@ -1,3 +1,4 @@
+using RestaurantPos.Infrastructure.Tests;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -35,7 +36,7 @@ public class AlertEndpointsTests : IClassFixture<PosApiApplicationFactory>
             var order = new Order { OperatorId = server, Status = OrderStatus.Cancelled, TableNumber = "A" };
             order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(1_000), TaxRatePercent = 10m });
             db.Orders.Add(order);
-            db.FiscalReceipts.Add(new FiscalReceipt { TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(-1_000), VoidedReceiptId = Guid.NewGuid() });
+            db.FiscalReceipts.Add(new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(-1_000), VoidedReceiptId = Guid.NewGuid() });
         }
         await db.SaveChangesAsync();
     }

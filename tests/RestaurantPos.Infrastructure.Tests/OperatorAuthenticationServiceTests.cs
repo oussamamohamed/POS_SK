@@ -15,7 +15,7 @@ public class OperatorAuthenticationServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "AuthTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("AuthTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -52,7 +52,7 @@ public class OperatorAuthenticationServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "AuthTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("AuthTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

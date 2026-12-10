@@ -159,7 +159,7 @@ public class FecReferenceFixtureTests
             TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 9, 2)).Should().Be(TimeSpan.FromHours(2), "le générateur doit tourner en heure de Paris");
 
             var receipts = Receipts();
-            var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("FecFixture_" + Guid.NewGuid().ToString("N")).Options;
+            var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("FecFixture_" + Guid.NewGuid().ToString("N"))).Options;
             await SeedAsync(options, receipts);
 
             // Second contexte : le service relit les reçus et leurs règlements comme en production (rien de suivi en mémoire).
@@ -228,7 +228,7 @@ public class FecReferenceFixtureTests
 
     private static async Task<AppDbContext> SeededAsync(List<Receipt> receipts)
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("SalesCsv_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("SalesCsv_" + Guid.NewGuid().ToString("N"))).Options;
         await SeedAsync(options, receipts);
         return new AppDbContext(options);
     }

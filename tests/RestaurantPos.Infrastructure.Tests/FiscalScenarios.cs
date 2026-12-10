@@ -91,7 +91,7 @@ internal static class FiscalScenarios
 
     public static async Task<ScenarioOutcome> RunAsync(ScenarioSpec spec)
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("FiscalScenario_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("FiscalScenario_" + Guid.NewGuid().ToString("N"))).Options;
         using var db = new AppDbContext(options);
         var service = new CheckoutPaymentService(db, new NF525FiscalAuditService(db));
 

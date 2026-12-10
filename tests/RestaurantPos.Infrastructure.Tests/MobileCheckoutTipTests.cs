@@ -15,7 +15,7 @@ public class MobileCheckoutTipTests
     private static AppDbContext CreateInMemoryDb()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(System.Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(System.Guid.NewGuid().ToString()))
             .Options;
         return new AppDbContext(options);
     }

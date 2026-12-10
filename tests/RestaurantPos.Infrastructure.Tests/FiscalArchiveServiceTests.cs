@@ -48,7 +48,7 @@ public class FiscalArchiveServiceTests : IDisposable
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .Options;
         return new AppDbContext(options);
     }
@@ -328,6 +328,7 @@ public class FiscalArchiveServiceTests : IDisposable
         // Corrupt signature hash in DB directly
         var archiveInDb = await db.FiscalArchives.FirstAsync(a => a.Id == created.Id);
         archiveInDb.SignatureHash = "CORRUPTED_SIGNATURE_HASH";
+        TestDb.DropAppendOnlyTriggers(db);
         await db.SaveChangesAsync();
 
         var filePath = Path.Combine(_tempDirectory, created.FileName);

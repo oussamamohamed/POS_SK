@@ -26,16 +26,14 @@ namespace RestaurantPos.Infrastructure.Persistence;
 ///   RepeatableRead — Prevents dirty + non-repeatable reads. Use for concurrent order mutations.
 ///   Serializable   — Full isolation. Use ONLY for fiscal sequences (NF525) to prevent hash-chain races.
 ///
-/// NOTE: The InMemory provider (used in unit tests) does not support transactions.
-/// ExecuteInTransactionAsync detects this automatically and runs without a transaction,
-/// preserving test compatibility without any changes to test code.
+/// NOTE: called inside an operation that already runs in a transaction, it joins that transaction.
 /// </summary>
 public static class AppDbContextTransactionExtensions
 {
     /// <summary>
     /// Executes <paramref name="operation"/> inside a database transaction and returns its result.
     /// Automatically commits on success and rolls back on any exception.
-    /// Safe to use with the InMemory provider (no-op transaction in that case).
+    /// Joins the current transaction when there is one (nested calls, e.g. a merge onto a free table that becomes a transfer).
     /// </summary>
     public static async Task<T> ExecuteInTransactionAsync<T>(
         this AppDbContext db,
@@ -43,8 +41,8 @@ public static class AppDbContextTransactionExtensions
         IsolationLevel isolationLevel = IsolationLevel.ReadCommitted,
         CancellationToken cancellationToken = default)
     {
-        // InMemory provider does not support transactions — run without one (tests only).
-        if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.InMemory")
+        // SQLite refuse une transaction imbriquée : l'appel interne s'exécute dans celle de l'appelant.
+        if (db.Database.CurrentTransaction is not null)
         {
             return await operation(cancellationToken).ConfigureAwait(false);
         }

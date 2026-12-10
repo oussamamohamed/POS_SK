@@ -11,7 +11,7 @@ namespace RestaurantPos.Infrastructure.Tests;
 public class OperatorSessionTests
 {
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection(Guid.NewGuid().ToString())).Options);
 
     private static ClaimsPrincipal For(string claimType, string value) =>
         new(new ClaimsIdentity([new Claim(claimType, value)], "test"));

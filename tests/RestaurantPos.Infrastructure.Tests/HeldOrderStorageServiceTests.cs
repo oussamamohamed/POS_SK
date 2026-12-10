@@ -17,7 +17,7 @@ public class HeldOrderStorageServiceTests
     private static AppDbContext CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase("HeldOrderTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("HeldOrderTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
         return new AppDbContext(options);
     }

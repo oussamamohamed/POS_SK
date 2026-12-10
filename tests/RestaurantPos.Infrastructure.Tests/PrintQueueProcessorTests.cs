@@ -57,7 +57,7 @@ public class PrintQueueProcessorTests
         {
             var name = "PrintQueue_" + Guid.NewGuid().ToString("N");
             Services = new ServiceCollection()
-                .AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(name))
+                .AddDbContext<AppDbContext>(o => o.UseSqlite(TestDb.Connection(name)))
                 .BuildServiceProvider();
             Restart();
         }

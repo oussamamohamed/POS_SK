@@ -59,8 +59,7 @@ public partial class Program
         });
 
         // Core & Persistence Services
-        // B4 FIX: Use SQLite as the default persistent store.
-        // Fall back to InMemory only in testing / when no connection string is configured.
+        // SQLite partout, tests compris (la fabrique de test donne un fichier temporaire).
         var dbConnection = builder.Configuration.GetConnectionString("DefaultConnection")
             ?? "Data Source=restaurantpos.db";
 
@@ -68,14 +67,7 @@ public partial class Program
         builder.Services.AddDbContext<AppDbContext>((sp, options) =>
         {
             options.AddInterceptors(sp.GetRequiredService<FiscalImmutabilityInterceptor>());
-            if (builder.Environment.IsEnvironment("Testing"))
-            {
-                options.UseInMemoryDatabase("RestaurantPosTestDb");
-            }
-            else
-            {
-                options.UseSqlite(dbConnection);
-            }
+            options.UseSqlite(dbConnection);
         });
 
         builder.Services.AddMemoryCache();
@@ -246,7 +238,6 @@ public partial class Program
 
         // B4 FIX: Ensure the SQLite database schema is created on first launch.
         // EnsureCreated() is idempotent — safe to call on every startup.
-        if (!builder.Environment.IsEnvironment("Testing"))
         {
             using var schemaScope = app.Services.CreateScope();
             var dbContext = schemaScope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -645,7 +636,11 @@ public partial class Program
             // Initialise ReceiptLanguage au démarrage plutôt qu'à la première lecture paresseuse :
             // sinon une installation EN/AR fraîche qui prend des commandes avant l'ouverture de
             // l'admin se retrouve avec "fr" persisté (règle : fr si des commandes existent déjà, sinon en).
-            schemaScope.ServiceProvider.GetRequiredService<IRestaurantSettingsService>().GetAsync().GetAwaiter().GetResult();
+            // Pas en Testing : les tests attendent la règle paresseuse (fr dès qu'une commande existe).
+            if (!builder.Environment.IsEnvironment("Testing"))
+            {
+                schemaScope.ServiceProvider.GetRequiredService<IRestaurantSettingsService>().GetAsync().GetAwaiter().GetResult();
+            }
         }
 
         app.UseRequestLocalization();

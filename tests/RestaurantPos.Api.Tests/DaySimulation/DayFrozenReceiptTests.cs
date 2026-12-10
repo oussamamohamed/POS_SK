@@ -52,7 +52,7 @@ public class DayFrozenReceiptTests(DayFixture day) : IClassFixture<DayFixture>
 
             r.Lines.Sum(l => l.CoveredTtcCents).Should().Be(r.TotalTtcAmount.AmountInCents, $"{because} : Σ part payée TTC = total du reçu");
             r.Lines.Sum(l => l.CoveredHtCents).Should().Be(r.TotalHtAmount.AmountInCents, $"{because} : Σ part payée HT = HT du reçu");
-            r.Lines.Select(l => l.LineNumber).Should().Equal(Enumerable.Range(1, r.Lines.Count), $"{because} : lignes numérotées de 1");
+            r.Lines.Select(l => l.LineNumber).Order().Should().Equal(Enumerable.Range(1, r.Lines.Count), $"{because} : lignes numérotées de 1");
         }
 
         receipts.Count(r => r.VoidedReceiptId is null && r.Lines.Count > 0).Should().BeGreaterThan(50, "la journée porte des dizaines de reçus avec lignes");

@@ -18,7 +18,7 @@ public class NF525FiscalAuditTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "NF525ValidDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("NF525ValidDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -75,7 +75,7 @@ public class NF525FiscalAuditTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "NF525TamperedDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("NF525TamperedDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -121,6 +121,7 @@ public class NF525FiscalAuditTests
         // Simulate tampering: manually alter amount of receipt #1
         var firstReceipt = await dbContext.FiscalReceipts.FirstAsync(r => r.SequenceNumber == 1);
         firstReceipt.TotalTtcAmount = Money.FromCents(1000); // Altered!
+        TestDb.DropAppendOnlyTriggers(dbContext);
         await dbContext.SaveChangesAsync();
 
         // Act
@@ -137,7 +138,7 @@ public class NF525FiscalAuditTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "NF525ZClosureDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("NF525ZClosureDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

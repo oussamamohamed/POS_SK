@@ -20,7 +20,7 @@ public class ReportAccuracyTests
     private static AppDbContext CreateInMemoryDb()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase("ReportAccuracyDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("ReportAccuracyDb_" + Guid.NewGuid().ToString("N")))
             .Options;
         return new AppDbContext(options);
     }
@@ -230,6 +230,7 @@ public class ReportAccuracyTests
         // Seal Day 1 period end to t0 + 2h so Day 2 starts from there
         var storedClosure1 = await db.DailyFiscalClosures.FindAsync(closure1.ClosureId);
         storedClosure1!.PeriodEndUtc = t0.AddHours(2);
+        TestDb.DropAppendOnlyTriggers(db); // mise en place du scénario seulement : un Z est immuable
         await db.SaveChangesAsync();
 
         // Day 2: 1 new receipt -> 150.00 €
@@ -327,6 +328,7 @@ public class ReportAccuracyTests
 
         var receipt1 = new FiscalReceipt
         {
+            SequenceNumber = TestDb.NextSequence(),
             TerminalId = "POS01",
             ReceiptNumber = "R-001",
             OrderId = order1.Id,
@@ -354,6 +356,7 @@ public class ReportAccuracyTests
 
         var receipt2 = new FiscalReceipt
         {
+            SequenceNumber = TestDb.NextSequence(),
             TerminalId = "POS01",
             ReceiptNumber = "R-002",
             OrderId = order2.Id,

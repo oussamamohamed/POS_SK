@@ -301,10 +301,11 @@ public partial class ArchiveReferenceFixtureTests : IDisposable
     [Fact]
     public async Task GeneratesOrChecksTheArchiveFixture()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("ArchiveFixture_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("ArchiveFixture_" + Guid.NewGuid().ToString("N"))).Options;
         using var db = new AppDbContext(options);
         Seed(db);
         await db.SaveChangesAsync();
+        db.ChangeTracker.Clear(); // l'archive relit la base, comme en production (décimaux au format stocké)
         var service = new FiscalArchiveService(db, new FiscalJournalService(db), archivesDirectory: _directory);
 
         var archives = new List<object>();

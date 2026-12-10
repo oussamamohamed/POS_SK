@@ -18,7 +18,7 @@ public class KitchenRoutingServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "KdsRoutingDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("KdsRoutingDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -61,7 +61,7 @@ public class KitchenRoutingServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "KdsBumpDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("KdsBumpDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -98,7 +98,7 @@ public class KitchenRoutingServiceTests
     [Fact]
     public async Task Resolve_UsesCategory_WhenItemAndProductEmpty()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("KdsRouting_" + Guid.NewGuid().ToString("N")).Options;
+        var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("KdsRouting_" + Guid.NewGuid().ToString("N"))).Options;
         using var db = new AppDbContext(options);
         db.Categories.Add(new Category { Id = "CAT-DRINKS", Name = "Boissons", PreparationStationId = "BAR" });
         db.Categories.Add(new Category { Id = "CAT-MAINS", Name = "Plats" });

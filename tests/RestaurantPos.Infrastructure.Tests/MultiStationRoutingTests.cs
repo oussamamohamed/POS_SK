@@ -20,7 +20,7 @@ public class MultiStationRoutingTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "MultiStationTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("MultiStationTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -56,7 +56,7 @@ public class MultiStationRoutingTests
     public async Task SplitRouteAndBump_CarrySeatOfEachOriginLine()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "SeatRoutingTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("SeatRoutingTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
         using var dbContext = new AppDbContext(options);
         var routingService = new KitchenRoutingService(dbContext);

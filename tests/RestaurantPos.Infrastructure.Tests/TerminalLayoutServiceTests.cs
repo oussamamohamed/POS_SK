@@ -16,7 +16,7 @@ public class TerminalLayoutServiceTests
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: $"PosTest_Layout_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Layout_{Guid.NewGuid()}"))
             .Options;
         return new AppDbContext(options);
     }

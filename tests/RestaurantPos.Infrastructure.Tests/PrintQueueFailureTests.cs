@@ -32,7 +32,7 @@ public class PrintQueueFailureTests
     {
         var interceptor = new FailOnPrintJobInterceptor();
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase("QueueFail_" + Guid.NewGuid().ToString("N")).AddInterceptors(interceptor).Options);
+            .UseSqlite(TestDb.Connection("QueueFail_" + Guid.NewGuid().ToString("N"))).AddInterceptors(interceptor).Options);
         var queue = new PrintQueue(db, new PrintSignal(), TimeProvider.System);
 
         var act = () => queue.EnqueueAsync(Guid.NewGuid(), PrintJobKind.KitchenTicket, new TicketDocument("fr", false, []), false);

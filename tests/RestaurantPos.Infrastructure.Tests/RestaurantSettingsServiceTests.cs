@@ -15,7 +15,7 @@ namespace RestaurantPos.Infrastructure.Tests;
 public class RestaurantSettingsServiceTests
 {
     private static AppDbContext NewDb() => new(new DbContextOptionsBuilder<AppDbContext>()
-        .UseInMemoryDatabase($"PosTest_Settings_{Guid.NewGuid()}").Options);
+        .UseSqlite(TestDb.Connection($"PosTest_Settings_{Guid.NewGuid()}")).Options);
 
     [Fact]
     public async Task Get_OnEmptyDatabase_InitializesEnglish()
@@ -106,12 +106,12 @@ public class RestaurantSettingsServiceTests
         var dbName = $"PosTest_Settings_Race_{Guid.NewGuid()}";
         var interceptor = new ThrowDbUpdateExceptionOnFirstSaveInterceptor(() =>
         {
-            using var winner = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(dbName).Options);
+            using var winner = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection(dbName)).Options);
             winner.RestaurantSettings.Add(new RestaurantSettings { ReceiptLanguage = "ar", KitchenTicketLanguage = "ar" });
             winner.SaveChanges();
         });
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(dbName)
+            .UseSqlite(TestDb.Connection(dbName))
             .AddInterceptors(interceptor)
             .Options);
 
@@ -129,7 +129,7 @@ public class RestaurantSettingsServiceTests
         // l'exception d'origine plutôt que de la masquer derrière un InvalidOperationException générique.
         var interceptor = new ThrowDbUpdateExceptionOnFirstSaveInterceptor(() => { });
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase($"PosTest_Settings_Rethrow_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Settings_Rethrow_{Guid.NewGuid()}"))
             .AddInterceptors(interceptor)
             .Options);
 

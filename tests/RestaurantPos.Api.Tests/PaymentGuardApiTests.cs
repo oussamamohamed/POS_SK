@@ -164,7 +164,7 @@ public class PaymentGuardApiTests : IClassFixture<PosApiApplicationFactory>
         await AssertPaymentFailedAsync(response, "errors.sync_payment_failed");
         (await ReceiptCountAsync(orderId)).Should().Be(0);
         using var scope = _factory.Services.CreateScope();
-        (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Orders.AnyAsync(o => o.Id == orderId && o.Items.Any(i => i.UnitPrice.AmountInCents < 0)))
+        (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Orders.Include(o => o.Items).Where(o => o.Id == orderId).ToListAsync()).Any(o => o.Items.Any(i => i.UnitPrice.AmountInCents < 0))
             .Should().BeFalse();
     }
 

@@ -20,7 +20,7 @@ public class PrintDispatcherTests
 {
     private static (PrintDispatcher Dispatcher, AppDbContext Db) Create()
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Dispatch_" + Guid.NewGuid().ToString("N")).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Dispatch_" + Guid.NewGuid().ToString("N"))).Options);
         var dispatcher = new PrintDispatcher(db, new PrintQueue(db, new PrintSignal(), TimeProvider.System), new RestaurantSettingsService(db), new ReportPrintDataService(db), TimeProvider.System, NullLogger<PrintDispatcher>.Instance);
         return (dispatcher, db);
     }

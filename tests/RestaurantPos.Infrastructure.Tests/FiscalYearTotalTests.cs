@@ -21,7 +21,7 @@ public class FiscalYearTotalTests
     [InlineData(7, 2200)]   // exercice au 1er juillet : les trois Z sont dans l'exercice 2025-2026
     public async Task Z_CarriesTheFiscalYearTotal_AndSignsIt(int startMonth, long expected)
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection(Guid.NewGuid().ToString())).Options);
         db.RestaurantSettings.Add(new RestaurantSettings { ReceiptLanguage = "fr", KitchenTicketLanguage = "fr", FiscalYearStartMonth = startMonth });
         AddZ(db, 1, new DateTimeOffset(2025, 12, 20, 12, 0, 0, TimeSpan.Zero), 700);
         AddZ(db, 2, new DateTimeOffset(2026, 1, 5, 12, 0, 0, TimeSpan.Zero), 1000);

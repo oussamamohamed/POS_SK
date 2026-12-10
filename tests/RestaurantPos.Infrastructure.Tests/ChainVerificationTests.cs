@@ -17,7 +17,7 @@ public class ChainVerificationTests
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .Options;
         return new AppDbContext(options);
     }

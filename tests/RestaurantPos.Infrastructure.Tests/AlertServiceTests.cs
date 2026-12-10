@@ -16,13 +16,13 @@ public sealed class AlertServiceTests
     private static readonly Guid Other = Guid.NewGuid();
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("AlertDb_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("AlertDb_" + Guid.NewGuid().ToString("N"))).Options);
 
     private static (Order Order, FiscalReceipt Receipt) Sale(AppDbContext db, Guid op, bool credit = false, long cents = 1_000, DiscountType? discount = null, decimal discountValue = 0, bool compLine = false, string terminal = "T01")
     {
         var order = new Order { OperatorId = op, Status = OrderStatus.Paid, TableNumber = "1", GlobalDiscountType = discount, GlobalDiscountValue = discountValue };
         order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(cents), TaxRatePercent = 10m, IsComp = compLine });
-        var receipt = new FiscalReceipt { TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(credit ? -cents : cents), VoidedReceiptId = credit ? Guid.NewGuid() : null };
+        var receipt = new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = terminal, ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(credit ? -cents : cents), VoidedReceiptId = credit ? Guid.NewGuid() : null };
         db.Orders.Add(order);
         db.FiscalReceipts.Add(receipt);
         db.SaveChanges();

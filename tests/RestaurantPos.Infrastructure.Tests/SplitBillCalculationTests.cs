@@ -22,7 +22,7 @@ public class SplitBillCalculationTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "SplitDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("SplitDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

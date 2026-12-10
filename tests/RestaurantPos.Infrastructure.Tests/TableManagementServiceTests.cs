@@ -16,7 +16,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -44,7 +44,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableDestinationTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableDestinationTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -68,7 +68,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableTransferTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableTransferTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -100,7 +100,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableRecallTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableRecallTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -137,7 +137,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableDispatchTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableDispatchTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -165,7 +165,7 @@ public class TableManagementServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "TableCreateTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("TableCreateTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

@@ -25,7 +25,7 @@ public sealed class ReservationServiceTests
 
     private static (ReservationService Service, AppDbContext Db, SettableClock Clock) Build()
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("ResDb_" + Guid.NewGuid().ToString("N")).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("ResDb_" + Guid.NewGuid().ToString("N"))).Options);
         db.DiningTables.Add(new DiningTable { TableNumber = "T1", Capacity = 4 });
         db.DiningTables.Add(new DiningTable { TableNumber = "T2", Capacity = 2 });
         db.SaveChanges();

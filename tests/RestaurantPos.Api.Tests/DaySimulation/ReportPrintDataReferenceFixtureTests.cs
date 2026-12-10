@@ -1,3 +1,4 @@
+using RestaurantPos.Infrastructure.Tests;
 using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -209,7 +210,7 @@ public class ReportPrintDataReferenceFixtureTests(DayFixture day) : IClassFixtur
 
     private static async Task<object> RunScenarioAsync(Scenario s)
     {
-        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("ReportFixture_" + s.Name).Options);
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("ReportFixture_" + s.Name)).Options);
         foreach (var c in s.Categories)
         {
             db.Categories.Add(new Category { Id = c.Id, Name = c.Name });

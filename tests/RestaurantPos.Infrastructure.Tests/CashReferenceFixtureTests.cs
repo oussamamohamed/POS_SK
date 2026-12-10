@@ -44,7 +44,7 @@ public class CashReferenceFixtureTests
     }
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("CashRef_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("CashRef_" + Guid.NewGuid().ToString("N"))).Options);
 
     private static async Task<CashCase> RunCashAsync(string name, long floatCents, List<Receipt> receipts, List<Movement> movements, long counted, long threshold, string? note)
     {
@@ -55,7 +55,7 @@ public class CashReferenceFixtureTests
         var session = await svc.OpenAsync("T01", Op, floatCents);
         foreach (var r in receipts)
         {
-            var receipt = new FiscalReceipt { TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = Guid.NewGuid(), VoidedReceiptId = r.Credit ? Guid.NewGuid() : null };
+            var receipt = new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = Guid.NewGuid(), VoidedReceiptId = r.Credit ? Guid.NewGuid() : null };
             foreach (var t in r.Tenders)
                 receipt.Tenders.Add(new PaymentTender { Method = Enum.Parse<PaymentMethod>(t.Method), Amount = Money.FromCents(t.Amount), Tendered = Money.FromCents(t.Tendered), ChangeGiven = Money.FromCents(t.Method == "Cash" ? Math.Max(0, t.Tendered - t.Amount) : 0) });
             db.FiscalReceipts.Add(receipt);
@@ -85,7 +85,7 @@ public class CashReferenceFixtureTests
             if (s.DiscountType is not null) { order.GlobalDiscountType = Enum.Parse<DiscountType>(s.DiscountType); order.GlobalDiscountValue = s.DiscountValue; }
             order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(s.SubtotalCents), TaxRatePercent = 10m, IsComp = s.CompCents > 0, DiscountPercent = s.LineDiscountPercent, DiscountAmountCents = s.LineDiscountAmountCents });
             db.Orders.Add(order);
-            db.FiscalReceipts.Add(new FiscalReceipt { TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(s.TotalCents), VoidedReceiptId = s.Credit ? Guid.NewGuid() : null });
+            db.FiscalReceipts.Add(new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(s.TotalCents), VoidedReceiptId = s.Credit ? Guid.NewGuid() : null });
         }
         await db.SaveChangesAsync();
 

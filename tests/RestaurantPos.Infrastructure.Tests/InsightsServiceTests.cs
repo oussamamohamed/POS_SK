@@ -16,7 +16,7 @@ public sealed class InsightsServiceTests
     private static readonly DateTimeOffset Now = new(2026, 11, 4, 15, 0, 0, TimeSpan.Zero);
 
     private static AppDbContext NewDb() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Insights_" + Guid.NewGuid().ToString("N")).Options);
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Insights_" + Guid.NewGuid().ToString("N"))).Options);
 
     private static InsightsService Service(AppDbContext db) =>
         new(db, new FinancialDashboardService(db), new NF525FiscalAuditService(db), new CashSessionService(db), new AlertService(db));
@@ -27,7 +27,7 @@ public sealed class InsightsServiceTests
         var order = new Order { Status = OrderStatus.Paid, TableNumber = "1", CreatedAtUtc = at, Destination = takeaway ? OrderDestination.Takeaway : OrderDestination.EatIn };
         order.Items.Add(new OrderItem { OrderId = order.Id, ProductId = Guid.NewGuid(), ProductName = "Plat", Quantity = 1, UnitPrice = Money.FromCents(cents), TaxRatePercent = 10m });
         db.Orders.Add(order);
-        db.FiscalReceipts.Add(new FiscalReceipt { TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(cents), CreatedAtUtc = at });
+        db.FiscalReceipts.Add(new FiscalReceipt { SequenceNumber = TestDb.NextSequence(), TerminalId = "T01", ReceiptNumber = Guid.NewGuid().ToString("N")[..8], OrderId = order.Id, TotalTtcAmount = Money.FromCents(cents), CreatedAtUtc = at });
         db.SaveChanges();
     }
 

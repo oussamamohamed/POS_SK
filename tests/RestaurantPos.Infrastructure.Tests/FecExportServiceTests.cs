@@ -24,7 +24,7 @@ public sealed class FecExportServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "FecDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("FecDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -63,7 +63,7 @@ public sealed class FecExportServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "FecDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("FecDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -154,7 +154,7 @@ public sealed class FecExportServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "FecDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("FecDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);
@@ -232,7 +232,7 @@ public sealed class FecExportServiceTests
         long ttc, long ht, string taxJson, string? htJson, bool isVoid, params (PaymentMethod Method, long Amount)[] tenders)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "FecDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("FecDb_" + Guid.NewGuid().ToString("N")))
             .Options;
         using var dbContext = new AppDbContext(options);
         var now = new DateTimeOffset(2026, 9, 3, 12, 0, 0, TimeSpan.Zero);

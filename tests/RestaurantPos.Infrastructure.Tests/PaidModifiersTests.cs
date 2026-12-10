@@ -85,7 +85,7 @@ public class PaidModifiersTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .Options;
 
         using var db = new AppDbContext(options);

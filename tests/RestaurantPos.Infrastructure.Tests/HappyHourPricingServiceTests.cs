@@ -21,7 +21,7 @@ public class HappyHourPricingServiceTests
     private static AppDbContext CreateInMemoryDb()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseSqlite(TestDb.Connection(Guid.NewGuid().ToString()))
             .Options;
         return new AppDbContext(options);
     }

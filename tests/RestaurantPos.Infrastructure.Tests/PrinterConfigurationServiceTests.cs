@@ -21,7 +21,7 @@ public class PrinterConfigurationServiceTests
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: $"PosTest_Printer_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Printer_{Guid.NewGuid()}"))
             .Options;
         return new AppDbContext(options);
     }

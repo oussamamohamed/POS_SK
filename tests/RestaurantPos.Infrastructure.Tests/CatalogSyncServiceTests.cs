@@ -15,7 +15,7 @@ public class CatalogSyncServiceTests
     {
         // Arrange
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: "SyncTestDb_" + Guid.NewGuid().ToString("N"))
+            .UseSqlite(TestDb.Connection("SyncTestDb_" + Guid.NewGuid().ToString("N")))
             .Options;
 
         using var dbContext = new AppDbContext(options);

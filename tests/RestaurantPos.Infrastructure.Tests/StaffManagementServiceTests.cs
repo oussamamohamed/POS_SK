@@ -14,7 +14,7 @@ public class StaffManagementServiceTests
     private static AppDbContext CreateInMemoryDbContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseInMemoryDatabase(databaseName: $"PosTest_Staff_{Guid.NewGuid()}")
+            .UseSqlite(TestDb.Connection($"PosTest_Staff_{Guid.NewGuid()}"))
             .Options;
         return new AppDbContext(options);
     }

@@ -15,7 +15,7 @@ public class ClosureRulesTests
 {
     private static (NF525FiscalAuditService Fiscal, AppDbContext Db) Create()
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase("Closure_" + Guid.NewGuid().ToString("N")).Options);
+        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(TestDb.Connection("Closure_" + Guid.NewGuid().ToString("N"))).Options);
         return (new NF525FiscalAuditService(db), db);
     }
 

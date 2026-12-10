@@ -23,6 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\RestaurantPos.Infrastructure.Tests\TestDb.cs" Link="TestDb.cs" />
     <ProjectReference Include="..\..\src\RestaurantPos.Api\RestaurantPos.Api.csproj" />
     <ProjectReference Include="..\..\src\RestaurantPos.Infrastructure\RestaurantPos.Infrastructure.csproj" />
   </ItemGroup>
