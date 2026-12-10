@@ -90,12 +90,12 @@ public sealed class ReportPrintDataService
             comps += orderComps;
         }
         var credits = receipts.Where(r => r.VoidedReceiptId != null && r.CreatedAtUtc >= periodStartUtc && r.CreatedAtUtc <= periodEndUtc).ToList();
-        // Ventes simulées : seuls les reçus de la période, pour ne pas lire le contexte de tout l'historique.
+        // Ventes simulées : filtre sur le texte en SQL ; les bornes de dates en mémoire, SQLite ne compare pas les DateTimeOffset.
         var simulated = (await _db.FiscalReceipts.AsNoTracking()
-                .Where(r => (isMainTerminal || r.TerminalId == terminalId) && r.CreatedAtUtc >= periodStartUtc && r.CreatedAtUtc <= periodEndUtc)
-                .Select(r => new { r.VoidedReceiptId, r.TotalTtcAmount, r.ContextJson })
+                .Where(r => (isMainTerminal || r.TerminalId == terminalId) && r.ContextJson != null && r.ContextJson.Contains("\"simulation\":true"))
+                .Select(r => new { r.VoidedReceiptId, r.TotalTtcAmount, r.ContextJson, r.CreatedAtUtc })
                 .ToListAsync(ct).ConfigureAwait(false))
-            .Where(r => ReceiptContext.IsSimulation(r.ContextJson)).ToList();
+            .Where(r => r.CreatedAtUtc >= periodStartUtc && r.CreatedAtUtc <= periodEndUtc && ReceiptContext.IsSimulation(r.ContextJson)).ToList();
         var activity = new ReportActivity(discounts, comps, credits.Count, Math.Abs(credits.Sum(r => r.TotalTtcAmount.AmountInCents)),
             simulated.Count(r => r.VoidedReceiptId == null), simulated.Sum(r => r.TotalTtcAmount.AmountInCents));
         var cash = _cash is null ? null : await _cash.CashForPeriodAsync(terminalId, periodStartUtc, periodEndUtc, ct).ConfigureAwait(false);

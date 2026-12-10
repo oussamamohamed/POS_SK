@@ -1789,6 +1789,7 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     justify-content: space-between;
     gap: 12px;
 }
+.slip-row[hidden] { display: none; }
 #slipTotalTtc { font-size: 1.2rem; }
 
 .slip-footer {

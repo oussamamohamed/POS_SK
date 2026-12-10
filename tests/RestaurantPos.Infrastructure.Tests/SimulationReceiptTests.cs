@@ -53,7 +53,11 @@ public class SimulationReceiptTests
     [Fact]
     public async Task SimulatedSale_IsOutOfTheFec_AndSetApartOnTheReport()
     {
-        var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
+        // SQLite réel : InMemory accepte des requêtes que SQLite refuse (comparaison de DateTimeOffset en SQL).
+        using var connection = new Microsoft.Data.Sqlite.SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+        using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(connection).Options);
+        await db.Database.EnsureCreatedAsync();
         async Task PayAsync(string table, ICardTerminal? terminal, PaymentMethod method, long cents)
         {
             var order = new Order { TableNumber = table };

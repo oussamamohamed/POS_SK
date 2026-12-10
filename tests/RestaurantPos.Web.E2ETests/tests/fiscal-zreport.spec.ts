@@ -90,6 +90,30 @@ test.describe('Fiscalité NF525, Clôtures & Export FEC', () => {
     await expect(items.locator('img')).toHaveCount(0);
   });
 
+  test('le rapport X signale les ventes simulées et n\'affiche pas de cumul de l\'exercice', async ({ page }) => {
+    await page.route('**/api/fiscal/x-report?**', route => route.fulfill({ json: {
+      terminalId: 'POS_MAIN_TERM', totalSalesTtc: 10, totalSalesHt: 9.09, receiptCount: 1, perpetualGrandTotal: 10, vatBreakdown: {}, paymentTotals: {},
+      details: { hasGlobalDiscount: false, categories: [{ categoryName: 'Plats', subtotalTtcCents: 1000, items: [{ productName: 'Plat', quantity: 1, totalTtcCents: 1000 }] }],
+        activity: { discountsCents: 0, compsCents: 0, voidCount: 0, voidCents: 0, simulationCount: 1, simulationCents: 1000 } },
+    } }));
+    await ensureLoggedIn(page);
+    await page.click('#btnNavFiscal');
+    await page.click('#btnPreviewX');
+    await expect(page.locator('#slipItems')).toContainText('Dont ventes simulées (1)');
+    await expect(page.locator('#rowFiscalYear')).toBeHidden();
+  });
+
+  test('le dernier Z affiche le cumul de l\'exercice', async ({ page }) => {
+    await page.route('**/api/fiscal/latest-closure?**', route => route.fulfill({ json: {
+      closureSequence: 3, totalSalesTtc: 5, totalSalesHt: 4.55, receiptCount: 1, perpetualGrandTotal: 120, fiscalYearTotal: 22,
+      vatBreakdown: {}, paymentTotals: {}, signatureHash: 'ABC', closedAtUtc: '2026-12-10T20:00:00Z',
+    } }));
+    await ensureLoggedIn(page);
+    await page.click('#btnNavFiscal');
+    await expect(page.locator('#rowFiscalYear')).toBeVisible();
+    await expect(page.locator('#slipFiscalYear')).toHaveText('22.00 €');
+  });
+
   test('Doit afficher le formulaire de téléchargement FEC', async ({ page }) => {
     await ensureLoggedIn(page);
 
