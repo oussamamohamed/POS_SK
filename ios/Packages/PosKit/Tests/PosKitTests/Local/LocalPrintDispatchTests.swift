@@ -282,7 +282,7 @@ struct LocalPrintDispatchTests {
             terminalId: "T01", closureSequence: 1, totalSalesTtcCents: 1950, totalSalesHtCents: closure.totalSalesHtCents, receiptCount: 1,
             vatBreakdownCents: LocalTicketMapping.rateAmounts(closure.taxesSummaryJson), paymentTotalsCents: [TicketMethodAmount(method: 0, cents: 1950)],
             perpetualGrandTotalCents: 1950, signatureHash: closure.signatureHash, closedAtUtc: closure.periodEndUtc, periodStartUtc: closure.periodStartUtc,
-            sealedByUserName: closure.sealedByUserName
+            sealedByUserName: closure.sealedByUserName, fiscalYearTotalCents: 1950
         )
         #expect(try await api.testReceiptCount(closure) == 1)
         let zData = try await api.testReportData(closure.periodStartUtc, closure.periodEndUtc)

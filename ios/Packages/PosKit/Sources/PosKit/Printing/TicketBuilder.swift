@@ -85,6 +85,9 @@ enum TicketBuilder {
         appendReportTotals(&lines, lang, receiptCount: closure.receiptCount, ttc: closure.totalSalesTtcCents, ht: closure.totalSalesHtCents,
                            vat: closure.vatBreakdownCents.map { ($0.rate, $0.cents) }, payments: closure.paymentTotalsCents.map { ($0.method, $0.cents) },
                            grandTotal: closure.perpetualGrandTotalCents)
+        if let yearTotal = closure.fiscalYearTotalCents {
+            lines.append(.columns(label: text(lang, "report.fiscal_year_total"), value: TicketFormat.amount(yearTotal)))
+        }
         appendReportDetails(&lines, lang, data)
         appendSignatureFooter(&lines, lang, closure.signatureHash, settings, context)
         return document(lang, lines)

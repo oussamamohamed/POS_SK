@@ -228,6 +228,7 @@ public static class SyncEndpoints
                 TotalSalesHt = closure.TotalSalesHtCents / 100.0m,
                 closure.ReceiptCount,
                 PerpetualGrandTotal = closure.PerpetualGrandTotalCents / 100.0m,
+                FiscalYearTotal = closure.FiscalYearTotalCents / 100.0m,
                 closure.SignatureHash,
                 closure.ClosedAtUtc
             });

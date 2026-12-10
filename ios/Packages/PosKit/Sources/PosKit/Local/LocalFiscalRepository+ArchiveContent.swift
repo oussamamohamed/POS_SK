@@ -182,6 +182,7 @@ extension LocalFiscalRepository {
             ("SealedByUserName", .string(row.string("SealedByUserName"))),
             ("SealedByUserId", .guid(row.uuid("SealedByUserId"))),
             ("HashVersion", .int(row.int("HashVersion"))),
+            ("FiscalYearTotalCents", .int(row.int("FiscalYearTotalCents"))),
         ]
         return .object(fields)
     }

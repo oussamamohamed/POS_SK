@@ -72,6 +72,7 @@
       "report.closed_at": "Closed",
       "report.comps": "Comps",
       "report.discounts": "Discounts",
+      "report.fiscal_year_total": "Fiscal year total",
       "report.grand_total": "Perpetual grand total",
       "report.items_before_discount": "Amounts before bill discounts",
       "report.items_sold": "ITEMS SOLD",
@@ -162,6 +163,7 @@
       "report.closed_at": "Clôturé le",
       "report.comps": "Offerts",
       "report.discounts": "Remises",
+      "report.fiscal_year_total": "Cumul de l'exercice",
       "report.grand_total": "Grand total perpétuel",
       "report.items_before_discount": "Montants avant remises sur note",
       "report.items_sold": "ARTICLES VENDUS",
@@ -252,6 +254,7 @@
       "report.closed_at": "أُغلق في",
       "report.comps": "المقدَّم مجانًا",
       "report.discounts": "الخصومات",
+      "report.fiscal_year_total": "مجموع السنة المالية",
       "report.grand_total": "الإجمالي الدائم",
       "report.items_before_discount": "المبالغ قبل خصومات الفاتورة",
       "report.items_sold": "الأصناف المباعة",
@@ -8518,7 +8521,8 @@
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
           "closedAtUtc": "2025-07-15T21:30:00.000Z",
           "periodStartUtc": "2025-07-15T07:00:00.000Z",
-          "sealedByUserName": "Jean Dupont"
+          "sealedByUserName": "Jean Dupont",
+          "fiscalYearTotalCents": 876543
         },
         "reportData": {
           "categories": [
@@ -8694,6 +8698,11 @@
             "type": "TicketColumns",
             "label": "Grand total perpétuel",
             "value": "12345.67"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Cumul de l'exercice",
+            "value": "8765.43"
           },
           {
             "type": "TicketSeparator",
@@ -8909,7 +8918,8 @@
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
           "closedAtUtc": "2025-07-15T21:30:00.000Z",
           "periodStartUtc": "2025-07-15T07:00:00.000Z",
-          "sealedByUserName": "Jean Dupont"
+          "sealedByUserName": "Jean Dupont",
+          "fiscalYearTotalCents": null
         },
         "reportData": {
           "categories": [
@@ -9174,7 +9184,8 @@
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
           "closedAtUtc": "2025-07-15T21:30:00.000Z",
           "periodStartUtc": "2025-07-15T07:00:00.000Z",
-          "sealedByUserName": "Jean Dupont"
+          "sealedByUserName": "Jean Dupont",
+          "fiscalYearTotalCents": null
         },
         "reportData": {
           "categories": [],

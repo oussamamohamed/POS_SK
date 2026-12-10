@@ -65,6 +65,7 @@ public static class FiscalEndpoints
                 VatBreakdown = closure.VatBreakdownCents.ToDictionary(k => k.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), v => v.Value / 100.0m),
                 PaymentTotals = closure.PaymentTotalsCents.ToDictionary(k => k.Key.ToString(), v => v.Value / 100.0m),
                 PerpetualGrandTotal = closure.PerpetualGrandTotalCents / 100.0m,
+                FiscalYearTotal = closure.FiscalYearTotalCents / 100.0m,
                 closure.SignatureHash,
                 closure.ClosedAtUtc,
                 PrintQueued = printQueued
@@ -228,6 +229,7 @@ public static class FiscalEndpoints
                 VatBreakdown = closure.VatBreakdownCents.ToDictionary(k => k.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), v => v.Value / 100.0m),
                 PaymentTotals = closure.PaymentTotalsCents.ToDictionary(k => k.Key.ToString(), v => v.Value / 100.0m),
                 PerpetualGrandTotal = closure.PerpetualGrandTotalCents / 100.0m,
+                FiscalYearTotal = closure.FiscalYearTotalCents / 100.0m,
                 closure.SignatureHash,
                 closure.ClosedAtUtc
             });

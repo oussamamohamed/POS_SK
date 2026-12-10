@@ -562,6 +562,9 @@
   <data name="report.payments" xml:space="preserve">
     <value>PAYMENTS</value>
   </data>
+  <data name="report.fiscal_year_total" xml:space="preserve">
+    <value>Fiscal year total</value>
+  </data>
   <data name="report.grand_total" xml:space="preserve">
     <value>Perpetual grand total</value>
   </data>

@@ -281,6 +281,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         slipVatBreakdown: document.getElementById('slipVatBreakdown'),
         slipPaymentBreakdown: document.getElementById('slipPaymentBreakdown'),
         slipPerpetual: document.getElementById('slipPerpetual'),
+        rowFiscalYear: document.getElementById('rowFiscalYear'),
+        slipFiscalYear: document.getElementById('slipFiscalYear'),
         slipCount: document.getElementById('slipCount'),
         slipHash: document.getElementById('slipHash'),
         slipDate: document.getElementById('slipDate'),
@@ -6627,6 +6629,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (elements.slipPerpetual) {
             elements.slipPerpetual.textContent = `${(data.perpetualGrandTotal || 0).toFixed(2)} €`;
+        }
+
+        // Cumul de l'exercice : seulement sur un Z signé en version 3 (absent d'un rapport X).
+        if (elements.rowFiscalYear) {
+            const yearTotal = isZClosure ? data.fiscalYearTotal : null;
+            elements.rowFiscalYear.hidden = yearTotal == null;
+            if (elements.slipFiscalYear) elements.slipFiscalYear.textContent = yearTotal == null ? '' : `${Number(yearTotal).toFixed(2)} €`;
         }
 
         if (elements.slipHash) {

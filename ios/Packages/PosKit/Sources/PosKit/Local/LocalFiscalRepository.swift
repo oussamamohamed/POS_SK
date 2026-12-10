@@ -39,6 +39,8 @@ struct DailyFiscalClosureRecord: Equatable {
     let sealedByUserName: String
     let sealedByUserId: UUID
     let createdAtUtc: Date
+    /// Cumul de l'exercice ; `nil` pour un Z signé avant la version 3.
+    var fiscalYearTotalCents: Int? = nil
 }
 
 /// Écrit la chaîne fiscale NF525 (reçus par terminal, journal global). **Aucune méthode n'ouvre de transaction** : l'appelant (`LocalPosAPI`)
@@ -473,10 +475,22 @@ struct LocalFiscalRepository {
         terminalId: String,
         managerId: UUID,
         managerName: String,
+        fiscalYearStartMonth: Int = 1,
+        fiscalYearStartDay: Int = 1,
+        calendar deviceCalendar: Calendar = .autoupdatingCurrent,
         now: Date
     ) throws -> DailyFiscalClosureRecord {
         let lastClosure = try latestClosure(terminalId: terminalId)
         let sum = try summary(terminalId: terminalId, now: now)
+
+        // Cumul de l'exercice (port de `ExecuteDailyZClosureAsync`) : Z du poste dont la période commence dans le même exercice.
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = deviceCalendar.timeZone
+        let yearOf = { (date: Date) in Self.fiscalYearStart(date, month: fiscalYearStartMonth, day: fiscalYearStartDay, calendar: calendar) }
+        let yearStart = yearOf(FiscalHashing.roundedToMilliseconds(sum.periodStartUtc))
+        let fiscalYearTotal = try db.query("SELECT PeriodStartUtc, TotalSalesTtc FROM DailyFiscalClosures WHERE TerminalId = ?", [.text(terminalId)])
+            .filter { $0.date("PeriodStartUtc").map(yearOf) == yearStart }
+            .reduce(sum.totalSalesTtcCents) { $0 + ($1.int("TotalSalesTtc") ?? 0) }
 
         let sequence = (lastClosure?.sequence ?? 0) + 1
         let previousHash = lastClosure?.signatureHash ?? FiscalHashing.genesisHash
@@ -486,7 +500,8 @@ struct LocalFiscalRepository {
             previousHash: previousHash, terminalId: terminalId, sequence: sequence,
             periodStart: FiscalHashing.timestampText(periodStart), periodEnd: FiscalHashing.timestampText(timestamp),
             ttcCents: sum.totalSalesTtcCents, htCents: sum.totalSalesHtCents, perpetualGrandTotalCents: sum.perpetualGrandTotalCents,
-            taxesJson: sum.taxesSummaryJson, tendersJson: sum.tenderTotalsJson, sealedByUserId: managerId, sealedByUserName: managerName
+            taxesJson: sum.taxesSummaryJson, tendersJson: sum.tenderTotalsJson, sealedByUserId: managerId, sealedByUserName: managerName,
+            fiscalYearTotalCents: fiscalYearTotal
         ))
         let id = UUID()
         try db.run(
@@ -494,8 +509,8 @@ struct LocalFiscalRepository {
             INSERT INTO DailyFiscalClosures (
                 Id, TerminalId, ClosureSequence, PeriodStartUtc, PeriodEndUtc, TotalSalesTtc, TotalSalesHt,
                 TaxesSummaryJson, TenderTotalsJson, PerpetualGrandTotalCents, PreviousSignatureHash, SignatureHash,
-                SealedByUserName, SealedByUserId, CreatedAtUtc, HashVersion
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 2)
+                SealedByUserName, SealedByUserId, CreatedAtUtc, HashVersion, FiscalYearTotalCents
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 3, ?)
             """,
             [
                 .uuid(id), .text(terminalId), .integer(sequence),
@@ -503,7 +518,7 @@ struct LocalFiscalRepository {
                 .integer(sum.totalSalesTtcCents), .integer(sum.totalSalesHtCents),
                 .text(sum.taxesSummaryJson), .text(sum.tenderTotalsJson),
                 .integer(sum.perpetualGrandTotalCents), .text(previousHash), .text(signature),
-                .text(managerName), .uuid(managerId), .text(FiscalHashing.storedText(timestamp))
+                .text(managerName), .uuid(managerId), .text(FiscalHashing.storedText(timestamp)), .integer(fiscalYearTotal)
             ]
         )
 
@@ -535,8 +550,16 @@ struct LocalFiscalRepository {
             signatureHash: signature,
             sealedByUserName: managerName,
             sealedByUserId: managerId,
-            createdAtUtc: timestamp
+            createdAtUtc: timestamp,
+            fiscalYearTotalCents: fiscalYearTotal
         )
+    }
+
+    /// Début de l'exercice contenant `date` (port de `FiscalYearStartUtc`).
+    static func fiscalYearStart(_ date: Date, month: Int, day: Int, calendar: Calendar) -> Date {
+        let year = calendar.component(.year, from: date)
+        let start = calendar.date(from: DateComponents(year: year, month: month, day: day)) ?? date
+        return start > date ? (calendar.date(from: DateComponents(year: year - 1, month: month, day: day)) ?? date) : start
     }
 
     func closureRecord(_ row: SQLRow) -> DailyFiscalClosureRecord? {
@@ -556,7 +579,8 @@ struct LocalFiscalRepository {
             signatureHash: row.string("SignatureHash") ?? "",
             sealedByUserName: row.string("SealedByUserName") ?? "",
             sealedByUserId: row.uuid("SealedByUserId") ?? UUID(),
-            createdAtUtc: row.date("CreatedAtUtc") ?? Date()
+            createdAtUtc: row.date("CreatedAtUtc") ?? Date(),
+            fiscalYearTotalCents: (row.int("HashVersion") ?? 1) >= 3 ? row.int("FiscalYearTotalCents") : nil
         )
     }
 
@@ -605,7 +629,8 @@ struct LocalFiscalRepository {
             ttcCents: row.int("TotalSalesTtc") ?? 0, htCents: row.int("TotalSalesHt") ?? 0,
             perpetualGrandTotalCents: row.int("PerpetualGrandTotalCents") ?? 0, taxesJson: taxes,
             tendersJson: row.string("TenderTotalsJson") ?? "{}", sealedByUserId: row.uuid("SealedByUserId") ?? UUID(),
-            sealedByUserName: row.string("SealedByUserName") ?? ""
+            sealedByUserName: row.string("SealedByUserName") ?? "",
+            fiscalYearTotalCents: (row.int("HashVersion") ?? 1) >= 3 ? row.int("FiscalYearTotalCents") ?? 0 : nil
         ))
     }
 

@@ -448,7 +448,7 @@ public class TicketDocumentReferenceFixtureTests
             X("x_with_details", "fr", Summary("2025-07-14T06:00:00.000Z", "2025-07-15T10:30:00.000Z", 1), details, "2025-07-15T10:31:00.000Z", null),
             X("x_summer_dst", "en", Summary("2025-03-30T00:30:00.000Z", "2025-03-30T01:30:00.000Z", 2), plain, "2025-03-30T01:45:00.000Z", settings),
             X("x_winter", "ar", Summary("2025-01-15T06:00:00.000Z", "2025-01-15T22:00:00.000Z", 3), plain, "2025-01-15T22:05:00.000Z", settings),
-            Z("z_fr", "fr", Closure(new Dictionary<decimal, long> { [10m] = 1000, [5.5m] = 500 }), details, settings),
+            Z("z_fr", "fr", Closure(new Dictionary<decimal, long> { [10m] = 1000, [5.5m] = 500 }) with { FiscalYearTotalCents = 876543 }, details, settings),
             Z("z_duplicate_certificate", "en", Closure(new Dictionary<decimal, long> { [20m] = 2500 }), plain, settings, 2),
             Z("z_rates", "fr", Closure(new Dictionary<decimal, long> { [20m] = 300, [5.5m] = 100, [0.125m] = 5, [10m] = 200, [2.1m] = 50 }), NoData, null),
             P("period_monthly", Period(FiscalPeriodType.Monthly, "2025-06", Taxes, "{\"Cash\":20000,\"CreditCard\":30000}"), details, settings),
@@ -697,7 +697,8 @@ public class TicketDocumentReferenceFixtureTests
         signatureHash = c.SignatureHash,
         closedAtUtc = Text(c.ClosedAtUtc),
         periodStartUtc = Opt(c.PeriodStartUtc),
-        sealedByUserName = c.SealedByUserName
+        sealedByUserName = c.SealedByUserName,
+        fiscalYearTotalCents = c.FiscalYearTotalCents
     };
 
     private static object InPeriod(PeriodClosureDto c) => new

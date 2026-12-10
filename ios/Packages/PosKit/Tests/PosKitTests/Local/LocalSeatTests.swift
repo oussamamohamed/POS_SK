@@ -81,7 +81,7 @@ struct LocalSeatTests {
             try db.exec("PRAGMA user_version = \(i + 1)")
         }
         try LocalMigrator.migrate(db)
-        #expect(try db.userVersion() == 21)
+        #expect(try db.userVersion() == LocalMigrator.steps.count)
         for table in ["OrderItems", "KitchenTicketItems"] {
             #expect(try db.query("PRAGMA table_info(\(table))").contains { $0.string("name") == "SeatNumber" })
         }

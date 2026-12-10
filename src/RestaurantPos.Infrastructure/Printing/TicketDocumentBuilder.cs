@@ -112,6 +112,7 @@ public static class TicketDocumentBuilder
         lines.Add(new TicketColumns(Texts.Get(c, "report.closed_at"), LocalDate(closure.ClosedAtUtc)));
         lines.Add(new TicketColumns(Texts.Get(c, "report.manager"), closure.SealedByUserName));
         AppendReportTotals(lines, c, closure.ReceiptCount, closure.TotalSalesTtcCents, closure.TotalSalesHtCents, closure.VatBreakdownCents, closure.PaymentTotalsCents, closure.PerpetualGrandTotalCents);
+        if (closure.FiscalYearTotalCents is { } yearTotal) lines.Add(new TicketColumns(Texts.Get(c, "report.fiscal_year_total"), Amount(yearTotal)));
         AppendReportDetails(lines, c, data);
         lines.Add(new TicketSeparator());
         lines.Add(new TicketText(Texts.Get(c, "report.signature"), Bold: true));

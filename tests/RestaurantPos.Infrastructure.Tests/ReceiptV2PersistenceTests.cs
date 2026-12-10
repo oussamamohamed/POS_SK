@@ -183,15 +183,16 @@ public class ReceiptV2PersistenceTests
     [Theory]
     [InlineData("perpetual")]
     [InlineData("tenders")]
+    [InlineData("fiscalYear")]
     public async Task Verify_TamperedClosure_Breaks(string field)
     {
         using var db = Db();
         await PayAsync(db, await OrderAsync(db, 0, 2400), 2400);
         await new NF525FiscalAuditService(db).ExecuteDailyZClosureAsync(Terminal, Guid.NewGuid(), "Gérant");
         var closure = await db.DailyFiscalClosures.SingleAsync();
-        closure.HashVersion.Should().Be(2);
+        closure.HashVersion.Should().Be(3);
         (await BreakAsync(db, "z_closures")).Should().BeNull();
-        if (field == "perpetual") closure.PerpetualGrandTotalCents = 1; else closure.TenderTotalsJson = "{}";
+        if (field == "perpetual") closure.PerpetualGrandTotalCents = 1; else if (field == "fiscalYear") closure.FiscalYearTotalCents = 1; else closure.TenderTotalsJson = "{}";
         await db.SaveChangesAsync();
         (await BreakAsync(db, "z_closures"))!.Kind.Should().Be("signature_mismatch");
     }

@@ -60,7 +60,7 @@ Les cas 1 à 10 supposent un accès au fichier de base. Le cas A n'en demande au
 | 155, 180 | Conservation de toutes les données, 6 ans | **Non** | pas de copie figée des lignes | exécuté (A) |
 | 170 | Clôtures journalière, mensuelle, annuelle | Partiel | les trois existent ; la mensuelle exige des Z couvrant les reçus, l'annuelle les douze mois (ou les Z quotidiens si l'exercice ne débute pas le 1er) ; la journalière reste manuelle | lu |
 | 170 | Cumuls intègres et inaltérables | **Non** | signature du Z sans total perpétuel, total HT ni règlements ; aucun recoupement Z / reçus à la vérification | exécuté (6, 8) |
-| 170 | Grand total de la période comptable en cours | À confirmer | le Z porte le total de sa période et le total perpétuel, pas de cumul depuis l'ouverture de l'exercice | lu |
+| 170 | Grand total de la période comptable en cours | À confirmer | le Z porte le total de sa période, le total perpétuel et, depuis le 10/12/2026, le cumul de l'exercice (signé, Z version 3) | lu |
 | 220 | Archive figée, intègre, périodicité annuelle au plus | Partiel | ZIP avec empreintes, chaîne d'archives ; contenu incomplet (§ 50) | lu |
 | 230 | Format ouvert et **notice en français** jointe | **Non** | JSON ouvert ; aucune notice dans le ZIP | lu |
 | 240 | Traçabilité des archives | Oui | événements `ARCHIVE_CREATED`, `ARCHIVE_EXPORTED` au journal | lu |
@@ -158,3 +158,7 @@ Une clé Stripe de test (`sk_test_…`, `rk_test_…`) marque les reçus payés 
 ## Ventes simulées sur X, Z et FEC (10/12/2026)
 
 Les rapports X et Z (ticket imprimé, aperçu web, écran fiscal de l'iPad) ajoutent « Dont ventes simulées : N » avec leur montant net des avoirs. Les totaux signés du Z ne changent pas : ces ventes y restent comprises. Le FEC et l'export des ventes ne contiennent aucune écriture pour ces reçus. Serveur et iPad autonome (`SimulationReceiptTests`, `LocalCardPaymentTests`). Restent : pas de cumul de l'exercice sur le Z ; pas de mode école ; clôture journalière non imposée. **Le logiciel n'est pas déclaré conforme.**
+
+## Cumul de l'exercice sur le Z (10/12/2026)
+
+Chaque nouveau Z porte le cumul TTC de l'exercice : somme des Z du poste dont la période commence dans l'exercice (début réglé dans les paramètres, heure locale), lui compris. Il est signé (Z version 3) ; les Z déjà scellés gardent leur version. Imprimé sur le Z, affiché sur le web et l'iPad, exporté dans `closures.json`. Serveur et iPad autonome (`FiscalYearTotalTests`, `LocalFiscalYearTotalTests`, migration iPad V22). Restent : pas de mode école ; clôture journalière non imposée. **Le logiciel n'est pas déclaré conforme.**

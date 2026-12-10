@@ -116,6 +116,7 @@ extension LocalPosAPI {
             vatBreakdown: vat,
             paymentTotals: tenders,
             perpetualGrandTotal: Money(cents: closure.perpetualGrandTotalCents),
+            fiscalYearTotal: closure.fiscalYearTotalCents.map { Money(cents: $0) },
             signatureHash: closure.signatureHash,
             closedAtUtc: closure.createdAtUtc,
             periodEndUtc: closure.periodEndUtc,
@@ -171,9 +172,13 @@ extension LocalPosAPI {
             )
         }
 
-        let fiscal = fiscalRepository
+        let fiscal = fiscalRepository, floor = floorRepository, calendar = calendar
         let closure = try db.transaction { () throws -> DailyFiscalClosureRecord in
-            try fiscal.insertClosure(terminalId: term, managerId: manager.id, managerName: manager.name, now: now)
+            let settings = try floor.settings()
+            return try fiscal.insertClosure(
+                terminalId: term, managerId: manager.id, managerName: manager.name,
+                fiscalYearStartMonth: settings.fiscalYearStartMonth ?? 1, fiscalYearStartDay: settings.fiscalYearStartDay ?? 1, calendar: calendar, now: now
+            )
         }
         // Après la validation : l'impression ne défait jamais la clôture.
         let printQueued = queueZClosure(closure)
@@ -205,6 +210,7 @@ extension LocalPosAPI {
             vatBreakdown: vat,
             paymentTotals: tenders,
             perpetualGrandTotal: Money(cents: closure.perpetualGrandTotalCents),
+            fiscalYearTotal: closure.fiscalYearTotalCents.map { Money(cents: $0) },
             signatureHash: closure.signatureHash,
             closedAtUtc: closure.createdAtUtc,
             periodEndUtc: closure.periodEndUtc,

@@ -265,12 +265,13 @@ struct LocalChainVerificationTests {
     @Test(arguments: [
         "UPDATE DailyFiscalClosures SET PerpetualGrandTotalCents = 1",
         "UPDATE DailyFiscalClosures SET TenderTotalsJson = '{}'",
+        "UPDATE DailyFiscalClosures SET FiscalYearTotalCents = 1",
     ])
-    func aTamperedVersion2ClosureBreaksTheSignature(sql: String) async throws {
+    func aTamperedVersion3ClosureBreaksTheSignature(sql: String) async throws {
         let c = try await paidContext(zClosure: true)
         #expect(try await c.api.verifyChains().isValid)
         let copy = try await unlockedCopy(c, tampering: sql)
-        #expect(try copy.query("SELECT HashVersion FROM DailyFiscalClosures").first?.int("HashVersion") == 2)
+        #expect(try copy.query("SELECT HashVersion FROM DailyFiscalClosures").first?.int("HashVersion") == 3)
         #expect(try status(copy, "z_closures")?.break?.kind == "signature_mismatch")
         #expect(try LocalFiscalRepository(db: copy).verifyChains() == ["closure T01#1: signature_mismatch"])
     }

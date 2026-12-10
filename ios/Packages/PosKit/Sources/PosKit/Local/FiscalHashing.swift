@@ -138,12 +138,14 @@ struct ClosureSignatureV2 {
     let tendersJson: String
     let sealedByUserId: UUID
     let sealedByUserName: String
+    /// Cumul de l'exercice : présent = version 3 (`ClosureCanonicalV3`), absent = version 2.
+    var fiscalYearTotalCents: Int? = nil
 
     var canonical: String {
         FiscalHashing.canonical([
-            "2", previousHash, terminalId, "\(sequence)", periodStart, periodEnd, "\(ttcCents)", "\(htCents)", "\(perpetualGrandTotalCents)",
-            taxesJson, tendersJson, FiscalHashing.guidText(sealedByUserId), sealedByUserName,
-        ])
+            fiscalYearTotalCents == nil ? "2" : "3", previousHash, terminalId, "\(sequence)", periodStart, periodEnd, "\(ttcCents)", "\(htCents)",
+            "\(perpetualGrandTotalCents)", taxesJson, tendersJson, FiscalHashing.guidText(sealedByUserId), sealedByUserName,
+        ] + (fiscalYearTotalCents.map { ["\($0)"] } ?? []))
     }
 }
 

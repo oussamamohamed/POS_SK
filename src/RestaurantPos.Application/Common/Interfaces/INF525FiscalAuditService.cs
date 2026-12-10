@@ -30,7 +30,8 @@ public record DailyFiscalClosureDto(
     string SignatureHash,
     DateTimeOffset ClosedAtUtc,
     DateTimeOffset PeriodStartUtc,
-    string SealedByUserName);
+    string SealedByUserName,
+    long? FiscalYearTotalCents = null); // null : Z signé avant la version 3, sans cumul de l'exercice
 
 public record AuditValidationResult(
     bool IsChainValid,

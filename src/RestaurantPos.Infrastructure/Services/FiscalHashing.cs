@@ -40,7 +40,8 @@ public static class FiscalHashing
     public static string ClosureHash(DailyFiscalClosure c)
     {
         ArgumentNullException.ThrowIfNull(c);
-        return c.HashVersion >= 2
+        return c.HashVersion >= 3 ? ComputeSha256(ClosureCanonicalV3(c))
+            : c.HashVersion == 2
             ? ComputeSha256(ClosureCanonicalV2(c))
             : ComputeReceiptHash(c.PreviousSignatureHash, c.TerminalId, c.ClosureSequence, c.TotalSalesTtc.AmountInCents, c.PeriodEndUtc, c.TaxesSummaryJson);
     }
@@ -85,12 +86,18 @@ public static class FiscalHashing
         return text.ToString();
     }
 
-    public static string ClosureCanonicalV2(DailyFiscalClosure c)
+    public static string ClosureCanonicalV2(DailyFiscalClosure c) => ClosureCanonical(c, 2);
+
+    /// <summary>Version 3 : version 2 suivie de <c>FiscalYearTotalCents</c> (cumul de l'exercice, BOFiP § 170).</summary>
+    public static string ClosureCanonicalV3(DailyFiscalClosure c) => ClosureCanonical(c, 3);
+
+    private static string ClosureCanonical(DailyFiscalClosure c, int version)
     {
         ArgumentNullException.ThrowIfNull(c);
         var text = new StringBuilder();
-        Add(text, 2, c.PreviousSignatureHash, c.TerminalId, c.ClosureSequence, c.PeriodStartUtc, c.PeriodEndUtc, c.TotalSalesTtc.AmountInCents,
+        Add(text, version, c.PreviousSignatureHash, c.TerminalId, c.ClosureSequence, c.PeriodStartUtc, c.PeriodEndUtc, c.TotalSalesTtc.AmountInCents,
             c.TotalSalesHt.AmountInCents, c.PerpetualGrandTotalCents, c.TaxesSummaryJson, c.TenderTotalsJson, c.SealedByUserId, c.SealedByUserName);
+        if (version >= 3) Add(text, c.FiscalYearTotalCents);
         return text.ToString();
     }
 

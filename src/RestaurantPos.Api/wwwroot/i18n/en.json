@@ -553,6 +553,7 @@
   "fiscal.slip_live_data_unsealed": "ℹ️ Live data of the current service (Not sealed)",
   "fiscal.slip_payment_row_label": "{method}:",
   "fiscal.slip_perpetual": "Perpetual Grand Total:",
+  "fiscal.slip_fiscal_year": "Fiscal year total:",
   "fiscal.slip_standard": "NF525 Standard — Tamper-proof Fiscal Traceability",
   "fiscal.slip_terminal": "Terminal: POS_MAIN_TERM",
   "fiscal.slip_terminal_value": "Terminal: {id}",

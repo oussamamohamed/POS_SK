@@ -553,6 +553,7 @@
   "fiscal.slip_live_data_unsealed": "ℹ️ بيانات مباشرة للخدمة الجارية (غير مختومة)",
   "fiscal.slip_payment_row_label": "{method}:",
   "fiscal.slip_perpetual": "الإجمالي العام الدائم:",
+  "fiscal.slip_fiscal_year": "مجموع السنة المالية:",
   "fiscal.slip_standard": "معيار NF525 — تتبّع ضريبي غير قابل للتلاعب",
   "fiscal.slip_terminal": "الصندوق: POS_MAIN_TERM",
   "fiscal.slip_terminal_value": "الصندوق: {id}",

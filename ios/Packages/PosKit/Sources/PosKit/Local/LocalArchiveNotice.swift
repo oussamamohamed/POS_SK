@@ -45,6 +45,7 @@ enum LocalArchiveNotice {
     TaxesSummaryJson : TVA par taux. TenderTotalsJson : totaux par mode de règlement.
     SealedByUserId, SealedByUserName : opérateur qui a clôturé.
     PreviousSignatureHash, SignatureHash, HashVersion : chaînage et version de signature.
+    FiscalYearTotalCents : cumul TTC de l'exercice (Z dont la période commence dans l'exercice), 0 avant la version 3.
 
     4. period-closures.json
 
@@ -86,6 +87,7 @@ enum LocalArchiveNotice {
     Version 4 : identique à la version 3, avec 4 comme premier champ et, à la fin de chaque ligne, DiscountAmountCents.
     Z : 2, PreviousSignatureHash, TerminalId, ClosureSequence, PeriodStartUtc, PeriodEndUtc, TotalSalesTtc,
     TotalSalesHt, PerpetualGrandTotalCents, TaxesSummaryJson, TenderTotalsJson, SealedByUserId, SealedByUserName.
+    Z version 3 : identique, avec 3 comme premier champ et FiscalYearTotalCents à la fin.
 
     6.3 Journal, hexadécimal minuscule
     PreviousHash|ChainSequence|EventType|OccurredAtUtc|TerminalId|OperatorId|PayloadJson

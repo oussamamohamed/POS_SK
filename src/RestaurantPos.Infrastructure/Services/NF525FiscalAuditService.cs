@@ -156,6 +156,17 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                 long nextSequence = (lastClosure?.ClosureSequence ?? 0) + 1;
                 string prevHash = lastClosure?.SignatureHash ?? GenesisHash;
 
+                // Cumul de l'exercice (BOFiP § 170) : un Z appartient à l'exercice où commence sa période, comme pour les clôtures mensuelles.
+                var settings = await _dbContext.RestaurantSettings.AsNoTracking().FirstOrDefaultAsync(ct).ConfigureAwait(false);
+                int yearMonth = settings?.FiscalYearStartMonth ?? 1, yearDay = settings?.FiscalYearStartDay ?? 1;
+                var yearStart = FiscalYearStartUtc(xSummary.PeriodStartUtc, yearMonth, yearDay);
+                var priorClosures = await _dbContext.DailyFiscalClosures.AsNoTracking()
+                    .Where(c => c.TerminalId == terminalId)
+                    .ToListAsync(ct).ConfigureAwait(false);
+                long fiscalYearTotal = xSummary.TotalSalesTtcCents + priorClosures
+                    .Where(c => FiscalYearStartUtc(c.PeriodStartUtc, yearMonth, yearDay) == yearStart)
+                    .Sum(c => c.TotalSalesTtc.AmountInCents);
+
                 var closure = new DailyFiscalClosure
                 {
                     Id = UuidV7.NewGuid(),
@@ -171,7 +182,8 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                     PreviousSignatureHash = prevHash,
                     SealedByUserId = managerId,
                     SealedByUserName = managerName,
-                    HashVersion = 2
+                    FiscalYearTotalCents = fiscalYearTotal,
+                    HashVersion = 3
                 };
                 string sig = FiscalHashing.ClosureHash(closure);
                 closure.SignatureHash = sig;
@@ -208,7 +220,8 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
                     closure.SignatureHash,
                     closure.PeriodEndUtc,
                     closure.PeriodStartUtc,
-                    closure.SealedByUserName
+                    closure.SealedByUserName,
+                    closure.FiscalYearTotalCents
                 );
             },
             System.Data.IsolationLevel.Serializable,
@@ -286,7 +299,8 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
             closure.SignatureHash,
             closure.PeriodEndUtc,
             closure.PeriodStartUtc,
-            closure.SealedByUserName ?? string.Empty
+            closure.SealedByUserName ?? string.Empty,
+            closure.HashVersion >= 3 ? closure.FiscalYearTotalCents : null
         );
     }
 
@@ -383,6 +397,15 @@ public class NF525FiscalAuditService : INF525FiscalAuditService
             .Select(c => c.PeriodEndUtc)
             .ToList();
         return ends.Count > 0 && createdAtUtc <= ends.Max();
+    }
+
+    /// <summary>Début (UTC) de l'exercice contenant <paramref name="instant"/>, en heure locale du serveur comme les clôtures de période.</summary>
+    internal static DateTimeOffset FiscalYearStartUtc(DateTimeOffset instant, int month, int day)
+    {
+        var local = TimeZoneInfo.ConvertTime(instant, TimeZoneInfo.Local).DateTime;
+        var start = new DateTime(local.Year, month, day, 0, 0, 0, DateTimeKind.Unspecified);
+        if (local < start) start = start.AddYears(-1);
+        return new DateTimeOffset(start, TimeZoneInfo.Local.GetUtcOffset(start)).ToUniversalTime();
     }
 
     public async Task<PeriodClosureDto> ExecutePeriodClosureAsync(

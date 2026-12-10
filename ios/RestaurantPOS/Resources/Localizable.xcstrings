@@ -6188,6 +6188,29 @@
         }
       }
     },
+    "fiscal.slip_fiscal_year_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموع السنة المالية"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiscal year total"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumul de l'exercice"
+          }
+        }
+      }
+    },
     "fiscal.slip_perpetual_label": {
       "extractionState": "manual",
       "localizations": {

@@ -162,6 +162,7 @@ struct TicketDailyClosure: Codable, Equatable, Sendable {
     var closedAtUtc: Date
     var periodStartUtc: Date?
     var sealedByUserName: String
+    var fiscalYearTotalCents: Int?
 }
 
 struct TicketPeriodClosure: Codable, Equatable, Sendable {

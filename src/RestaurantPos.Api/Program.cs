@@ -572,6 +572,7 @@ public partial class Program
             ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceipts ADD COLUMN HashVersion INTEGER NOT NULL DEFAULT 1;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE FiscalReceipts ADD COLUMN ContextJson TEXT NULL;");
             ApplySchema(dbContext, schemaLog, "ALTER TABLE DailyFiscalClosures ADD COLUMN HashVersion INTEGER NOT NULL DEFAULT 1;");
+            ApplySchema(dbContext, schemaLog, "ALTER TABLE DailyFiscalClosures ADD COLUMN FiscalYearTotalCents INTEGER NOT NULL DEFAULT 0;");
             ApplySchema(dbContext, schemaLog, @"CREATE TABLE IF NOT EXISTS FiscalReceiptLines (
                 Id TEXT NOT NULL CONSTRAINT PK_FiscalReceiptLines PRIMARY KEY,
                 ReceiptId TEXT NOT NULL REFERENCES FiscalReceipts (Id) ON DELETE CASCADE,

@@ -18,7 +18,7 @@ L'article 286, I-3° bis du Code Général des Impôts (CGI) impose quatre condi
 ## 2. Chaînes Cryptographiques & Formules de Signature
 
 Toutes les chaînes utilisent l'algorithme **SHA-256** calculé sur une chaîne UTF-8. Les champs sont séparés par un tube (`|`), sauf pour les reçus et les Z en version 2 (ci-dessous).
-Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique), 2 (reçus à lignes figées ; Z actuels), 3 (paiement par article) ou 4 (tout nouveau reçu : remise en montant par ligne). Dans une chaîne, la version ne redescend jamais.
+Chaque reçu et chaque Z porte `HashVersion` : 1 (formule historique), 2 (reçus à lignes figées ; Z antérieurs au cumul de l'exercice), 3 (paiement par article ; tout nouveau Z : cumul de l'exercice) ou 4 (tout nouveau reçu : remise en montant par ligne). Dans une chaîne, la version ne redescend jamais.
 En version 2, chaque champ s'écrit `longueur:valeur` (longueur en octets UTF-8), sans séparateur : voir `FiscalHashing.ReceiptCanonicalV2` / `ClosureCanonicalV2`.
 Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une chaîne est composé du préfixe `GENESIS_` suivi de 64 zéros :
 `GENESIS_0000000000000000000000000000000000000000000000000000000000000000`
@@ -44,6 +44,7 @@ Le hachage initial de genèse (`GenesisHash`) pour le premier élément d'une ch
 ### 2.2 Chaîne des Clôtures Journalières Z (`DailyFiscalClosure`)
 - **Portée** : partitionnée par terminal (`terminalId`).
 - **Version 2** : `2`, précédent, terminal, séquence, début, fin, TTC, HT, total perpétuel, TVA, règlements, identifiant et nom de l'opérateur.
+- **Version 3** : identique à la version 2 avec `3` en premier champ et, à la fin, `FiscalYearTotalCents` : cumul TTC de l'exercice, somme des Z du poste dont la période commence dans le même exercice (début réglé par `FiscalYearStartMonth` / `FiscalYearStartDay`, heure locale), celui-ci compris. Imprimé « Cumul de l'exercice » sur le Z, affiché sur le web et l'iPad.
 - **Formule version 1** :
   ```
   SHA256(previousHash|terminalId|closureSequence|totalSalesTtcCents|periodEndUtc:O|taxesSummaryJson)
@@ -220,7 +221,7 @@ La vérification contrôle aussi les chaînes entre elles (`FiscalCrossCheck.cs`
 - Effacement cohérent des derniers reçus **et** de leurs entrées du journal : non détecté (aucune trace hors de la base).
 - Chaîne entière recalculée par qui accède au fichier de base : non détectée (pas de clé de signature hors base).
 - Triggers SQL (serveur et iPad) : ils refusent `UPDATE` et `DELETE` sur les tables fiscales (`fiscal_append_only` côté serveur, `FiscalSchema.cs`), mais qui accède au fichier de base peut les supprimer avant de modifier.
-- Cumul de l'exercice absent ; clôture journalière non imposée ; FEC à valider.
+- Clôture journalière non imposée ; FEC à valider.
 - Note provisoire avant paiement non traitée ; `/api/sync/receipt` fige une ligne « Vente … » à 10 % pour une commande inconnue.
 - Notice et format des lignes non relus par un organisme certificateur ; référentiel NF525 non consulté.
 - Ni certificat ni attestation.

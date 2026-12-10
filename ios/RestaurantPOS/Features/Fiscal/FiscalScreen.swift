@@ -167,6 +167,7 @@ struct FiscalSlip: View {
             }
             dashed
             line(String(localized: "fiscal.slip_perpetual_label"), report.perpetualGrandTotal.formatted)
+            if let yearTotal = report.fiscalYearTotal { line(String(localized: "fiscal.slip_fiscal_year_label"), yearTotal.formatted) }
             detailRows
             VStack(alignment: .leading, spacing: 4) {
                 Text("fiscal.slip_signature_label").font(.caption.monospaced())

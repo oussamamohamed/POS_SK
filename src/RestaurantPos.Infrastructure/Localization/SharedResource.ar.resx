@@ -556,6 +556,9 @@
   <data name="report.payments" xml:space="preserve">
     <value>المدفوعات</value>
   </data>
+  <data name="report.fiscal_year_total" xml:space="preserve">
+    <value>مجموع السنة المالية</value>
+  </data>
   <data name="report.grand_total" xml:space="preserve">
     <value>الإجمالي الدائم</value>
   </data>

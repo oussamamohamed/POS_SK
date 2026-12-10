@@ -110,8 +110,11 @@ public class DailyFiscalClosure
     public string SealedByUserName { get; set; } = string.Empty;
     public Guid SealedByUserId { get; set; }
 
-    /// <summary>1 : ancienne signature ; 2 : signature couvrant aussi HT, total perpétuel, règlements et opérateur.</summary>
+    /// <summary>1 : ancienne signature ; 2 : signature couvrant aussi HT, total perpétuel, règlements et opérateur ; 3 : version 2 et cumul de l'exercice.</summary>
     public int HashVersion { get; set; } = 1;
+
+    /// <summary>Cumul TTC de l'exercice : Z du poste dont la période commence dans le même exercice, celui-ci compris. Signé à partir de la version 3 (0 avant).</summary>
+    public long FiscalYearTotalCents { get; set; }
 }
 
 public enum FiscalPeriodType

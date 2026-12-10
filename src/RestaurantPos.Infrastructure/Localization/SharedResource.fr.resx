@@ -562,6 +562,9 @@
   <data name="report.payments" xml:space="preserve">
     <value>RÈGLEMENTS</value>
   </data>
+  <data name="report.fiscal_year_total" xml:space="preserve">
+    <value>Cumul de l'exercice</value>
+  </data>
   <data name="report.grand_total" xml:space="preserve">
     <value>Grand total perpétuel</value>
   </data>

@@ -48,7 +48,7 @@ enum LocalTicketMapping {
             terminalId: c.terminalId, closureSequence: c.sequence, totalSalesTtcCents: c.totalSalesTtcCents, totalSalesHtCents: c.totalSalesHtCents,
             receiptCount: receiptCount, vatBreakdownCents: rateAmounts(c.taxesSummaryJson), paymentTotalsCents: methodAmounts(c.tenderTotalsJson),
             perpetualGrandTotalCents: c.perpetualGrandTotalCents, signatureHash: c.signatureHash, closedAtUtc: c.periodEndUtc,
-            periodStartUtc: c.periodStartUtc, sealedByUserName: c.sealedByUserName
+            periodStartUtc: c.periodStartUtc, sealedByUserName: c.sealedByUserName, fiscalYearTotalCents: c.fiscalYearTotalCents
         )
     }
 

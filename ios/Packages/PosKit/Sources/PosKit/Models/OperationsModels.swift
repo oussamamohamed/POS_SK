@@ -152,6 +152,8 @@ public struct FiscalReport: Codable, Hashable, Sendable {
     public var vatBreakdown: [String: Money]
     public var paymentTotals: [String: Money]
     public var perpetualGrandTotal: Money
+    /// Cumul de l'exercice (Z signé en version 3) ; absent d'un rapport X, d'un Z plus ancien ou d'un vieux serveur.
+    public var fiscalYearTotal: Money?
     public var signatureHash: String?
     public var closedAtUtc: Date?
     public var periodEndUtc: Date?
@@ -171,7 +173,7 @@ public struct FiscalReport: Codable, Hashable, Sendable {
         cashCounted.map { CashZSummary(floatCents: cashFloat ?? 0, countedCents: $0, varianceCents: cashVariance ?? 0) }
     }
 
-    public init(terminalId: String?, closureSequence: Int? = nil, totalSalesTtc: Money, totalSalesHt: Money, receiptCount: Int, vatBreakdown: [String: Money], paymentTotals: [String: Money], perpetualGrandTotal: Money, signatureHash: String? = nil, closedAtUtc: Date? = nil, periodEndUtc: Date? = nil, printQueued: Bool? = nil, cash: CashZSummary? = nil, periodStartUtc: Date? = nil, managerName: String? = nil, details: ReportPrintData? = nil) {
+    public init(terminalId: String?, closureSequence: Int? = nil, totalSalesTtc: Money, totalSalesHt: Money, receiptCount: Int, vatBreakdown: [String: Money], paymentTotals: [String: Money], perpetualGrandTotal: Money, fiscalYearTotal: Money? = nil, signatureHash: String? = nil, closedAtUtc: Date? = nil, periodEndUtc: Date? = nil, printQueued: Bool? = nil, cash: CashZSummary? = nil, periodStartUtc: Date? = nil, managerName: String? = nil, details: ReportPrintData? = nil) {
         self.terminalId = terminalId
         self.periodStartUtc = periodStartUtc
         self.managerName = managerName
@@ -183,6 +185,7 @@ public struct FiscalReport: Codable, Hashable, Sendable {
         self.vatBreakdown = vatBreakdown
         self.paymentTotals = paymentTotals
         self.perpetualGrandTotal = perpetualGrandTotal
+        self.fiscalYearTotal = fiscalYearTotal
         self.signatureHash = signatureHash
         self.closedAtUtc = closedAtUtc
         self.periodEndUtc = periodEndUtc
@@ -202,6 +205,7 @@ public struct FiscalReport: Codable, Hashable, Sendable {
         vatBreakdown = try c.decodeIfPresent([String: Money].self, forKey: .vatBreakdown) ?? [:]
         paymentTotals = try c.decodeIfPresent([String: Money].self, forKey: .paymentTotals) ?? [:]
         perpetualGrandTotal = try c.decodeIfPresent(Money.self, forKey: .perpetualGrandTotal) ?? .zero
+        fiscalYearTotal = try c.decodeIfPresent(Money.self, forKey: .fiscalYearTotal)
         signatureHash = try c.decodeIfPresent(String.self, forKey: .signatureHash)
         closedAtUtc = try c.decodeIfPresent(Date.self, forKey: .closedAtUtc)
         periodEndUtc = try c.decodeIfPresent(Date.self, forKey: .periodEndUtc)
