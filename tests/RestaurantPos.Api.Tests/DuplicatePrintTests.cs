@@ -493,7 +493,7 @@ public class DuplicatePrintTests
             .Where(j => j.DuplicateOfDocumentId == receipt.Id).OrderBy(j => j.DuplicateNumber).ToListAsync();
         var documents = jobs.Select(j => TicketDocumentJson.Deserialize(j.DocumentJson).Lines.Skip(2).ToList()).ToList();
         documents.Should().HaveCount(2);
-        documents[0].OfType<TicketColumns>().Should().Contain(c => c.Label == "2x Burger figé" && c.Value == "25.00");
+        documents[0].OfType<TicketColumns>().Should().Contain(c => c.Label == "2x Burger figé" && c.Value == "25.00 A");
         documents[1].Should().Equal(documents[0]);
     }
 }

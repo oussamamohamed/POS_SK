@@ -373,6 +373,27 @@
   <data name="receipt.total_ht" xml:space="preserve">
     <value>TOTAL HT</value>
   </data>
+  <data name="receipt.table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="receipt.covers" xml:space="preserve">
+    <value>Couverts</value>
+  </data>
+  <data name="receipt.server" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="receipt.payments" xml:space="preserve">
+    <value>RÈGLEMENT</value>
+  </data>
+  <data name="receipt.change" xml:space="preserve">
+    <value>Rendu monnaie</value>
+  </data>
+  <data name="receipt.vat_line" xml:space="preserve">
+    <value>{code} TVA {rate} % sur {base}</value>
+  </data>
+  <data name="receipt.vat_rate" xml:space="preserve">
+    <value>{code} TVA {rate} %</value>
+  </data>
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>VENTILATION TVA (NF525)</value>
   </data>

@@ -122,7 +122,8 @@ struct LocalCardPaymentTests {
 
         let contexts = try db.query("SELECT ContextJson FROM FiscalReceipts ORDER BY SequenceNumber").map { $0.string("ContextJson") ?? "" }
         #expect(contexts.count == 2)
-        #expect(contexts[0].hasSuffix(#""certificateNumber":"","simulation":true}"#))
+        // Ordre du .NET : couverts de la table puis simulation, en fin de contexte.
+        #expect(contexts[0].hasSuffix(#""certificateNumber":"","covers":2,"simulation":true}"#))
         #expect(!contexts[1].contains("simulation"))
         #expect(try LocalFiscalRepository(db: db).verifyChains().isEmpty)
 

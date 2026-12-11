@@ -5,6 +5,9 @@ import Testing
 /// Accès de test au répartiteur (la base reste sur l'acteur).
 extension LocalPosAPI {
     func testReceipt(_ number: String) throws -> FiscalReceiptRecord? { try fiscalRepository.receipt(identifier: number) }
+    func testTenders(_ r: FiscalReceiptRecord) throws -> [TicketTender] {
+        try fiscalRepository.tenders(receiptId: r.id).map { TicketTender(method: $0.method.rawValue, amountCents: $0.amount, changeCents: $0.change) }
+    }
     func testLatestClosure() throws -> DailyFiscalClosureRecord? { try fiscalRepository.latestClosure(terminalId: Self.standaloneTerminalId) }
     func testSummary(now: Date) throws -> LocalFiscalRepository.FiscalSummary { try fiscalRepository.summary(terminalId: Self.standaloneTerminalId, now: now) }
     func testReportData(_ start: Date?, _ end: Date) throws -> ReportPrintData {
@@ -57,13 +60,13 @@ struct LocalPrintDispatchTests {
     }
 
     /// Reçu d'une vente de burgers à 19,50 €, ligne figée écrite à la main.
-    private func expectedReceipt(_ r: FiscalReceiptRecord, quantity: Int = 1) -> TicketReceipt {
+    private func expectedReceipt(_ r: FiscalReceiptRecord, quantity: Int = 1, tenders: [TicketTender]) -> TicketReceipt {
         TicketReceipt(receiptNumber: r.receiptNumber, createdAtUtc: r.createdAtUtc, terminalId: r.terminalId, totalTtcCents: r.ttcCents,
                       totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature,
                       hashVersion: 2, contextJson: r.contextJson, lines: [
                           TicketReceiptLine(lineNumber: 1, label: Self.burger, details: "", quantity: quantity, unitPriceCents: 1950, taxRatePercent: "10",
                                             lineTtcCents: 1950 * quantity, coveredTtcCents: 1950 * quantity),
-                      ])
+                      ], htBreakdownJson: r.htBreakdownJson, tenders: tenders)
     }
 
     private func document(_ job: PrintJobRecord) throws -> TicketDocument { try TicketDocumentJSON.deserialize(job.documentJson) }
@@ -112,7 +115,7 @@ struct LocalPrintDispatchTests {
         let job = try #require(jobs.first)
         #expect(job.kind == .receipt && !job.openCashDrawer && job.duplicateOfDocumentId == receipt.id && job.duplicateNumber == nil)
         let expected = TicketBuilder.fiscalReceipt(
-            expectedReceipt(receipt), order: expectedCounterOrder(sale.order, sale.product), pickupNumber: "#A-01", buzzer: "7", language: "fr",
+            expectedReceipt(receipt, tenders: try await api.testTenders(receipt)), order: expectedCounterOrder(sale.order, sale.product), pickupNumber: "#A-01", buzzer: "7", language: "fr",
             settings: LocalTicketMapping.settings(try await api.settings()), duplicateNumber: nil, context: await api.testContext
         )
         let stored = try document(job)
@@ -140,9 +143,15 @@ struct LocalPrintDispatchTests {
         let expectedOrder = TicketOrder(destination: .eatIn, tableNumber: "T1", pickupNumber: nil, pickupBuzzer: nil, items: [
             TicketOrderItem(quantity: 2, productName: burger.name, productId: burger.id, totalTtcCents: 3900, selectedModifiers: [], course: .direct),
         ])
-        #expect(try document(job) == TicketBuilder.receipt(expectedReceipt(receipt, quantity: 2), order: expectedOrder, language: "fr",
+        #expect(try document(job) == TicketBuilder.receipt(expectedReceipt(receipt, quantity: 2, tenders: try await api.testTenders(receipt)), order: expectedOrder, language: "fr",
                                                             settings: LocalTicketMapping.settings(try await api.settings()), duplicateNumber: nil,
                                                             context: await api.testContext))
+        // Couverts de la table figés dans le contexte signé, puis imprimés avec la table et le règlement espèces.
+        #expect(receipt.contextJson?.contains("\"covers\":2") == true)
+        let lines = try document(job).lines
+        #expect(lines.contains(.columns(label: "Table", value: "T1")) && lines.contains(.columns(label: "Couverts", value: "2")))
+        #expect(lines.contains(.columns(label: "Espèces", value: "39.00")) && lines.contains(.text("  19.50 x 2")))
+        #expect(lines.contains(.columns(label: "SIGNATURE FISCALE NF525", value: String(receipt.signature.prefix(6)))))
     }
 
     @Test func aDuplicateIsUnchangedAfterSettingsEdits() async throws {
@@ -163,8 +172,9 @@ struct LocalPrintDispatchTests {
         let documents = try await api.allTestJobs().map { Array(try document($0).lines.dropFirst(2)) }
         #expect(documents.count == 2 && documents.first == documents.last)
         #expect(documents.first?.contains(.text("Maison Figée", align: .center, bold: true)) == true)
-        #expect(documents.first?.contains(.columns(label: "1x \(Self.burger)", value: "19.50")) == true)
-        #expect(documents.first?.contains(.text("19.50 x 1, 10 %")) == true)
+        #expect(documents.first?.contains(.columns(label: "1x \(Self.burger)", value: "19.50 A")) == true)
+        #expect(documents.first?.contains(.columns(label: "Espèces", value: "19.50")) == true)
+        #expect(documents.first?.contains(.columns(label: "A TVA 10 % sur 17.73", value: "1.77")) == true)
     }
 
     // MARK: 4. Bons cuisine
@@ -325,7 +335,7 @@ struct LocalPrintDispatchTests {
 
         let jobs = try await api.allTestJobs()
         #expect(jobs.map(\.duplicateNumber) == [1, 2] && jobs.allSatisfy { $0.kind == .receipt && !$0.openCashDrawer && $0.duplicateOfDocumentId == receipt.id })
-        let expected = TicketBuilder.receipt(expectedReceipt(receipt), order: expectedCounterOrder(sale.order, sale.product), language: "fr",
+        let expected = TicketBuilder.receipt(expectedReceipt(receipt, tenders: try await api.testTenders(receipt)), order: expectedCounterOrder(sale.order, sale.product), language: "fr",
                                              settings: LocalTicketMapping.settings(try await api.settings()), duplicateNumber: 2, context: await api.testContext)
         let stored = try document(try #require(jobs.last))
         #expect(stored == expected && stored.lines.first == .text("DUPLICATA n\u{00B0}2", align: .center, bold: true, large: true))
@@ -358,7 +368,7 @@ struct LocalPrintDispatchTests {
                                          signature: r.signature, createdAtUtc: r.createdAtUtc, hashVersion: r.hashVersion, contextJson: r.contextJson)
         #expect(await api.queueReceiptReprint(orphan, operatorId: nil, now: clock.now) == (true, 1))
         let job = try #require(try await api.allTestJobs().first)
-        #expect(try document(job) == TicketBuilder.receiptFallback(expectedReceipt(r), language: "fr", settings: LocalTicketMapping.settings(try await api.settings()),
+        #expect(try document(job) == TicketBuilder.receiptFallback(expectedReceipt(r, tenders: try await api.testTenders(r)), language: "fr", settings: LocalTicketMapping.settings(try await api.settings()),
                                                                     duplicateNumber: 1, context: await api.testContext))
     }
 

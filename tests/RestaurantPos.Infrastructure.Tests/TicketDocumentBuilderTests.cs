@@ -338,7 +338,7 @@ public class TicketDocumentBuilderTests
     {
         var receipt = FrozenReceipt();
         receipt.HashVersion = 3;
-        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("2x Burger figé | 25.00\nBleu\n12.50 x 2, 5.5 %");
+        AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr")).Should().Contain("2x Burger figé | 25.00 A\nBleu\n  12.50 x 2\n");
     }
 
     [Fact]
@@ -351,8 +351,8 @@ public class TicketDocumentBuilderTests
         receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 2, Label = "Vin", Quantity = 1, UnitPriceCents = 1000, DiscountAmountCents = 200, TaxRatePercent = 20m, LineTtcCents = 800, LineHtCents = 667, CoveredTtcCents = 800 });
         receipt.Lines.Add(new FiscalReceiptLine { LineNumber = 3, Label = "Dessert", Quantity = 1, UnitPriceCents = 500, DiscountPercent = 100m, IsComp = true, TaxRatePercent = 10m, LineTtcCents = 0, CoveredTtcCents = 0 });
         var text = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
-        text.Should().Contain("2.50 x 3, 10 %\n  Remise -10 % | -0.75")
-            .And.Contain("10.00 x 1, 20 %\n  Remise | -2.00")
+        text.Should().Contain("3x Pizza | 6.75 A\n  2.50 x 3\n  Remise -10 % | -0.75")
+            .And.Contain("1x Vin | 8.00 B\n  Remise | -2.00")
             .And.NotContain("Remise -100");
         text.Split("Remise").Length.Should().Be(3, "une seule ligne Remise par ligne remisée, aucune pour l'offert");
 
@@ -381,6 +381,28 @@ public class TicketDocumentBuilderTests
     }
 
     [Fact]
+    public void FrozenReceipt_PrintsService_Payments_ReadableVat_AndShortSignature()
+    {
+        var receipt = FrozenReceipt();
+        receipt.ContextJson = new ReceiptContext("T7", (int)OrderDestination.EatIn, "Léa", "Maison Figée", "", "", "", "9.9.9", "", Covers: 3).ToJson();
+        receipt.TaxBreakdownJson = "{\"10\":18,\"5.5\":130}";
+        receipt.HtBreakdownJson = "{\"10\":182,\"5.5\":2370}";
+        receipt.SignatureHash = "a1b2c3d4e5f6";
+        receipt.Tenders.Add(new PaymentTender { Method = PaymentMethod.Cash, Amount = Money.FromCents(2000), Tendered = Money.FromCents(2500), ChangeGiven = Money.FromCents(500) });
+        receipt.Tenders.Add(new PaymentTender { Method = PaymentMethod.CreditCard, Amount = Money.FromCents(700) });
+        var text = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
+        text.Should().Contain("Mode | SUR PLACE\nTable | T7\nCouverts | 3\nServeur | Léa\n---")
+            .And.Contain("RÈGLEMENT\nEspèces | 20.00\nRendu monnaie | 5.00\nCarte Bancaire (CB) | 7.00\n---")
+            .And.Contain("A TVA 5.5 % sur 23.70 | 1.30\nB TVA 10 % sur 1.82 | 0.18\nSIGNATURE FISCALE NF525 | a1b2c3")
+            .And.NotContain("{").And.NotContain("d4e5f6");
+
+        receipt.HtBreakdownJson = null;
+        receipt.ContextJson = new ReceiptContext("Comptoir", (int)OrderDestination.Takeaway, "", "", "", "", "", "9.9.9", "").ToJson();
+        var takeaway = AllText(TicketDocumentBuilder.Receipt(receipt, SampleOrder(), "fr"));
+        takeaway.Should().Contain("A TVA 5.5 % | 1.30").And.NotContain("Table |").And.NotContain("Couverts").And.NotContain("Serveur");
+    }
+
+    [Fact]
     public void VoidOfByItemReceipt_ShowsNegativeShare()
     {
         AllText(TicketDocumentBuilder.Receipt(ByItemReceipt(-1), SampleOrder(), "fr")).Should().Contain("-1/3 Bordeaux | -8.00");
@@ -400,7 +422,7 @@ public class TicketDocumentBuilderTests
         var text = AllText(TicketDocumentBuilder.Receipt(FrozenReceipt(), SampleOrder(), "fr"));
         text.Should().Contain("Maison Figée\n3 rue Fixe\n69000 Lyon\nSIRET: 11122233300044\nTVA: FR00111222333\nLogiciel: RestaurantPOS v9.9.9\nCertificat: CERT-FIGE")
             .And.Contain("Mode | SUR PLACE")
-            .And.Contain("2x Burger figé | 25.00\nBleu\n12.50 x 2, 5.5 %\n1x Café figé | 2.00\n2.00 x 1, 10 %")
+            .And.Contain("2x Burger figé | 25.00 A\nBleu\n  12.50 x 2\n1x Café figé | 2.00 B\n---")
             .And.NotContain("Burger Rossini").And.NotContain("PARTIEL");
     }
 

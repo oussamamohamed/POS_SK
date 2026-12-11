@@ -367,6 +367,27 @@
   <data name="receipt.total_ht" xml:space="preserve">
     <value>المجموع دون الضريبة</value>
   </data>
+  <data name="receipt.table" xml:space="preserve">
+    <value>الطاولة</value>
+  </data>
+  <data name="receipt.covers" xml:space="preserve">
+    <value>عدد الأشخاص</value>
+  </data>
+  <data name="receipt.server" xml:space="preserve">
+    <value>النادل</value>
+  </data>
+  <data name="receipt.payments" xml:space="preserve">
+    <value>الدفع</value>
+  </data>
+  <data name="receipt.change" xml:space="preserve">
+    <value>الباقي</value>
+  </data>
+  <data name="receipt.vat_line" xml:space="preserve">
+    <value>{code} ضريبة {rate} % على {base}</value>
+  </data>
+  <data name="receipt.vat_rate" xml:space="preserve">
+    <value>{code} ضريبة {rate} %</value>
+  </data>
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>تفصيل الضريبة (NF525)</value>
   </data>

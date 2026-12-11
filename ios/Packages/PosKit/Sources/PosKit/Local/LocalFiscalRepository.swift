@@ -86,6 +86,16 @@ struct LocalFiscalRepository {
         try !db.query("SELECT 1 AS x FROM FiscalReceipts r WHERE \(Self.activeReceipt) LIMIT 1", [.uuid(orderId)]).isEmpty
     }
 
+    /// Règlements d'un reçu dans l'ordre d'écriture.
+    func tenders(receiptId: UUID) throws -> [FiscalTenderInput] {
+        try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ? ORDER BY rowid", [.uuid(receiptId)]).map {
+            FiscalTenderInput(
+                method: PaymentMethod(rawValue: $0.int("Method") ?? 0) ?? .cash,
+                amount: $0.int("Amount") ?? 0, tendered: $0.int("Tendered") ?? 0, change: $0.int("ChangeGiven") ?? 0
+            )
+        }
+    }
+
     func lines(receiptId: UUID) throws -> [ReceiptLineAmounts] {
         let posix = Locale(identifier: "en_US_POSIX")
         return try db.query("SELECT * FROM FiscalReceiptLines WHERE ReceiptId = ? ORDER BY LineNumber", [.uuid(receiptId)]).map { row in
@@ -102,17 +112,19 @@ struct LocalFiscalRepository {
         }
     }
 
-    /// En-tête à figer (`ReceiptContextBuilder`) : réglages tels que stockés et opérateur de la commande ; `nil` si la commande est inconnue.
+    /// En-tête à figer (`ReceiptContextBuilder`) : réglages tels que stockés, opérateur de la commande et couverts de sa table ; `nil` si la commande est inconnue.
     func receiptContext(orderId: UUID) throws -> ReceiptContext? {
         guard let order = try db.query(
             "SELECT o.TableNumber, o.Destination, u.Name FROM Orders o LEFT JOIN Users u ON u.Id = o.OperatorId WHERE o.Id = ?", [.uuid(orderId)]
         ).first else { return nil }
         let settings = try db.query("SELECT CompanyName, AddressLines, Siret, VatNumber, CertificateNumber FROM RestaurantSettings WHERE Id = 1").first
+        let covers = try db.query("SELECT CoversCount FROM DiningTables WHERE ActiveOrderId = ? LIMIT 1", [.uuid(orderId)]).first?.int("CoversCount") ?? 0
         return ReceiptContext(
             tableNumber: order.string("TableNumber") ?? "", destination: order.int("Destination") ?? 0, operatorName: order.string("Name") ?? "",
             companyName: settings?.string("CompanyName") ?? "", addressLines: settings?.string("AddressLines") ?? "",
             siret: settings?.string("Siret") ?? "", vatNumber: settings?.string("VatNumber") ?? "",
-            softwareVersion: LocalPosAPI.softwareVersion, certificateNumber: settings?.string("CertificateNumber") ?? ""
+            softwareVersion: LocalPosAPI.softwareVersion, certificateNumber: settings?.string("CertificateNumber") ?? "",
+            covers: max(0, covers)
         )
     }
 
@@ -129,11 +141,8 @@ struct LocalFiscalRepository {
               try db.query("SELECT VoidedReceiptId FROM FiscalReceipts WHERE Id = ?", [.uuid(originalId)]).first?.uuid("VoidedReceiptId") == nil,
               try db.query("SELECT 1 AS x FROM FiscalReceipts WHERE VoidedReceiptId = ?", [.uuid(originalId)]).isEmpty
         else { return nil }
-        let tenders = try db.query("SELECT * FROM PaymentTenders WHERE FiscalReceiptId = ? ORDER BY rowid", [.uuid(originalId)]).map {
-            FiscalTenderInput(
-                method: PaymentMethod(rawValue: $0.int("Method") ?? 0) ?? .cash,
-                amount: -($0.int("Amount") ?? 0), tendered: -($0.int("Tendered") ?? 0), change: -($0.int("ChangeGiven") ?? 0)
-            )
+        let tenders = try tenders(receiptId: originalId).map {
+            FiscalTenderInput(method: $0.method, amount: -$0.amount, tendered: -$0.tendered, change: -$0.change)
         }
         let amounts = FiscalReceiptAmounts(
             ttcCents: -original.ttcCents, htCents: -original.htCents, taxBreakdownJson: FiscalReceiptMath.negatedTaxJson(original.taxBreakdownJson),

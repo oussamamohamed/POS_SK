@@ -42,7 +42,9 @@
       "kitchen_ticket.takeaway": "TAKEAWAY",
       "kitchen_ticket.time": "Time",
       "receipt.buzzer": "BUZZER",
+      "receipt.change": "Change given",
       "receipt.covered": "Covered by this receipt",
+      "receipt.covers": "Covers",
       "receipt.date": "Date",
       "receipt.fiscal_signature": "NF525 FISCAL SIGNATURE",
       "receipt.items_count": "Items: {count} line(s)",
@@ -53,7 +55,10 @@
       "receipt.mode_takeaway": "TAKEAWAY",
       "receipt.number": "NUMBER",
       "receipt.partial_payment": "PARTIAL PAYMENT",
+      "receipt.payments": "PAYMENT",
       "receipt.pickup_title": "PICKUP VOUCHER",
+      "receipt.server": "Server",
+      "receipt.table": "Table",
       "receipt.terminal": "Terminal",
       "receipt.test_address": "Address",
       "receipt.test_paper": "Paper",
@@ -63,6 +68,8 @@
       "receipt.total_ht": "TOTAL EXCL. VAT",
       "receipt.total_ttc": "TOTAL INCL. VAT",
       "receipt.vat_breakdown": "VAT BREAKDOWN (NF525)",
+      "receipt.vat_line": "{code} VAT {rate} % on {base}",
+      "receipt.vat_rate": "{code} VAT {rate} %",
       "report.activity": "ACTIVITY",
       "report.cash": "CASH DRAWER",
       "report.cash_counted": "Counted cash",
@@ -133,7 +140,9 @@
       "kitchen_ticket.takeaway": "À EMPORTER",
       "kitchen_ticket.time": "Heure",
       "receipt.buzzer": "BIPEUR",
+      "receipt.change": "Rendu monnaie",
       "receipt.covered": "Montant couvert par ce reçu",
+      "receipt.covers": "Couverts",
       "receipt.date": "Date",
       "receipt.fiscal_signature": "SIGNATURE FISCALE NF525",
       "receipt.items_count": "Articles : {count} ligne(s)",
@@ -144,7 +153,10 @@
       "receipt.mode_takeaway": "À EMPORTER",
       "receipt.number": "NUMÉRO",
       "receipt.partial_payment": "PAIEMENT PARTIEL",
+      "receipt.payments": "RÈGLEMENT",
       "receipt.pickup_title": "BON DE RETRAIT COMMANDE",
+      "receipt.server": "Serveur",
+      "receipt.table": "Table",
       "receipt.terminal": "Caisse",
       "receipt.test_address": "Adresse",
       "receipt.test_paper": "Papier",
@@ -154,6 +166,8 @@
       "receipt.total_ht": "TOTAL HT",
       "receipt.total_ttc": "TOTAL TTC",
       "receipt.vat_breakdown": "VENTILATION TVA (NF525)",
+      "receipt.vat_line": "{code} TVA {rate} % sur {base}",
+      "receipt.vat_rate": "{code} TVA {rate} %",
       "report.activity": "ACTIVITÉ",
       "report.cash": "CAISSE",
       "report.cash_counted": "Espèces comptées",
@@ -224,7 +238,9 @@
       "kitchen_ticket.takeaway": "سفري",
       "kitchen_ticket.time": "الوقت",
       "receipt.buzzer": "جهاز النداء",
+      "receipt.change": "الباقي",
       "receipt.covered": "المبلغ المغطى بهذا الإيصال",
+      "receipt.covers": "عدد الأشخاص",
       "receipt.date": "التاريخ",
       "receipt.fiscal_signature": "التوقيع الضريبي NF525",
       "receipt.items_count": "الأصناف: {count} سطر",
@@ -235,7 +251,10 @@
       "receipt.mode_takeaway": "سفري",
       "receipt.number": "الرقم",
       "receipt.partial_payment": "دفع جزئي",
+      "receipt.payments": "الدفع",
       "receipt.pickup_title": "قسيمة استلام الطلب",
+      "receipt.server": "النادل",
+      "receipt.table": "الطاولة",
       "receipt.terminal": "الصندوق",
       "receipt.test_address": "العنوان",
       "receipt.test_paper": "الورق",
@@ -245,6 +264,8 @@
       "receipt.total_ht": "المجموع دون الضريبة",
       "receipt.total_ttc": "المجموع شامل الضريبة",
       "receipt.vat_breakdown": "تفصيل الضريبة (NF525)",
+      "receipt.vat_line": "{code} ضريبة {rate} % على {base}",
+      "receipt.vat_rate": "{code} ضريبة {rate} %",
       "report.activity": "النشاط",
       "report.cash": "الصندوق",
       "report.cash_counted": "النقد المعدود",
@@ -895,8 +916,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 2,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -1037,13 +1066,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2x Burger maison",
-            "value": "32.00"
+            "value": "32.00 A"
           },
           {
             "type": "TicketText",
@@ -1054,7 +1098,7 @@
           },
           {
             "type": "TicketText",
-            "text": "16.00 x 2, 5.5 %",
+            "text": "  16.00 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -1062,14 +1106,7 @@
           {
             "type": "TicketColumns",
             "label": "1x Salade César",
-            "value": "11.00"
-          },
-          {
-            "type": "TicketText",
-            "text": "11.00 x 1, 10 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "11.00 B"
           },
           {
             "type": "TicketSeparator",
@@ -1091,31 +1128,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -1133,8 +1175,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 2,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"\",\"addressLines\":\"\",\"siret\":\"\",\"vatNumber\":\"\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"\",\"addressLines\":\"\",\"siret\":\"\",\"vatNumber\":\"\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -1290,13 +1340,28 @@
             "value": "EAT IN"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Covers",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Server",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2x Burger maison",
-            "value": "32.00"
+            "value": "32.00 A"
           },
           {
             "type": "TicketText",
@@ -1307,7 +1372,7 @@
           },
           {
             "type": "TicketText",
-            "text": "16.00 x 2, 5.5 %",
+            "text": "  16.00 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -1315,14 +1380,7 @@
           {
             "type": "TicketColumns",
             "label": "1x Salade César",
-            "value": "11.00"
-          },
-          {
-            "type": "TicketText",
-            "text": "11.00 x 1, 10 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "11.00 B"
           },
           {
             "type": "TicketText",
@@ -1356,31 +1414,36 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Card (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B VAT 10 % on 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -1398,6 +1461,14 @@
           "totalHtCents": 454,
           "taxBreakdownJson": "{\"10\":46}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":-454}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": -500,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 2,
           "contextJson": "{\"tableNumber\":\"Comptoir\",\"destination\":0,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"\"}",
           "lines": [
@@ -1512,17 +1583,22 @@
             "value": "سفري"
           },
           {
+            "type": "TicketColumns",
+            "label": "النادل",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "-2x Café",
-            "value": "-5.00"
+            "value": "-5.00 A"
           },
           {
             "type": "TicketText",
-            "text": "2.50 x -2, 5.5 %",
+            "text": "  2.50 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -1559,31 +1635,36 @@
           },
           {
             "type": "TicketText",
+            "text": "الدفع",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "بطاقة بنكية (CB)",
+            "value": "-5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "تفصيل الضريبة (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":46}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B ضريبة 10 % على -4.54",
+            "value": "0.46"
           },
           {
-            "type": "TicketText",
-            "text": "التوقيع الضريبي NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "التوقيع الضريبي NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -1601,8 +1682,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 3,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -1754,13 +1843,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2/3 Burger maison",
-            "value": "9.67"
+            "value": "9.67 A"
           },
           {
             "type": "TicketText",
@@ -1801,31 +1905,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -1843,8 +1952,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 3,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -2007,13 +2124,28 @@
             "value": "EAT IN"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Covers",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Server",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2/3 Burger maison",
-            "value": "9.67"
+            "value": "9.67 A"
           },
           {
             "type": "TicketText",
@@ -2054,31 +2186,36 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Card (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B VAT 10 % on 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -2096,8 +2233,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":-3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": -4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 3,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -2243,13 +2388,28 @@
             "value": "في المطعم"
           },
           {
+            "type": "TicketColumns",
+            "label": "الطاولة",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "عدد الأشخاص",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "النادل",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "-2/3 Burger maison",
-            "value": "-9.67"
+            "value": "-9.67 A"
           },
           {
             "type": "TicketText",
@@ -2290,31 +2450,36 @@
           },
           {
             "type": "TicketText",
+            "text": "الدفع",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "بطاقة بنكية (CB)",
+            "value": "-43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "تفصيل الضريبة (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B ضريبة 10 % على -39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "التوقيع الضريبي NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "التوقيع الضريبي NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -2332,8 +2497,16 @@
           "totalHtCents": 1318,
           "taxBreakdownJson": "{\"10\":132}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":1318}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 1450,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 4,
-          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -2459,20 +2632,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "3"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "1x Burger maison",
-            "value": "6.75"
-          },
-          {
-            "type": "TicketText",
-            "text": "7.50 x 1, 5.5 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "6.75 A"
           },
           {
             "type": "TicketColumns",
@@ -2499,31 +2680,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":132}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur 13.18",
+            "value": "1.32"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -2541,8 +2727,16 @@
           "totalHtCents": 1318,
           "taxBreakdownJson": "{\"10\":132}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":1318}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 1450,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 4,
-          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -2668,17 +2862,32 @@
             "value": "EAT IN"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "3"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Covers",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Server",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "3x Burger maison",
-            "value": "5.50"
+            "value": "5.50 A"
           },
           {
             "type": "TicketText",
-            "text": "2.50 x 3, 5.5 %",
+            "text": "  2.50 x 3",
             "align": 0,
             "bold": false,
             "large": false
@@ -2708,31 +2917,36 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Card (CB)",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":132}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B VAT 10 % on 13.18",
+            "value": "1.32"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -2750,8 +2964,16 @@
           "totalHtCents": 1318,
           "taxBreakdownJson": "{\"10\":132}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":1318}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 1450,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 4,
-          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"3\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -2877,20 +3099,28 @@
             "value": "في المطعم"
           },
           {
+            "type": "TicketColumns",
+            "label": "الطاولة",
+            "value": "3"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "عدد الأشخاص",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "النادل",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "1x Burger maison",
-            "value": "0.00"
-          },
-          {
-            "type": "TicketText",
-            "text": "5.00 x 1, 5.5 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "0.00 A"
           },
           {
             "type": "TicketColumns",
@@ -2917,31 +3147,36 @@
           },
           {
             "type": "TicketText",
+            "text": "الدفع",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "بطاقة بنكية (CB)",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "تفصيل الضريبة (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":132}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B ضريبة 10 % على 13.18",
+            "value": "1.32"
           },
           {
-            "type": "TicketText",
-            "text": "التوقيع الضريبي NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "التوقيع الضريبي NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -2959,8 +3194,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 4,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -3112,13 +3355,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2x Burger maison",
-            "value": "24.30"
+            "value": "24.30 A"
           },
           {
             "type": "TicketText",
@@ -3129,7 +3387,7 @@
           },
           {
             "type": "TicketText",
-            "text": "16.00 x 2, 5.5 %",
+            "text": "  16.00 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -3142,14 +3400,7 @@
           {
             "type": "TicketColumns",
             "label": "1x Salade César",
-            "value": "8.91"
-          },
-          {
-            "type": "TicketText",
-            "text": "11.00 x 1, 10 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "8.91 B"
           },
           {
             "type": "TicketColumns",
@@ -3176,31 +3427,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -3218,8 +3474,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":-3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": -4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 4,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -3371,13 +3635,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "-2x Burger maison",
-            "value": "-24.30"
+            "value": "-24.30 A"
           },
           {
             "type": "TicketText",
@@ -3388,7 +3667,7 @@
           },
           {
             "type": "TicketText",
-            "text": "16.00 x -2, 5.5 %",
+            "text": "  16.00 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -3401,14 +3680,7 @@
           {
             "type": "TicketColumns",
             "label": "-1x Salade César",
-            "value": "-8.91"
-          },
-          {
-            "type": "TicketText",
-            "text": "11.00 x -1, 10 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "-8.91 B"
           },
           {
             "type": "TicketColumns",
@@ -3435,31 +3707,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "-43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur -39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -3477,8 +3754,16 @@
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
           "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": "{\"10\":3909}",
+          "tenders": [
+            {
+              "method": 1,
+              "amountCents": 4300,
+              "changeCents": 0
+            }
+          ],
           "hashVersion": 2,
-          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\"}",
+          "contextJson": "{\"tableNumber\":\"12\",\"destination\":1,\"operatorName\":\"L\\u00E9a\",\"companyName\":\"Chez L\\u00E9a\",\"addressLines\":\"5 Rue des Lilas\\n69002 Lyon\",\"siret\":\"12345678900011\",\"vatNumber\":\"FR98123456789\",\"softwareVersion\":\"2.0.0\",\"certificateNumber\":\"NF525-2024-0042\",\"covers\":2}",
           "lines": [
             {
               "lineNumber": 1,
@@ -3608,13 +3893,28 @@
             "value": "SUR PLACE"
           },
           {
+            "type": "TicketColumns",
+            "label": "Table",
+            "value": "12"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Couverts",
+            "value": "2"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Serveur",
+            "value": "Léa"
+          },
+          {
             "type": "TicketSeparator",
             "cut": false
           },
           {
             "type": "TicketColumns",
             "label": "2x Burger maison",
-            "value": "32.00"
+            "value": "32.00 A"
           },
           {
             "type": "TicketText",
@@ -3625,7 +3925,7 @@
           },
           {
             "type": "TicketText",
-            "text": "16.00 x 2, 5.5 %",
+            "text": "  16.00 x 2",
             "align": 0,
             "bold": false,
             "large": false
@@ -3633,14 +3933,7 @@
           {
             "type": "TicketColumns",
             "label": "1x Salade César",
-            "value": "11.00"
-          },
-          {
-            "type": "TicketText",
-            "text": "11.00 x 1, 10 %",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "value": "11.00 B"
           },
           {
             "type": "TicketSeparator",
@@ -3662,31 +3955,36 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Carte Bancaire (CB)",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "B TVA 10 % sur 39.09",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -3703,7 +4001,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 1,
@@ -3856,31 +4162,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -3897,7 +4213,15 @@
           "totalTtcCents": 500,
           "totalHtCents": 454,
           "taxBreakdownJson": "{\"10\":46}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 500,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 0,
@@ -4021,31 +4345,41 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Cash",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Change given",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":46}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A VAT 10 %",
+            "value": "0.46"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4062,7 +4396,15 @@
           "totalTtcCents": 1450,
           "totalHtCents": 1318,
           "taxBreakdownJson": "{\"10\":132}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 1450,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 1,
@@ -4199,31 +4541,41 @@
           },
           {
             "type": "TicketText",
+            "text": "الدفع",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "نقدًا",
+            "value": "14.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "الباقي",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "تفصيل الضريبة (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":132}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A ضريبة 10 %",
+            "value": "1.32"
           },
           {
-            "type": "TicketText",
-            "text": "التوقيع الضريبي NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "التوقيع الضريبي NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4240,7 +4592,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 1,
@@ -4404,31 +4764,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4445,7 +4815,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 1,
@@ -4585,31 +4963,41 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Cash",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Change given",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A VAT 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4626,7 +5014,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 1,
@@ -4772,31 +5168,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4813,7 +5219,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "settings": {
           "companyName": "Chez Léa",
@@ -4920,31 +5334,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -4961,7 +5385,15 @@
           "totalTtcCents": 4300,
           "totalHtCents": 3909,
           "taxBreakdownJson": "{\"10\":391}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 4300,
+              "changeCents": 500
+            }
+          ]
         },
         "settings": null,
         "duplicateNumber": 3
@@ -5066,31 +5498,41 @@
           },
           {
             "type": "TicketText",
+            "text": "PAYMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Cash",
+            "value": "43.00"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Change given",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VAT BREAKDOWN (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":391}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A VAT 10 %",
+            "value": "3.91"
           },
           {
-            "type": "TicketText",
-            "text": "NF525 FISCAL SIGNATURE",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "NF525 FISCAL SIGNATURE",
+            "value": "a1b2c3"
           }
         ]
       }
@@ -5107,7 +5549,15 @@
           "totalTtcCents": 2750,
           "totalHtCents": 2500,
           "taxBreakdownJson": "{\"10\":250}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 2750,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 0,
@@ -5262,31 +5712,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "27.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":250}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "2.50"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           },
           {
             "type": "TicketSeparator",
@@ -5381,7 +5841,15 @@
           "totalTtcCents": 2750,
           "totalHtCents": 2500,
           "taxBreakdownJson": "{\"10\":250}",
-          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90"
+          "signatureHash": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "htBreakdownJson": null,
+          "tenders": [
+            {
+              "method": 0,
+              "amountCents": 2750,
+              "changeCents": 500
+            }
+          ]
         },
         "order": {
           "destination": 0,
@@ -5536,31 +6004,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "27.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":250}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "2.50"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           },
           {
             "type": "TicketSeparator",
@@ -10477,31 +10955,41 @@
             },
             {
               "type": "TicketText",
+              "text": "RÈGLEMENT",
+              "align": 0,
+              "bold": true,
+              "large": false
+            },
+            {
+              "type": "TicketColumns",
+              "label": "Espèces",
+              "value": "2.50"
+            },
+            {
+              "type": "TicketColumns",
+              "label": "Rendu monnaie",
+              "value": "5.00"
+            },
+            {
+              "type": "TicketSeparator",
+              "cut": false
+            },
+            {
+              "type": "TicketText",
               "text": "VENTILATION TVA (NF525)",
               "align": 0,
               "bold": true,
               "large": false
             },
             {
-              "type": "TicketText",
-              "text": "{\"10\":23}",
-              "align": 0,
-              "bold": false,
-              "large": false
+              "type": "TicketColumns",
+              "label": "A TVA 10 %",
+              "value": "0.23"
             },
             {
-              "type": "TicketText",
-              "text": "SIGNATURE FISCALE NF525",
-              "align": 0,
-              "bold": true,
-              "large": false
-            },
-            {
-              "type": "TicketText",
-              "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-              "align": 0,
-              "bold": false,
-              "large": false
+              "type": "TicketColumns",
+              "label": "SIGNATURE FISCALE NF525",
+              "value": "a1b2c3"
             }
           ]
         },
@@ -10607,31 +11095,41 @@
           },
           {
             "type": "TicketText",
+            "text": "RÈGLEMENT",
+            "align": 0,
+            "bold": true,
+            "large": false
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Espèces",
+            "value": "2.50"
+          },
+          {
+            "type": "TicketColumns",
+            "label": "Rendu monnaie",
+            "value": "5.00"
+          },
+          {
+            "type": "TicketSeparator",
+            "cut": false
+          },
+          {
+            "type": "TicketText",
             "text": "VENTILATION TVA (NF525)",
             "align": 0,
             "bold": true,
             "large": false
           },
           {
-            "type": "TicketText",
-            "text": "{\"10\":23}",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "A TVA 10 %",
+            "value": "0.23"
           },
           {
-            "type": "TicketText",
-            "text": "SIGNATURE FISCALE NF525",
-            "align": 0,
-            "bold": true,
-            "large": false
-          },
-          {
-            "type": "TicketText",
-            "text": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
-            "align": 0,
-            "bold": false,
-            "large": false
+            "type": "TicketColumns",
+            "label": "SIGNATURE FISCALE NF525",
+            "value": "a1b2c3"
           }
         ]
       }

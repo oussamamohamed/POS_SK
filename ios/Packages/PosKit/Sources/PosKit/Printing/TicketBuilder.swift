@@ -35,7 +35,7 @@ enum TicketBuilder {
         lines.append(.columns(label: text(lang, "receipt.date"), value: TicketFormat.utcDateTime(receipt.createdAtUtc)))
         lines.append(.columns(label: text(lang, "receipt.terminal"), value: receipt.terminalId))
         lines.append(.separator())
-        appendReceiptFooter(&lines, lang, receipt)
+        appendReceiptFooter(&lines, lang, receipt, vatCodes(receipt))
         return document(lang, lines)
     }
 
@@ -258,28 +258,70 @@ enum TicketBuilder {
         if let destination = frozen.flatMap({ OrderDestination(rawValue: $0.destination) }) ?? order?.destination {
             lines.append(.columns(label: text(lang, "receipt.mode"), value: mode(lang, destination)))
         }
+        if let frozen { appendService(&lines, lang, frozen) }
         lines.append(.separator())
+        let codes = vatCodes(receipt)
         if frozen != nil {
-            appendFrozenLines(&lines, lang, receipt.lines ?? [])
+            appendFrozenLines(&lines, lang, receipt.lines ?? [], codes)
         } else {
             for item in order?.items ?? [] {
                 lines.append(.columns(label: "\(item.quantity)x \(item.productName)", value: TicketFormat.amount(item.totalTtcCents)))
             }
         }
         lines.append(.separator())
-        appendReceiptFooter(&lines, lang, receipt)
+        appendReceiptFooter(&lines, lang, receipt, codes)
         return lines
     }
 
-    /// Totaux, ventilation TVA et signature : fin commune du ticket et de son repli.
-    private static func appendReceiptFooter(_ lines: inout [TicketLine], _ lang: String, _ receipt: TicketReceipt) {
+    /// Table (sur place), couverts et serveur figés au paiement.
+    private static func appendService(_ lines: inout [TicketLine], _ lang: String, _ context: ReceiptContext) {
+        if context.destination == OrderDestination.eatIn.rawValue, !isBlank(context.tableNumber) {
+            lines.append(.columns(label: text(lang, "receipt.table"), value: context.tableNumber))
+        }
+        if let covers = context.covers, covers > 0 { lines.append(.columns(label: text(lang, "receipt.covers"), value: "\(covers)")) }
+        if !isBlank(context.operatorName) { lines.append(.columns(label: text(lang, "receipt.server"), value: context.operatorName)) }
+    }
+
+    /// Totaux, règlements, ventilation TVA et extrait de signature : fin commune du ticket et de son repli.
+    private static func appendReceiptFooter(_ lines: inout [TicketLine], _ lang: String, _ receipt: TicketReceipt, _ codes: [Decimal: String]) {
         lines.append(.columns(label: text(lang, "receipt.total_ttc"), value: TicketFormat.amount(receipt.totalTtcCents)))
         lines.append(.columns(label: text(lang, "receipt.total_ht"), value: TicketFormat.amount(receipt.totalHtCents)))
+        if let tenders = receipt.tenders, !tenders.isEmpty {
+            lines.append(.separator())
+            lines.append(.text(text(lang, "receipt.payments"), bold: true))
+            for tender in tenders {
+                lines.append(.columns(label: paymentLabel(lang, tender.method), value: TicketFormat.amount(tender.amountCents)))
+                if tender.changeCents > 0 { lines.append(.columns(label: text(lang, "receipt.change"), value: TicketFormat.amount(tender.changeCents))) }
+            }
+        }
         lines.append(.separator())
         lines.append(.text(text(lang, "receipt.vat_breakdown"), bold: true))
-        lines.append(.text(receipt.taxBreakdownJson))
-        lines.append(.text(text(lang, "receipt.fiscal_signature"), bold: true))
-        lines.append(.text(receipt.signatureHash))
+        let ht = rateAmounts(receipt.htBreakdownJson ?? "")
+        for (rate, vat) in rateAmounts(receipt.taxBreakdownJson).sorted(by: { $0.key < $1.key }) {
+            let base = ht[rate]
+            let label = text(lang, base == nil ? "receipt.vat_rate" : "receipt.vat_line",
+                             ["code": codes[rate] ?? "", "rate": TicketFormat.rate(rate), "base": base.map(TicketFormat.amount) ?? ""])
+            lines.append(.columns(label: label, value: TicketFormat.amount(vat)))
+        }
+        // Extrait de la signature : la signature complète reste dans la base et se vérifie par la chaîne fiscale.
+        lines.append(.columns(label: text(lang, "receipt.fiscal_signature"), value: String(receipt.signatureHash.prefix(6))))
+    }
+
+    /// Lettre de TVA par taux (A pour le plus bas), sur les taux de la ventilation et des lignes figées.
+    private static func vatCodes(_ receipt: TicketReceipt) -> [Decimal: String] {
+        let rates = Set(rateAmounts(receipt.taxBreakdownJson).keys).union((receipt.lines ?? []).map { lineRate($0) }).sorted()
+        return Dictionary(uniqueKeysWithValues: rates.enumerated().map { ($1, String(UnicodeScalar(UInt8(65 + $0)))) })
+    }
+
+    /// `{"10":309,"5.5":52}` → montant par taux ; JSON vide ou invalide = aucun taux.
+    private static func rateAmounts(_ json: String) -> [Decimal: Int] {
+        var result: [Decimal: Int] = [:]
+        for (key, cents) in jsonDictionary(json) { if let rate = invariantDecimal(key) { result[rate] = cents } }
+        return result
+    }
+
+    private static func lineRate(_ line: TicketReceiptLine) -> Decimal {
+        Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
     }
 
     private static func appendHeader(_ lines: inout [TicketLine], _ settings: TicketSettings?, _ context: TicketContext) {
@@ -417,21 +459,20 @@ enum TicketBuilder {
         text(lang, destination == .takeaway ? "receipt.mode_takeaway" : "receipt.mode_eat_in")
     }
 
-    private static func appendFrozenLines(_ lines: inout [TicketLine], _ lang: String, _ frozen: [TicketReceiptLine]) {
+    private static func appendFrozenLines(_ lines: inout [TicketLine], _ lang: String, _ frozen: [TicketReceiptLine], _ codes: [Decimal: String]) {
         // Paiement par article : seules les lignes choisies figurent, avec la part payée (« 1/3 Bordeaux », « 2 x Entrecôte »).
         let byItem = frozen.contains { $0.paidQuantity != 0 }
         for line in frozen.sorted(by: { $0.lineNumber < $1.lineNumber }) {
             if byItem {
                 guard line.coveredTtcCents != 0 else { continue }
                 let share = line.sharedBy > 1 ? "\(line.paidQuantity)/\(line.sharedBy) " : "\(line.paidQuantity) x "
-                lines.append(.columns(label: share + line.label, value: TicketFormat.amount(line.coveredTtcCents)))
+                lines.append(.columns(label: share + line.label, value: "\(TicketFormat.amount(line.coveredTtcCents)) \(codes[lineRate(line)] ?? "")"))
                 if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
                 continue
             }
-            lines.append(.columns(label: "\(line.quantity)x \(line.label)", value: TicketFormat.amount(line.lineTtcCents)))
+            lines.append(.columns(label: "\(line.quantity)x \(line.label)", value: "\(TicketFormat.amount(line.lineTtcCents)) \(codes[lineRate(line)] ?? "")"))
             if !line.details.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { lines.append(.text(line.details)) }
-            let rate = Decimal(string: line.taxRatePercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
-            lines.append(.text("\(TicketFormat.amount(line.unitPriceCents)) x \(line.quantity), \(TicketFormat.rate(rate)) %"))
+            if abs(line.quantity) > 1 { lines.append(.text("  \(TicketFormat.amount(line.unitPriceCents)) x \(abs(line.quantity))")) }
             let percent = Decimal(string: line.discountPercent, locale: Locale(identifier: "en_US_POSIX")) ?? 0
             if !line.isComp, percent > 0 || line.discountAmountCents > 0 {
                 let pct = percent > 0 ? " -\(TicketFormat.rate(percent)) %" : ""

@@ -59,6 +59,7 @@ struct ReceiptV2ReferenceTests {
             let vatNumber: String
             let softwareVersion: String
             let certificateNumber: String
+            let covers: Int
         }
         struct SignedReceipt: Decodable {
             let previousHash: String
@@ -119,7 +120,7 @@ struct ReceiptV2ReferenceTests {
         let context = ReceiptContext(
             tableNumber: r.context.tableNumber, destination: r.context.destination, operatorName: r.context.operatorName,
             companyName: r.context.companyName, addressLines: r.context.addressLines, siret: r.context.siret, vatNumber: r.context.vatNumber,
-            softwareVersion: r.context.softwareVersion, certificateNumber: r.context.certificateNumber
+            softwareVersion: r.context.softwareVersion, certificateNumber: r.context.certificateNumber, covers: r.context.covers
         )
         #expect(context.json == r.contextJson)
         let signed = ReceiptSignatureV2(

@@ -40,8 +40,18 @@ struct TicketReceipt: Codable, Equatable, Sendable {
     var hashVersion: Int?
     var contextJson: String?
     var lines: [TicketReceiptLine]?
+    /// HT par taux (`{"10":909}`) ; absent des premiers reçus : la ventilation n'imprime alors que la TVA.
+    var htBreakdownJson: String? = nil
+    var tenders: [TicketTender]? = nil
 
     var context: ReceiptContext? { contextJson.flatMap { try? JSONDecoder().decode(ReceiptContext.self, from: Data($0.utf8)) } }
+}
+
+/// Règlement imprimé (`PaymentTenders`) ; `method` = valeur de `PaymentMethod`.
+struct TicketTender: Codable, Equatable, Sendable {
+    var method: Int
+    var amountCents: Int
+    var changeCents: Int
 }
 
 /// Ligne figée imprimée ; le taux est une chaîne décimale.
