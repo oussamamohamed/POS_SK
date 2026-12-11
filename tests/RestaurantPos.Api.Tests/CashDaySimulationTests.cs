@@ -123,7 +123,7 @@ public class CashDaySimulationTests : IClassFixture<PosApiApplicationFactory>
         termAlerts.Count(a => a.GetProperty("ruleType").GetString() == AlertRuleTypes.CashVariance).Should().Be(1);
         termAlerts.Where(a => a.GetProperty("ruleType").GetString() == AlertRuleTypes.DiscountPercent).Should().BeEmpty("J5 annulée ne lève pas d'alerte remise");
         var voidsAlert = termAlerts.Single(a => a.GetProperty("ruleType").GetString() == AlertRuleTypes.VoidsCount);
-        JsonDocument.Parse(voidsAlert.GetProperty("detailJson").GetString()!).RootElement.GetProperty("count").GetInt32().Should().Be(3, "trois reçus annulés, une seule alerte dédupliquée");
+        JsonElement.Parse(voidsAlert.GetProperty("detailJson").GetString()!).GetProperty("count").GetInt32().Should().Be(3, "trois reçus annulés, une seule alerte dédupliquée");
 
         (await admin.PostAsJsonAsync("/api/fiscal/z-closure", new ZClosureRequest(term, Guid.NewGuid(), "Gérant"))).EnsureSuccessStatusCode();
         var summary = await admin.GetFromJsonAsync<JsonElement>($"/api/dashboard/daily-summary?terminalId={term}");

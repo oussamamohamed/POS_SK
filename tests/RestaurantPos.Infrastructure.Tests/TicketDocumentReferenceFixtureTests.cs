@@ -745,7 +745,7 @@ public class TicketDocumentReferenceFixtureTests
 
     // MARK: utilitaires
 
-    private static JsonElement ToElement(TicketDocument doc) => JsonDocument.Parse(TicketDocumentJson.Serialize(doc)).RootElement.Clone();
+    private static JsonElement ToElement(TicketDocument doc) => JsonElement.Parse(TicketDocumentJson.Serialize(doc));
 
     private static string Hex(byte[] bytes) => Convert.ToHexString(bytes).ToLowerInvariant();
 }

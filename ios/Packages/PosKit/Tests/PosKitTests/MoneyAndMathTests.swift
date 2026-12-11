@@ -239,7 +239,7 @@ struct ModifierSelectionTests {
         }
         #expect(selection.extraTotal == Money(cents: 450))
         #expect(selection.effectiveUnitPrice(base: product.price) == Money(cents: 2400))
-        #expect(selection.modifierLabels.contains { $0.hasPrefix("Cheddar (+2,50") })
+        #expect(selection.modifierLabels.contains { $0 == "Cheddar (+\(Money(cents: 250).formatted))" })
     }
 
     @Test func validationRequiresMandatoryGroups() throws {
