@@ -37,9 +37,9 @@ dotnet run --project src/RestaurantPos.Api
 ```
 
 - Le port 5000 est pris par AirPlay sur macOS : utilisez **5080**.
-- En build **Debug** (le défaut de `dotnet run`), l'API crée la base `restaurantpos.db` et la remplit de données de démonstration.
+- En build **Debug** (le défaut de `dotnet run`) et en environnement `Development`, l'API crée la base `restaurantpos.db` et la remplit de données de démonstration. Dans tout autre environnement, même en Debug, elle crée un seul administrateur sans PIN connu.
 - PIN de démonstration : `1234` responsable, `2468` serveuse, `5678` cuisine, `9999` admin.
-- `Jwt__Secret` est **indispensable** pour se connecter, même en développement (sans lui : « 'Jwt:Secret' is not configured »). La valeur ci-dessus est une clé de développement, à ne jamais utiliser en production.
+- `Jwt__Secret` est **indispensable** pour se connecter, même en développement (sans lui : « 'Jwt:Secret' is not configured »). La valeur ci-dessus est une clé de développement publiée dans le dépôt : l'API la refuse au démarrage hors `Development`.
 - Données plus riches : `ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/RestaurantPos.Api -- --seed-test-data`.
 - Ouvrez `http://localhost:5080` dans un navigateur.
 - Simulateur iPad : voir la section 7.
@@ -66,7 +66,7 @@ Tout se règle par variables d'environnement (`__` remplace `:`).
 |---|---|---|
 | `ASPNETCORE_ENVIRONMENT` | oui | `Production` en exploitation |
 | `ASPNETCORE_URLS` | oui | ex. `http://0.0.0.0:5080` pour écouter sur le réseau |
-| `Jwt__Secret` | **oui** | Clé de signature des sessions, 32 caractères minimum, secrète et propre au restaurant. Générer : `openssl rand -hex 32`. Ne pas commencer par `ProdSecretKey`. |
+| `Jwt__Secret` | **oui** | Clé de signature des sessions, 32 caractères minimum, secrète et propre au restaurant. Générer : `openssl rand -hex 32`. Refusés au démarrage : moins de 32 octets, préfixe `ProdSecretKey`, ou clé publiée dans le dépôt (docs, tests, CI). |
 | `Bootstrap__AdminPin` | recommandé | PIN de l'administrateur au **premier** démarrage, exactement 4 chiffres. Sans lui, un PIN est généré et écrit **une seule fois** dans le journal. À changer après la première connexion. |
 | `Backup__Passphrase` | **fortement recommandé** | Phrase de chiffrement des sauvegardes (8 caractères minimum). Sans elle, **aucune sauvegarde n'est faite** (avertissement au démarrage). **Conservez-la hors de la machine** : sans elle, une sauvegarde est illisible. |
 | `Backup__Path` | non | Dossier des sauvegardes (défaut `backups/`). Pointez vers un disque externe ou un dossier synchronisé. |
@@ -227,7 +227,7 @@ Par défaut, les sauvegardes sont sur **le même disque** que la base : une pann
 | Symptôme | Cause probable |
 |---|---|
 | Connexion impossible, erreur serveur | `Jwt__Secret` absent |
-| L'API refuse de démarrer en Production | `Jwt__Secret` vide ou commençant par `ProdSecretKey` ; `Bootstrap__AdminPin` pas à 4 chiffres |
+| L'API refuse de démarrer en Production | `Jwt__Secret` vide, de moins de 32 octets, commençant par `ProdSecretKey` ou publié dans le dépôt ; `Bootstrap__AdminPin` pas à 4 chiffres |
 | Aucun PIN ne fonctionne en Production | normal : pas de données de démo ; utilisez `Bootstrap__AdminPin` ou cherchez le PIN généré dans le journal du premier démarrage |
 | iPad ne voit pas le serveur | autre sous-réseau/VLAN, pare-feu sur le port 5080, ou autorisation « réseau local » refusée sur l'iPad ; saisissez l'IP à la main |
 | `401 device_not_paired` à l'encaissement | appareil non appairé ou révoqué : refaites l'appairage |

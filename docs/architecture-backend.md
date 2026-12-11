@@ -22,7 +22,7 @@ Jwt__Secret="<au moins 32 octets, propre à votre machine>" \
 dotnet run --project src/RestaurantPos.Api
 ```
 
-PIN de démonstration (amorcés par le seed de démo) : `1234` manager, `2468` serveur, `5678` cuisine, `9999` admin. `ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/RestaurantPos.Api -- --seed-test-data` amorce des données plus riches (voir aussi `scripts/seed_production_test_data.sh`).
+PIN de démonstration (amorcés en Development et Testing seulement) : `1234` manager, `2468` serveur, `5678` cuisine, `9999` admin. `ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/RestaurantPos.Api -- --seed-test-data` amorce des données plus riches (voir aussi `scripts/seed_production_test_data.sh`).
 
 ## Tests
 
@@ -71,7 +71,7 @@ Restauration : arrêter l'API, `Backup__Passphrase=… dotnet run --project src/
 
 ## Authentification
 
-Connexion opérateur par PIN → JWT (`Security/`), avec limitation des essais de PIN. `Jwt:Secret` est obligatoire hors Development. `BonjourAdvertiserService` (service hébergé) annonce le serveur sur le réseau local.
+Connexion opérateur par PIN → JWT (`Security/`), avec limitation des essais de PIN. Hors Development et Testing, l'API refuse de démarrer si `Jwt:Secret` est absent, fait moins de 32 octets ou est un secret publié dans le dépôt (`Program.JwtSecretProblem`, testé par `ProductionStartupGuardTests`). Les données de démonstration (PIN connus) ne sont amorcées qu'en Development et Testing d'un build Debug (`Program.ShouldSeedDemoData`) ; ailleurs, `BootstrapAdminAsync` crée un seul administrateur. `BonjourAdvertiserService` (service hébergé) annonce le serveur sur le réseau local.
 
 ## Contrat entre clients
 
