@@ -211,7 +211,7 @@
 ### Task 10 : Documentation, suivi, réception
 
 **Files :**
-- Modify : `docs/fiscal.md`, `docs/parite-dotnet-swift.md`, `docs/conformite/verification-2026-12-05.md` (section par article), `CLAUDE.md` (migrations jusqu'à V19, règle Fiscal : `ReceiptLineSelection`, signature version 3, fixture `line_selection_reference.json`), `docs/plans/2026-12-05-paiement-par-article-progress.md` (nouveau, mis à jour à chaque tâche), spec : statut « livré »
+- Modify : `docs/fiscal.md`, `docs/parite-dotnet-swift.md`, `docs/conformite/verification-2026-12-05.md` (section par article), `CLAUDE.md` (migrations jusqu'à V19, règle Fiscal : `ReceiptLineSelection`, signature version 3, fixture `line_selection_reference.json`), `docs/plans/archive/2026-12-05-paiement-par-article-progress.md` (nouveau, mis à jour à chaque tâche), spec : statut « livré »
 - Test : aucune nouvelle ; toutes les suites.
 
 - [ ] **Step 1 : relire** `docs/fiscal.md` : signature v3 et sélection documentées, notice à relire par l'organisme certificateur rappelée.

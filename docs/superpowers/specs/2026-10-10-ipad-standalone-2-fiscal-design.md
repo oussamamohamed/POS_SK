@@ -87,7 +87,7 @@ Le code de règlement de `LocalPaymentRepository` (`insertTender`, `paidCents`, 
 8. **UI** (`-UITestLocal`) : encaissement d'une table sans bandeau « non fiscal », configuration de la phrase et état de la dernière sauvegarde.
 9. **Suivi** : `CLAUDE.md` consigne que toute modification fiscale .NET impose de régénérer `fiscal_reference.json` et de reporter le changement dans `Local/` (nouvelle migration).
 
-Base de référence avant la première tâche : PosKit 335, UI 47. Suivi dans `docs/plans/ipad-standalone-2-progress.md`.
+Base de référence avant la première tâche : PosKit 335, UI 47. Suivi dans `docs/plans/archive/ipad-standalone-2-progress.md`.
 
 ## Risques
 

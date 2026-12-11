@@ -30,7 +30,7 @@ Manque (objet du lot) : chaînes `period_closures` / `archives` dans `verifyAllC
 - Nom de fichier écrit par l'app dans un dossier local : toujours passé par `SafeFileName.sanitized` (dernier composant, `[A-Za-z0-9_.-]`, jamais `.`/`..`).
 - iOS : après création d'un fichier Swift dans `ios/RestaurantPOS/`, lancer `cd ios && xcodegen generate` (ne jamais éditer le `.xcodeproj`). Pas de type nommé comme un type SwiftUI / Foundation (`Archive`, `Category`, `GridLayout`…). Corps de vue découpés en sous-vues. Ce lot ne touche pas l'appairage : pas de build `CODE_SIGNING_ALLOWED=NO` pour les tests UI.
 - Tests : `cd ios/Packages/PosKit && swift test` (suite complète avant chaque « fait » ; base : 521 tests, 73 suites). Tests UI (~8 min la suite) : seulement le nouveau test en tâche 9, toute la suite en tâche 10. `dotnet test RestaurantPos.slnx` une fois en tâche 10 (base 766 : Domain 69, Infrastructure 440, Api 257).
-- Après chaque tâche : mettre à jour `docs/plans/ipad-standalone-3d-progress.md` (statut, nombres de tests .NET / PosKit / UI, findings ouverts). Commits par `git add <fichiers>` explicites ; jamais `git add -f` sous `.superpowers`.
+- Après chaque tâche : mettre à jour `docs/plans/archive/ipad-standalone-3d-progress.md` (statut, nombres de tests .NET / PosKit / UI, findings ouverts). Commits par `git add <fichiers>` explicites ; jamais `git add -f` sous `.superpowers`.
 
 ## Review Focus
 
@@ -49,7 +49,7 @@ Manque (objet du lot) : chaînes `period_closures` / `archives` dans `verifyAllC
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository.swift` (`verifyChains()` l. 479-536, `verifyAllChains(now:)` l. 539-660)
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalChainVerificationTests.swift`
 - Modify: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalReportTests.swift` (`verifyChainsReturnsStructuredValidChains`, l. 143)
-- Create: `docs/plans/ipad-standalone-3d-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-3d-progress.md`
 
 **Interfaces:**
 - Consumes: `FiscalHashing.periodClosureHash(previousHash:terminalId:periodType:periodKey:totalTtcCents:totalHtCents:taxesJson:tendersJson:perpetualGrandTotalCents:periodEnd:) -> String`, `FiscalHashing.archiveHash(previousHash:periodType:periodKey:fileSha256:createdAt:) -> String`, `FiscalChainStatus(chain:terminalId:checkedCount:legacyCount:isValid:break:)`, `FiscalChainBreak(sequenceNumber:reference:kind:)`.
@@ -57,7 +57,7 @@ Manque (objet du lot) : chaînes `period_closures` / `archives` dans `verifyAllC
 
 - [ ] **Step 1: Créer le fichier de suivi**
 
-`docs/plans/ipad-standalone-3d-progress.md` :
+`docs/plans/archive/ipad-standalone-3d-progress.md` :
 
 ```markdown
 # iPad standalone 3d — suivi d'exécution (vérification et interface)
@@ -388,7 +388,7 @@ Expected: PASS (521 + 5 = 526 tests).
 Mettre la ligne 1 du suivi à « fait » avec le nombre de tests PosKit relevé.
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository+PeriodChains.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalChainVerificationTests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalReportTests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository+PeriodChains.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalChainVerificationTests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalReportTests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): vérification des chaînes de clôtures de période et d'archives (codes du .NET)"
 ```
 
@@ -499,7 +499,7 @@ Expected: PASS (528 tests).
 - [ ] **Step 5: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Fiscal.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalChainVerificationTests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Fiscal.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalChainVerificationTests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): JET CHAIN_BREAK_DETECTED à la vérification, comme le .NET"
 ```
 
@@ -690,7 +690,7 @@ Expected: PASS (529 tests).
 - [ ] **Step 6: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+PeriodClosures.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPeriodClosureAPITests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+PeriodClosures.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPeriodClosureAPITests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): refus de clôture et d'archive localisés FR/EN/AR"
 ```
 
@@ -784,7 +784,7 @@ Expected: PASS (531 tests).
 - [ ] **Step 5: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository+Archives.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalArchiveRepositoryTests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository+Archives.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalArchiveRepositoryTests.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "fix(ios): archive illisible en erreur lisible, voisin illisible en chain_break"
 ```
 
@@ -922,7 +922,7 @@ Expected: PASS (535 tests, dont `LocalizationTests`).
 - [ ] **Step 6: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Archives.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalArchiveAPITests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): fichier d'archive perdu récupéré (.tmp ou reconstruction contrôlée par SHA-256)"
 ```
 
@@ -1092,7 +1092,7 @@ Expected: PASS (538 tests).
 - [ ] **Step 5: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalFecExporter.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecReferenceTests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalFecExporter.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecReferenceTests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "perf(ios): FEC filtré par période en SQL, ordre des séquences et dates hors format couverts"
 ```
 
@@ -1316,7 +1316,7 @@ Expected: aucune erreur (l'appel `fiscal.exportFec(from:to:)` de l'écran passe 
 - [ ] **Step 6: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Core/Siren.swift ios/Packages/PosKit/Sources/PosKit/Networking/PosAPI.swift ios/Packages/PosKit/Sources/PosKit/Networking/HTTPPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Testing/InMemoryPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Fec.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecAPITests.swift ios/Packages/PosKit/Tests/PosKitTests/NetworkingTests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Core/Siren.swift ios/Packages/PosKit/Sources/PosKit/Networking/PosAPI.swift ios/Packages/PosKit/Sources/PosKit/Networking/HTTPPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Testing/InMemoryPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Fec.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecAPITests.swift ios/Packages/PosKit/Tests/PosKitTests/NetworkingTests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): FEC avec SIREN validé et société journalisée ; charge utile FEC_EXPORTED fixée"
 ```
 
@@ -1653,7 +1653,7 @@ Expected: aucune erreur.
 - [ ] **Step 6: Suivi et commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Core/SafeFileName.swift ios/Packages/PosKit/Sources/PosKit/Networking/PosAPI.swift ios/Packages/PosKit/Sources/PosKit/Networking/HTTPPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Testing/InMemoryPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Stores/OperationsStores.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalStoreTests.swift ios/Packages/PosKit/Tests/PosKitTests/StoreTests.swift ios/Packages/PosKit/Tests/PosKitTests/NetworkingTests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Core/SafeFileName.swift ios/Packages/PosKit/Sources/PosKit/Networking/PosAPI.swift ios/Packages/PosKit/Sources/PosKit/Networking/HTTPPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Testing/InMemoryPosAPI.swift ios/Packages/PosKit/Sources/PosKit/Stores/OperationsStores.swift ios/Packages/PosKit/Sources/PosKit/Resources/en.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/fr.lproj/Localizable.strings ios/Packages/PosKit/Sources/PosKit/Resources/ar.lproj/Localizable.strings ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalStoreTests.swift ios/Packages/PosKit/Tests/PosKitTests/StoreTests.swift ios/Packages/PosKit/Tests/PosKitTests/NetworkingTests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): partage du ZIP d'archive, verdict conservé, plafond de taille et noms de fichiers sûrs"
 ```
 
@@ -2263,7 +2263,7 @@ Expected: PASS (`everyAppCatalogKeyIsTranslated` couvre les 18 nouvelles clés e
 Relever dans le suivi le nombre de tests UI lancés (3) et leur résultat.
 
 ```bash
-git add ios/RestaurantPOS/Features/Fiscal/FiscalArchiveCards.swift ios/RestaurantPOS/Features/Fiscal/FiscalScreen.swift ios/RestaurantPOS/Resources/Localizable.xcstrings ios/RestaurantPOSUITests/StandaloneUITests.swift docs/plans/ipad-standalone-3d-progress.md
+git add ios/RestaurantPOS/Features/Fiscal/FiscalArchiveCards.swift ios/RestaurantPOS/Features/Fiscal/FiscalScreen.swift ios/RestaurantPOS/Resources/Localizable.xcstrings ios/RestaurantPOSUITests/StandaloneUITests.swift docs/plans/archive/ipad-standalone-3d-progress.md
 git commit -m "feat(ios): section Fiscal autonome (chaînes lisibles, partage d'archive, verdict, société, SIREN) et test UI"
 ```
 
@@ -2275,7 +2275,7 @@ git commit -m "feat(ios): section Fiscal autonome (chaînes lisibles, partage d'
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift »)
 - Modify: `ios/README.md` (l. 107 et 109)
 - Modify: `docs/fiscal.md` (§ 5.1)
-- Modify: `docs/plans/ipad-standalone-3d-progress.md`, `docs/plans/ipad-standalone-3-progress.md`
+- Modify: `docs/plans/archive/ipad-standalone-3d-progress.md`, `docs/plans/archive/ipad-standalone-3-progress.md`
 
 **Interfaces:**
 - Consumes: tout le lot.
@@ -2329,7 +2329,7 @@ Expected: `✔ Rapport` (toute la suite UI, ~8 min) ; relever le nombre de tests
 
 - [ ] **Step 4: Suivis**
 
-`docs/plans/ipad-standalone-3d-progress.md` : toutes les lignes à « fait » avec les comptes, puis ajouter :
+`docs/plans/archive/ipad-standalone-3d-progress.md` : toutes les lignes à « fait » avec les comptes, puis ajouter :
 
 ```markdown
 Vérification finale (tâche 10) : `dotnet test RestaurantPos.slnx` <n>/<n>, `swift test` <n>/<n>, tests UI <n>/<n>.
@@ -2339,7 +2339,7 @@ Reports explicites (hors 3d) : en mode serveur, les refus de clôture restent le
 Risques pour l'expert-comptable : dates d'écriture au jour UTC ; 580000 à deux libellés ; 411000 (chambre) seulement dans le FEC iPad ; 468600 (pourboires).
 ```
 
-`docs/plans/ipad-standalone-3-progress.md` : ajouter une ligne au tableau
+`docs/plans/archive/ipad-standalone-3-progress.md` : ajouter une ligne au tableau
 
 ```markdown
 | Lots 3a-3d : clôtures de période, archives, FEC, vérification et interface (`ipad-standalone-3{a,b,c,d}-progress.md`) | fait | <n> | <n> | <n> | aucun |
@@ -2350,7 +2350,7 @@ et remplacer la ligne `Reste : FEC et export par partage, écrans d'annulation d
 - [ ] **Step 5: Commit**
 
 ```bash
-git add CLAUDE.md ios/README.md docs/fiscal.md docs/plans/ipad-standalone-3d-progress.md docs/plans/ipad-standalone-3-progress.md
+git add CLAUDE.md ios/README.md docs/fiscal.md docs/plans/archive/ipad-standalone-3d-progress.md docs/plans/archive/ipad-standalone-3-progress.md
 git commit -m "docs: lot 3d fait (vérification des chaînes, section Fiscal autonome), sous-projet 3 terminé"
 ```
 

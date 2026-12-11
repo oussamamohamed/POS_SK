@@ -75,13 +75,13 @@ Tout est sous `ios/Packages/PosKit/`.
 | `Sources/PosKit/Local/LocalSeeder.swift`, `LocalFloorRepository.swift`, `LocalPosAPI+Staff.swift` | (modifiés) mode d'amorçage, réglages initiaux, validation du PIN partagée. |
 | `Sources/PosKit/Local/LocalPosAPI+Unsupported.swift` | (modifié) retire les stubs portés. |
 | `Tests/PosKitTests/Local/*.swift` | Un fichier de tests par tâche. |
-| `docs/plans/ipad-standalone-1d-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
+| `docs/plans/archive/ipad-standalone-1d-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
 
 ## Conventions pour toutes les tâches
 
 - Les commandes `swift` se lancent depuis `ios/Packages/PosKit`. **`swift test --filter` porte sur les noms de types Swift** (ex. `--filter LocalPrinterTests`). La suite complète (`swift test`) fait foi.
 - Base de référence avant ce plan (`main`) : **288 tests PosKit passent**. Totaux attendus cumulés à la fin de chaque tâche : T1 294 · T2 295 · T3 300 · T4 305 · T5 312 · T6 318 · T7 325.
-- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/ipad-standalone-1d-progress.md`, commit.
+- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/archive/ipad-standalone-1d-progress.md`, commit.
 - Commits au style du dépôt : `feat(ios-local): …`, en français, avec le trailer de co-signature de la session.
 - Les tests de Happy Hour partent d'une base de démonstration : ils commencent par supprimer les plannings existants (`clearSchedules`) pour ne pas dépendre de l'amorçage.
 
@@ -98,7 +98,7 @@ Tout est sous `ios/Packages/PosKit/`.
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Unsupported.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalClockTestSupport.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPinGuardTests.swift`
-- Create: `docs/plans/ipad-standalone-1d-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-1d-progress.md`
 
 **Interfaces:**
 - Consumes (plans 1a-1c) : `SQLiteDatabase`, `SQLRow`, `SQLValue`, `SQLDate`, `LocalMigrator.steps`, `LocalPosAPI` (`login`, `voidHeldOrder`), `APIError.rateLimited`.
@@ -118,7 +118,7 @@ cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run"
 ```
 Expected: `main` ; `Test run with 288 tests … passed`. Créer ensuite la branche de travail : `git switch -c feat/ipad-standalone-1d`.
 
-Créer `docs/plans/ipad-standalone-1d-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-1d-progress.md` :
 ```markdown
 # iPad standalone 1d — suivi d'exécution
 
@@ -571,10 +571,10 @@ Expected: `Test run with 6 tests … passed`, aucun avertissement.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `294 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 1 `fait`, PosKit `294`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 1 `fait`, PosKit `294`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): migration v4, horloge injectable et verrouillage des PIN persistant"
 ```
 
@@ -718,10 +718,10 @@ Expected: tous les tests passent. Si un test existant échoue parce qu'il suppos
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `295 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 2 `fait`, PosKit `295`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 2 `fait`, PosKit `295`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): terminal fixe T01 pour les reçus, retraits et mises en attente"
 ```
 
@@ -890,10 +890,10 @@ Expected: `Test run with 5 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `300 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 3 `fait`, PosKit `300`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 3 `fait`, PosKit `300`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): busy_timeout, synchronous FULL, sauvegarde cohérente et emplacement protégé de la base"
 ```
 
@@ -1152,10 +1152,10 @@ Expected: `Test run with 5 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `305 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 4 `fait`, PosKit `305`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 4 `fait`, PosKit `305`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): configuration des imprimantes sur SQLite (sans impression directe)"
 ```
 
@@ -1620,10 +1620,10 @@ Expected: `Test run with 7 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `312 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 5 `fait`, PosKit `312`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 5 `fait`, PosKit `312`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): plannings et règles Happy Hour sur SQLite"
 ```
 
@@ -1994,10 +1994,10 @@ Expected: `Test run with 6 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `318 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` (tâche 6 `fait`, PosKit `318`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` (tâche 6 `fait`, PosKit `318`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): Happy Hour (statut, grille tarifaire, dérogations de responsable) sur SQLite"
 ```
 
@@ -2350,7 +2350,7 @@ cd ../../.. && dotnet build RestaurantPos.slnx 2>&1 | tail -3
 ```
 Expected: `Test run with 325 tests … passed`, aucun avertissement ; `dotnet build` réussi (aucun fichier .NET modifié).
 
-Mettre à jour `docs/plans/ipad-standalone-1d-progress.md` : tâche 7 `fait`, PosKit `325`, puis ajouter la section suivante :
+Mettre à jour `docs/plans/archive/ipad-standalone-1d-progress.md` : tâche 7 `fait`, PosKit `325`, puis ajouter la section suivante :
 ```markdown
 Conditions d'entrée du plan 1e (application SwiftUI : le mode devient sélectionnable) :
 1. Choix « Serveur / Autonome » au premier lancement, mémorisé ; `AppEnvironment.makeModel` construit `AppModel(api: LocalPosAPI(path: LocalDatabaseLocation.defaultURL().path, seed: .blank))` en mode autonome.
@@ -2365,7 +2365,7 @@ Restent ouverts (sous-projet 2) : clôture d'une commande à solde nul, `chargeR
 ```
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md CLAUDE.md docs/plans/ipad-standalone-1d-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md CLAUDE.md docs/plans/archive/ipad-standalone-1d-progress.md
 git commit -m "feat(ios-local): réseau autonome, base vierge, première configuration et documentation du plan 1d"
 ```
 

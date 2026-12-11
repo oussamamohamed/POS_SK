@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6, SwiftUI, XcodeGen, XCUITest, Swift Testing (package `PosKit`). Aucune dépendance nouvelle.
 
-**Spec:** `docs/superpowers/specs/2026-10-06-ipad-standalone-design.md` (sous-projet 1 « Socle local », condition de sortie : « Parcours table complet en mode autonome (tests UI adaptés) »). Suite du plan 1d (`docs/superpowers/plans/2026-10-08-ipad-standalone-1d-imprimantes-happy-hour-durcissement.md`, mergé dans `main`) dont la section « Conditions d'entrée du plan 1e » (`docs/plans/ipad-standalone-1d-progress.md`) est reprise ici. **Ce plan se base sur `main`** (329 tests PosKit).
+**Spec:** `docs/superpowers/specs/2026-10-06-ipad-standalone-design.md` (sous-projet 1 « Socle local », condition de sortie : « Parcours table complet en mode autonome (tests UI adaptés) »). Suite du plan 1d (`docs/superpowers/plans/2026-10-08-ipad-standalone-1d-imprimantes-happy-hour-durcissement.md`, mergé dans `main`) dont la section « Conditions d'entrée du plan 1e » (`docs/plans/archive/ipad-standalone-1d-progress.md`) est reprise ici. **Ce plan se base sur `main`** (329 tests PosKit).
 
 ## Global Constraints
 
@@ -59,7 +59,7 @@ Entrées ou pannes que la spec implique mais qu'aucun test nominal n'exerce ; ch
 | `ios/RestaurantPOSUITests/PosUITestCase.swift` | (modifié) `launchStandalone`. |
 | `ios/RestaurantPOSUITests/StandaloneUITests.swift` | Tests UI du mode autonome. |
 | `ios/Packages/PosKit/Tests/PosKitTests/AppModeTests.swift`, `Local/LocalStandaloneModeTests.swift` | Tests PosKit de la tâche 1. |
-| `docs/plans/ipad-standalone-1e-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
+| `docs/plans/archive/ipad-standalone-1e-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
 
 ## Conventions pour toutes les tâches
 
@@ -74,7 +74,7 @@ Entrées ou pannes que la spec implique mais qu'aucun test nominal n'exerce ; ch
   ```bash
   xcodebuild test -project RestaurantPOS.xcodeproj -scheme RestaurantPOS -destination 'platform=iOS Simulator,name=iPad Pro 13-inch (M5)' -derivedDataPath build/DerivedData -only-testing:RestaurantPOSUITests/<Classe> 2>&1 | grep -E "Test Case .*(passed|failed)|error:|\*\* TEST"
   ```
-- Chaque tâche se termine par : suite PosKit verte, build de l'application sans avertissement, mise à jour de `docs/plans/ipad-standalone-1e-progress.md`, commit.
+- Chaque tâche se termine par : suite PosKit verte, build de l'application sans avertissement, mise à jour de `docs/plans/archive/ipad-standalone-1e-progress.md`, commit.
 - Commits au style du dépôt : `feat(ios): …`, en français, avec le trailer de co-signature de la session.
 - Ajout de clés de localisation : toujours par le script Python des tâches (il conserve le formatage du fichier : `json.dumps(indent=2, ensure_ascii=False)` suivi d'un saut de ligne, nouvelles clés en fin de liste).
 
@@ -88,7 +88,7 @@ Entrées ou pannes que la spec implique mais qu'aucun test nominal n'exerce ; ch
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Setup.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/AppModeTests.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalStandaloneModeTests.swift`
-- Create: `docs/plans/ipad-standalone-1e-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-1e-progress.md`
 
 **Interfaces:**
 - Consumes (plans 1a-1d) : `LocalPosAPI.init(path:seed:clock:calendar:)`, `LocalPosAPI.standaloneTerminalId`, `needsSetup()`, `completeFirstRun(_:)`, `PairResponse`, `DeviceCredentials`.
@@ -107,7 +107,7 @@ cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run"
 ```
 Expected: `main` ; `Test run with 329 tests … passed`. Créer ensuite la branche de travail : `git switch -c feat/ipad-standalone-1e`.
 
-Créer `docs/plans/ipad-standalone-1e-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-1e-progress.md` :
 ```markdown
 # iPad standalone 1e — suivi d'exécution
 
@@ -275,10 +275,10 @@ Expected: tous les tests passent (les tests existants `LocalSetupTests` restent 
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warning:"` → Expected: `335 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1e-progress.md` (tâche 1 `fait`, PosKit `335`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1e-progress.md` (tâche 1 `fait`, PosKit `335`).
 
 ```bash
-git add ios/Packages/PosKit docs/plans/ipad-standalone-1e-progress.md
+git add ios/Packages/PosKit docs/plans/archive/ipad-standalone-1e-progress.md
 git commit -m "feat(ios-local): mode de fonctionnement, identité du poste autonome et ouverture de production"
 ```
 
@@ -884,10 +884,10 @@ Run (non-régression des parcours serveur, depuis `ios/`) : tests UI de `Session
 
 - [ ] **Step 8: Suivi, commit**
 
-Mettre à jour `docs/plans/ipad-standalone-1e-progress.md` (tâche 2 `fait`, PosKit `335`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1e-progress.md` (tâche 2 `fait`, PosKit `335`).
 
 ```bash
-git add ios/RestaurantPOS ios/Packages/PosKit docs/plans/ipad-standalone-1e-progress.md
+git add ios/RestaurantPOS ios/Packages/PosKit docs/plans/archive/ipad-standalone-1e-progress.md
 git commit -m "feat(ios): choix Serveur/Autonome, instance unique de la base locale et aiguillage de l'application"
 ```
 
@@ -1057,10 +1057,10 @@ Run : `cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run|error:|warn
 
 - [ ] **Step 4: Suivi, commit**
 
-Mettre à jour `docs/plans/ipad-standalone-1e-progress.md` (tâche 3 `fait`, PosKit `335`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1e-progress.md` (tâche 3 `fait`, PosKit `335`).
 
 ```bash
-git add ios/RestaurantPOS docs/plans/ipad-standalone-1e-progress.md
+git add ios/RestaurantPOS docs/plans/archive/ipad-standalone-1e-progress.md
 git commit -m "feat(ios): écran de première configuration du mode autonome"
 ```
 
@@ -1073,7 +1073,7 @@ git commit -m "feat(ios): écran de première configuration du mode autonome"
 - Create: `ios/RestaurantPOSUITests/StandaloneUITests.swift`
 - Modify: `ios/README.md`
 - Modify: `CLAUDE.md`
-- Modify: `docs/plans/ipad-standalone-1e-progress.md`
+- Modify: `docs/plans/archive/ipad-standalone-1e-progress.md`
 
 **Interfaces:**
 - Consumes (tâches 2-3) : modes de test `-UITestLocal`, `-UITestLocalBlank`, `-UITestModeChoice` ; identifiants `mode.server`, `mode.standalone`, `setup.*`, `standalone.banner`, `lock.standalone`, `pin.*`, `nav.*`, `header.operator`, `pairing.code` ; helpers `PosUITestCase` (`tap`, `assertExists`, `assertNotExists`, `element`, `label`, `waitLabel`, `waitToast`, `typePin`, `addProduct`).
@@ -1270,7 +1270,7 @@ par :
 
 - [ ] **Step 6: Suivi, conditions d'entrée du sous-projet 2, commit**
 
-Mettre à jour `docs/plans/ipad-standalone-1e-progress.md` : tâche 4 `fait`, PosKit `335`, tests UI (nombre relevé à l'étape 4), puis ajouter la section suivante :
+Mettre à jour `docs/plans/archive/ipad-standalone-1e-progress.md` : tâche 4 `fait`, PosKit `335`, tests UI (nombre relevé à l'étape 4), puis ajouter la section suivante :
 ```markdown
 Sous-projet 1 « Socle local » : terminé (conditions de sortie : parcours table complet en mode autonome, `testFullTableJourneyWorksOnTheLocalBackend`).
 
@@ -1284,7 +1284,7 @@ Conditions d'entrée du sous-projet 2 (fiscal NF525) :
 ```
 
 ```bash
-git add ios docs/plans/ipad-standalone-1e-progress.md CLAUDE.md
+git add ios docs/plans/archive/ipad-standalone-1e-progress.md CLAUDE.md
 git commit -m "test(ios): tests UI du mode autonome et documentation du plan 1e"
 ```
 

@@ -74,13 +74,13 @@ Tout est sous `ios/Packages/PosKit/`.
 | `Sources/PosKit/Local/LocalSeeder.swift` | (modifié) chambres de démonstration. |
 | `Sources/PosKit/Local/LocalPosAPI+Unsupported.swift` | (modifié) retire les stubs portés. |
 | `Tests/PosKitTests/Local/*.swift` | Un fichier de tests par tâche. |
-| `docs/plans/ipad-standalone-1c-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
+| `docs/plans/archive/ipad-standalone-1c-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
 
 ## Conventions pour toutes les tâches
 
 - Les commandes `swift` se lancent depuis `ios/Packages/PosKit`. **`swift test --filter` porte sur les noms de types Swift** (ex. `--filter LocalPaymentTests`). La suite complète (`swift test`) fait foi.
 - Base de référence avant ce plan (branche du plan 1b) : **244 tests PosKit passent**. Totaux attendus cumulés à la fin de chaque tâche : T1 251 · T2 252 · T3 259 · T4 266 · T5 273 · T6 277.
-- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/ipad-standalone-1c-progress.md`, commit.
+- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/archive/ipad-standalone-1c-progress.md`, commit.
 - Commits au style du dépôt : `feat(ios-local): …`, en français, avec le trailer de co-signature de la session.
 
 ---
@@ -97,7 +97,7 @@ Tout est sous `ios/Packages/PosKit/`.
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI.swift`
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Unsupported.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPaymentStoreTests.swift`
-- Create: `docs/plans/ipad-standalone-1c-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-1c-progress.md`
 
 **Interfaces:**
 - Consumes (plans 1a/1b) : `SQLiteDatabase`, `SQLRow`, `SQLValue`, `LocalMigrator.steps`, `LocalOrderRepository`, `LocalOrderStatus`, `LocalFloorRepository`, modèles `HeldOrder`, `HotelRoom`, `PaymentMethod`, `OrderDestination`, `Money`, `ActiveOrder`, `OrderLine`.
@@ -118,7 +118,7 @@ cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run"
 ```
 Expected: `feat/ipad-standalone-1b` ; `Test run with 244 tests … passed`. Créer ensuite la branche de travail : `git switch -c feat/ipad-standalone-1c`.
 
-Créer `docs/plans/ipad-standalone-1c-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-1c-progress.md` :
 ```markdown
 # iPad standalone 1c — suivi d'exécution
 
@@ -667,10 +667,10 @@ Expected: `Test run with 7 tests … passed`, aucun avertissement.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `251 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` (tâche 1 `fait`, PosKit `251`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` (tâche 1 `fait`, PosKit `251`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): migration v3 et dépôts règlements, mise en attente et chambres"
 ```
 
@@ -847,10 +847,10 @@ Expected: tous les tests passent (la connexion garde son comportement : `fiveFai
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `252 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` (tâche 2 `fait`, PosKit `252`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` (tâche 2 `fait`, PosKit `252`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): garde de statut des commandes et compteur d'échecs de PIN partagé"
 ```
 
@@ -1095,10 +1095,10 @@ Expected: `Test run with 7 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `259 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` (tâche 3 `fait`, PosKit `259`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` (tâche 3 `fait`, PosKit `259`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): paiement des tables non fiscal, en plusieurs fois, avec pourboire"
 ```
 
@@ -1364,10 +1364,10 @@ Expected: `Test run with 7 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `266 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` (tâche 4 `fait`, PosKit `266`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` (tâche 4 `fait`, PosKit `266`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): comptoir, mise en attente, rappel et annulation sur PIN superviseur"
 ```
 
@@ -1602,10 +1602,10 @@ Expected: `Test run with 7 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `273 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` (tâche 5 `fait`, PosKit `273`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` (tâche 5 `fait`, PosKit `273`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): encaissement au comptoir (retrait, titres-restaurant, avoir) sans écriture avant validation"
 ```
 
@@ -1787,10 +1787,10 @@ cd ../../.. && dotnet build RestaurantPos.slnx 2>&1 | tail -3
 ```
 Expected: `Test run with 277 tests … passed`, aucun avertissement ; `dotnet build` réussi (aucun fichier .NET modifié).
 
-Mettre à jour `docs/plans/ipad-standalone-1c-progress.md` : tâche 6 `fait`, PosKit `277`, puis ajouter la section suivante :
+Mettre à jour `docs/plans/archive/ipad-standalone-1c-progress.md` : tâche 6 `fait`, PosKit `277`, puis ajouter la section suivante :
 ```markdown
 Conditions d'entrée du plan 1d (le mode devient sélectionnable : ces points ne sont plus « sans visiteur ») :
-1. Verrouillage des PIN persistant (aujourd'hui en mémoire : relancer l'app remet le compteur à zéro) — reprendre `docs/plans/ipad-standalone-1a-progress.md`.
+1. Verrouillage des PIN persistant (aujourd'hui en mémoire : relancer l'app remet le compteur à zéro) — reprendre `docs/plans/archive/ipad-standalone-1a-progress.md`.
 2. Pas de comptes ni d'identité de démonstration sur une installation réelle (PIN 1234 et 9999, SIRET de démo, chambres de démo) : création d'un responsable et de l'identité de l'établissement au premier lancement.
 3. Une seule instance SQLite par fichier, `sqlite3_busy_timeout`, protection de fichier iOS, sauvegarde sûre avec le mode WAL.
 4. Le terminal autonome s'appelle `T01` : les numéros de reçu `NF-T01-…` et de retrait `#A-…` en dépendent.
@@ -1798,7 +1798,7 @@ Conditions d'entrée du plan 1d (le mode devient sélectionnable : ces points ne
 ```
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md docs/plans/ipad-standalone-1c-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md docs/plans/archive/ipad-standalone-1c-progress.md
 git commit -m "feat(ios-local): facturation sur chambre d'hôtel et documentation du plan 1c"
 ```
 

@@ -58,6 +58,10 @@ public partial class Program
             WebRootPath = "wwwroot"
         });
 
+        // Dépôt public : hors Development/Testing, refuser de démarrer sans un secret JWT privé (avant toute requête).
+        if (!IsDemoEnvironment(builder.Environment) && JwtSecretProblem(builder.Configuration["Jwt:Secret"]) is { } jwtProblem)
+            throw new InvalidOperationException($"'Jwt:Secret' refusé hors Development : {jwtProblem}. Définir Jwt__Secret (32 octets ou plus, propre à l'installation).");
+
         // Core & Persistence Services
         // SQLite partout, tests compris (la fabrique de test donne un fichier temporaire).
         var dbConnection = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -161,11 +165,10 @@ public partial class Program
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
+                // Hors Development/Testing, le secret a été validé au démarrage (JwtSecretProblem).
                 var secret = builder.Configuration["Jwt:Secret"];
-                if (string.IsNullOrWhiteSpace(secret) || (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing") && secret.StartsWith("ProdSecretKey", StringComparison.OrdinalIgnoreCase)))
+                if (string.IsNullOrWhiteSpace(secret))
                 {
-                    if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing"))
-                        throw new InvalidOperationException("'Jwt:Secret' must be securely configured via environment variable in non-development environments.");
                     // Pas de clé publique en repli : une clé aléatoire par démarrage ne permet de forger aucun jeton.
                     secret = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
                 }
@@ -655,30 +658,29 @@ public partial class Program
         app.MapHub<PosHub>("/hubs/pos");
         app.MapHub<RestaurantPos.Api.Hubs.KitchenHub>("/hubs/kitchen");
 
-#if DEBUG
-        // Seed Initial Master Data for Local Development & Testing only in Debug mode
+        // Données de démo (PIN connus) seulement en Development/Testing d'un build Debug ; sinon un seul administrateur sans PIN connu.
         using (var scope = app.Services.CreateScope())
         {
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var staffService = scope.ServiceProvider.GetRequiredService<IStaffManagementService>();
-            var catalogService = scope.ServiceProvider.GetRequiredService<IBackOfficeCatalogService>();
-            var printerService = scope.ServiceProvider.GetRequiredService<IPrinterConfigurationService>();
-            var layoutService = scope.ServiceProvider.GetRequiredService<ITerminalLayoutService>();
+            if (ShouldSeedDemoData(app.Environment))
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                var staffService = scope.ServiceProvider.GetRequiredService<IStaffManagementService>();
+                var catalogService = scope.ServiceProvider.GetRequiredService<IBackOfficeCatalogService>();
+                var printerService = scope.ServiceProvider.GetRequiredService<IPrinterConfigurationService>();
+                var layoutService = scope.ServiceProvider.GetRequiredService<ITerminalLayoutService>();
 
-            SeedDatabase(db, staffService, catalogService, printerService, layoutService,
-                scope.ServiceProvider.GetRequiredService<IRecipeService>(), scope.ServiceProvider.GetRequiredService<IStockService>()).GetAwaiter().GetResult();
+                SeedDatabase(db, staffService, catalogService, printerService, layoutService,
+                    scope.ServiceProvider.GetRequiredService<IRecipeService>(), scope.ServiceProvider.GetRequiredService<IStockService>()).GetAwaiter().GetResult();
+            }
+            else
+            {
+                BootstrapAdminAsync(
+                    scope.ServiceProvider.GetRequiredService<AppDbContext>(),
+                    scope.ServiceProvider.GetRequiredService<IStaffManagementService>(),
+                    app.Configuration,
+                    app.Logger).GetAwaiter().GetResult();
+            }
         }
-#else
-        // En Production / Release : un seul administrateur, sans PIN connu, sans données de test
-        using (var scope = app.Services.CreateScope())
-        {
-            BootstrapAdminAsync(
-                scope.ServiceProvider.GetRequiredService<AppDbContext>(),
-                scope.ServiceProvider.GetRequiredService<IStaffManagementService>(),
-                app.Configuration,
-                app.Logger).GetAwaiter().GetResult();
-        }
-#endif
 
         if (args.Contains("--seed-prod-data") || args.Contains("--seed-test-data"))
         {
@@ -808,6 +810,35 @@ public partial class Program
     }
 
     internal static bool IsSeedCliAllowed(IHostEnvironment env) => env.IsDevelopment();
+
+    internal static bool IsDemoEnvironment(IHostEnvironment env) => env.IsDevelopment() || env.IsEnvironment("Testing");
+
+    internal static bool ShouldSeedDemoData(IHostEnvironment env) =>
+#if DEBUG
+        IsDemoEnvironment(env);
+#else
+        false;
+#endif
+
+    // Secrets publiés dans le dépôt public (docs, tests, CI, historique) : jamais valables hors Development/Testing.
+    private static readonly string[] PublishedJwtSecrets =
+    [
+        "SuperSecretKeyForRestaurantPosSystemThatIsAtLeast32BytesLong!",
+        "SuperSecretKeyForPOSRestaurant2026SecureDevKey!",
+        "CiContractTestsSecretKey_AtLeast32BytesLong!",
+        "CiE2ETestsSecretKey_AtLeast32BytesLong!!",
+        "UneCleDeTestDAuMoins32CaracteresIci!",
+    ];
+
+    /// Raison du refus d'un secret JWT hors Development/Testing, ou null s'il est acceptable.
+    internal static string? JwtSecretProblem(string? secret)
+    {
+        if (string.IsNullOrWhiteSpace(secret)) return "absent";
+        if (System.Text.Encoding.UTF8.GetByteCount(secret) < 32) return "moins de 32 octets";
+        if (secret.StartsWith("ProdSecretKey", StringComparison.OrdinalIgnoreCase) || PublishedJwtSecrets.Contains(secret, StringComparer.Ordinal))
+            return "secret publié dans le dépôt";
+        return null;
+    }
 
     // Base vide : crée l'unique administrateur. PIN de 4 chiffres (celui des claviers web et iPad) : Bootstrap:AdminPin, sinon généré et journalisé une fois.
     internal static async Task BootstrapAdminAsync(AppDbContext db, IStaffManagementService staff, IConfiguration cfg, ILogger log)

@@ -1,0 +1,63 @@
+name: Web E2E (Playwright)
+
+on:
+  push:
+    paths:
+      - "src/**"
+      - "tests/RestaurantPos.Web.E2ETests/**"
+      - ".github/workflows/web-e2e.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/RestaurantPos.Web.E2ETests/**"
+      - ".github/workflows/web-e2e.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: web-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Client web contre la vraie API
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tests/RestaurantPos.Web.E2ETests/package-lock.json
+      - name: Démarrer RestaurantPos.Api (données de démo)
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5080
+          Jwt__Secret: CiE2ETestsSecretKey_AtLeast32BytesLong!!
+        run: |
+          dotnet build src/RestaurantPos.Api/RestaurantPos.Api.csproj -c Debug
+          nohup dotnet run --no-build --project src/RestaurantPos.Api/RestaurantPos.Api.csproj -c Debug > api.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -sf http://127.0.0.1:5080/api/health && exit 0
+            sleep 2
+          done
+          cat api.log
+          exit 1
+      - name: Tests Playwright
+        working-directory: tests/RestaurantPos.Web.E2ETests
+        run: |
+          npm ci
+          npx playwright install --with-deps
+          POS_WEB_URL=http://127.0.0.1:5080 npm test
+      - if: failure()
+        run: cat api.log
+      - name: Rapport Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: tests/RestaurantPos.Web.E2ETests/playwright-report
+          if-no-files-found: ignore

@@ -24,7 +24,7 @@
 - Éviter les noms de types qui entrent en collision avec SwiftUI/Foundation (`Category`, `GridLayout`…) et découper les grosses `body` SwiftUI.
 - `ios/RestaurantPOS.xcodeproj` est généré : après tout ajout de fichier dans `ios/RestaurantPOS/`, lancer `cd ios && xcodegen generate`. Ne jamais éditer le `.xcodeproj`.
 - .NET : `TreatWarningsAsErrors` + `EnforceCodeStyleInBuild` ; lancer `dotnet format RestaurantPos.slnx --include <fichiers touchés>` avant de compiler, ne pas reformater d'autres fichiers.
-- Suivi : après chaque tâche, mettre à jour `docs/plans/ipad-standalone-2-progress.md` (statut, nombre de tests .NET / PosKit / UI, findings de revue ouverts). Avant de marquer une tâche faite, lancer toute la suite PosKit (`cd ios && ./scripts/test.sh unit`) ; les tâches 9 et 10 lancent aussi les tests UI.
+- Suivi : après chaque tâche, mettre à jour `docs/plans/archive/ipad-standalone-2-progress.md` (statut, nombre de tests .NET / PosKit / UI, findings de revue ouverts). Avant de marquer une tâche faite, lancer toute la suite PosKit (`cd ios && ./scripts/test.sh unit`) ; les tâches 9 et 10 lancent aussi les tests UI.
 - Base de référence avant la tâche 1 : PosKit 335, UI 47 (tous verts). Le nombre de tests .NET est relevé à l'étape 6 de la tâche 1.
 
 ## Review Focus
@@ -47,7 +47,7 @@ Entrées ou conditions que la spec laisse implicites et qu'une personne qui enca
 - Create: `tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json` (généré)
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/FiscalHashingTests.swift`
-- Create: `docs/plans/ipad-standalone-2-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-2-progress.md`
 
 **Interfaces:**
 - Consumes: `FiscalHashing` (.NET, `src/RestaurantPos.Infrastructure/Services/FiscalHashing.cs`), `SQLDate` (PosKit).
@@ -406,7 +406,7 @@ cd .. && dotnet test RestaurantPos.slnx 2>&1 | tail -8
 ```
 Expected : `FiscalHashingTests` verts (7 tests) ; si `jsonStringsAreEscapedLikeSystemTextJson` échoue, comparer les deux chaînes dans la sortie et corriger `FiscalJSON.string` d'après la fixture (elle fait foi) ; PosKit = 335 + 7 = 342 ; noter le total .NET (`Passed: N`).
 
-Créer `docs/plans/ipad-standalone-2-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-2-progress.md` :
 ```markdown
 # iPad standalone 2 — suivi d'exécution
 
@@ -423,7 +423,7 @@ Remplacer `<N>` par le total relevé.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json ios/Packages/PosKit/Sources/PosKit/Local/FiscalHashing.swift ios/Packages/PosKit/Tests/PosKitTests/Local/FiscalHashingTests.swift docs/plans/ipad-standalone-2-progress.md
+git add tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json ios/Packages/PosKit/Sources/PosKit/Local/FiscalHashing.swift ios/Packages/PosKit/Tests/PosKitTests/Local/FiscalHashingTests.swift docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): hachage fiscal NF525 et fixture de référence générée par le .NET"
 ```
 
@@ -784,9 +784,9 @@ Expected : tout vert. En cas d'écart sur un scénario, le message `#expect` nom
 
 - [ ] **Step 7: Suivi et commit**
 
-Ajouter la ligne 2 au tableau de `docs/plans/ipad-standalone-2-progress.md` (fait, .NET inchangé, PosKit 344).
+Ajouter la ligne 2 au tableau de `docs/plans/archive/ipad-standalone-2-progress.md` (fait, .NET inchangé, PosKit 344).
 ```bash
-git add tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json ios/Packages/PosKit/Sources/PosKit/Local/FiscalReceiptMath.swift ios/Packages/PosKit/Tests/PosKitTests/Local/FiscalReceiptMathTests.swift docs/plans/ipad-standalone-2-progress.md
+git add tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json ios/Packages/PosKit/Sources/PosKit/Local/FiscalReceiptMath.swift ios/Packages/PosKit/Tests/PosKitTests/Local/FiscalReceiptMathTests.swift docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): montants fiscaux du reçu identiques au .NET (TVA, HT, règlements partiels)"
 ```
 
@@ -970,7 +970,7 @@ Expected : tout vert, PosKit 344 + 4 = 348. Si un test existant compte `steps.co
 
 Ajouter la ligne 3 au suivi (PosKit 348).
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalSchemaV5.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalMigrator.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalSchemaTests.swift docs/plans/ipad-standalone-2-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalSchemaV5.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalMigrator.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalSchemaTests.swift docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): schéma v5, tables fiscales NF525 et triggers d'immuabilité"
 ```
 
@@ -1423,7 +1423,7 @@ Expected : 11 tests verts. Puis `cd ios && ./scripts/test.sh unit | tail -3` : 3
 
 Ajouter la ligne 4 au suivi (PosKit 359).
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalRepositoryTests.swift docs/plans/ipad-standalone-2-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalFiscalRepository.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFiscalRepositoryTests.swift docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): dépôt fiscal, reçus chaînés, annulation, duplicata, JET et vérification des chaînes"
 ```
 
@@ -1714,7 +1714,7 @@ Expected : tout vert. Si des tests existants échouent sur un libellé de reçu 
 
 Ajouter la ligne 5 au suivi (PosKit 367).
 ```bash
-git add -A ios/Packages/PosKit docs/plans/ipad-standalone-2-progress.md
+git add -A ios/Packages/PosKit docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): encaissement, chambre, annulation et duplicata écrits dans la chaîne fiscale NF525"
 ```
 
@@ -1843,7 +1843,7 @@ Expected : tout vert (367 + 3 = 370).
 
 Ajouter la ligne 6 au suivi (PosKit 370).
 ```bash
-git add -A ios/Packages/PosKit docs/plans/ipad-standalone-2-progress.md
+git add -A ios/Packages/PosKit docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): audit JET des dérogations Happy Hour et des annulations de mise en attente"
 ```
 
@@ -2148,7 +2148,7 @@ Expected : 10 tests verts. Puis `cd ios && ./scripts/test.sh unit | tail -3` : 3
 
 Ajouter la ligne 7 au suivi (PosKit 380).
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/LocalBackupCrypto.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalBackupService.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalBackupTests.swift docs/plans/ipad-standalone-2-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/LocalBackupCrypto.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalBackupService.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalBackupTests.swift docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): sauvegarde chiffrée AES-GCM, rotation et restauration vérifiée"
 ```
 
@@ -2424,7 +2424,7 @@ Expected : tout vert (380 + 7 = 387). `LocalHardeningTests` (sauvegarde non chif
 
 Ajouter la ligne 8 au suivi (PosKit 387).
 ```bash
-git add -A ios/Packages/PosKit docs/plans/ipad-standalone-2-progress.md
+git add -A ios/Packages/PosKit docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios-local): export et sauvegarde programmée chiffrés, état de sauvegarde et phrase dans le Keychain"
 ```
 
@@ -2826,7 +2826,7 @@ Expected : unitaires 387 verts ; `StandaloneUITests` 6 + 3 = 9 verts ; suite UI 
 
 Ajouter la ligne 9 au suivi (PosKit 387, UI 50).
 ```bash
-git add -A ios docs/plans/ipad-standalone-2-progress.md
+git add -A ios docs/plans/archive/ipad-standalone-2-progress.md
 git commit -m "feat(ios): réglages et bandeau de sauvegarde en mode autonome, retrait du bandeau non fiscal"
 ```
 
@@ -2838,7 +2838,7 @@ git commit -m "feat(ios): réglages et bandeau de sauvegarde en mode autonome, r
 - Modify: `CLAUDE.md`
 - Modify: `docs/superpowers/specs/2026-10-10-ipad-standalone-2-fiscal-design.md`
 - Modify: `docs/superpowers/specs/2026-10-06-ipad-standalone-design.md`
-- Modify: `docs/plans/ipad-standalone-2-progress.md`
+- Modify: `docs/plans/archive/ipad-standalone-2-progress.md`
 
 **Interfaces:**
 - Consumes: tout ce qui précède.
@@ -2880,7 +2880,7 @@ Expected : le `grep` ne renvoie rien ; build .NET sans avertissement ; tests .NE
 
 - [ ] **Step 4: Suivi final et commit**
 
-Compléter `docs/plans/ipad-standalone-2-progress.md` : ligne 10 (fait, totaux .NET / PosKit 387 / UI 50), puis :
+Compléter `docs/plans/archive/ipad-standalone-2-progress.md` : ligne 10 (fait, totaux .NET / PosKit 387 / UI 50), puis :
 ```markdown
 Sous-projet 2 « Fiscal NF525 » : terminé (condition de sortie : `FiscalHashingTests` et `FiscalReceiptMathTests` rejouent `fiscal_reference.json`, généré par le .NET).
 

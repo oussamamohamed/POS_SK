@@ -1301,7 +1301,7 @@ git commit -m "feat(ios): export FEC sur la base locale, identique octet pour oc
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Unsupported.swift` (retirer la ligne `exportFec`)
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift` (ajouter `fecExported`)
 - Test: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecAPITests.swift`
-- Create: `docs/plans/ipad-standalone-3c-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-3c-progress.md`
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift »)
 
 **Interfaces:**
@@ -1459,7 +1459,7 @@ Expected: tout PASS ; relever les nombres de tests (PosKit, .NET).
 
 - [ ] **Step 6: Écrire le suivi**
 
-Créer `docs/plans/ipad-standalone-3c-progress.md` sur le modèle de `docs/plans/ipad-standalone-3a-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-3c-progress.md` sur le modèle de `docs/plans/archive/ipad-standalone-3a-progress.md` :
 
 ```markdown
 # iPad standalone 3c — suivi d'exécution (export FEC)
@@ -1487,7 +1487,7 @@ Dans le paragraphe « Parité fiscale .NET/Swift », après la phrase sur `perio
 ```bash
 git add ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Fec.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Unsupported.swift \
         ios/Packages/PosKit/Sources/PosKit/Local/LocalJournalEvents.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalFecAPITests.swift \
-        docs/plans/ipad-standalone-3c-progress.md CLAUDE.md
+        docs/plans/archive/ipad-standalone-3c-progress.md CLAUDE.md
 git commit -m "feat(ios): export FEC en mode autonome, JET FEC_EXPORTED ; suivi du lot 3c"
 ```
 

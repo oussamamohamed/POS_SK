@@ -8,7 +8,7 @@
 
 **Tech Stack :** Swift 6, SwiftUI, Swift Testing (PosKit, PosPrinters), XCUITest, String Catalog `Localizable.xcstrings` (app) et `Localizable.strings` fr/en/ar (PosKit, via `L10n`).
 
-**Spec :** `docs/superpowers/specs/2026-10-22-ipad-standalone-4-impression-design.md` (§ 4d). Reporté du 4c : `docs/plans/ipad-standalone-4c-progress.md`, section « Reporté au lot 4d ».
+**Spec :** `docs/superpowers/specs/2026-10-22-ipad-standalone-4-impression-design.md` (§ 4d). Reporté du 4c : `docs/plans/archive/ipad-standalone-4c-progress.md`, section « Reporté au lot 4d ».
 
 ## Global Constraints
 
@@ -20,7 +20,7 @@
 - Tests UI : jamais le vrai transport ni le vrai SDK. `-UITestLocal` injecte `FakePrinterTransport` (déjà) et, nouveau, une `FakePrinterDiscovery`.
 - Ne jamais builder avec `CODE_SIGNING_ALLOWED=NO` pour tester appairage ou découverte réseau (le build simulateur reste autorisé pour l'UI).
 - Pas de `swift package purge-cache` (global). Cache de manifeste SwiftPM périmé : `env POS_X=$RANDOM xcodebuild …`.
-- Mettre à jour `docs/plans/ipad-standalone-4d-progress.md` après chaque tâche (statut, compteurs PosKit / PosPrinters / UI, constats). Suites à chaque tâche : `cd ios/Packages/PosKit && swift test`, `cd ios/Packages/PosPrinters && swift test`, `cd ios && ./scripts/test.sh unit`.
+- Mettre à jour `docs/plans/archive/ipad-standalone-4d-progress.md` après chaque tâche (statut, compteurs PosKit / PosPrinters / UI, constats). Suites à chaque tâche : `cd ios/Packages/PosKit && swift test`, `cd ios/Packages/PosPrinters && swift test`, `cd ios && ./scripts/test.sh unit`.
 
 ## Review Focus
 
@@ -120,7 +120,7 @@ Règles :
 
 **Files:**
 - Create: `RestaurantPOSUITests/PrinterAdminUITests.swift`
-- Modify: `docs/impression-essai-papier.md`, `CLAUDE.md`, `docs/plans/ipad-standalone-4d-progress.md`
+- Modify: `docs/impression-essai-papier.md`, `CLAUDE.md`, `docs/plans/archive/ipad-standalone-4d-progress.md`
 
 - [ ] **Step 1 : XCUITest** (`launchStandalone()`, puis section Gestion → `admin.printers`). Cas : (a) ajouter une imprimante : `printer.add` → transport Epson → `printer.search` → résultat « TM-T88VI » → identifiant rempli → enregistrer → la ligne apparaît ; (b) le bouton de test de cette ligne → toast « Test d'impression réussi » (transport factice) ; (c) une Star Bluetooth sans IP s'enregistre ; (d) un identifiant invalide → toast d'avertissement et la feuille reste ouverte ; (e) le parcours (a) en `language: "en"` et en `"ar"` (éléments trouvés par identifiant d'accessibilité, un libellé visible par langue vérifié) ; (f) en mode serveur (`launch(section: "admin")`), `printer.transport` n'existe pas. Lancer ces tests seulement : `xcodebuild test -only-testing:RestaurantPOSUITests/PrinterAdminUITests`.
 - [ ] **Step 2 : documentation.** Guide d'essai papier : remplacer l'`UPDATE` SQL et l'échange de conteneur par la saisie dans l'écran (garder en annexe courte l'ancienne méthode avec son avertissement fiscal) ; `CLAUDE.md` : paragraphe « Impression, lot 4d » (écran, store de recherche, boucle de statuts, tests UI, entitlement multicast non ajouté, et la règle de suivi .NET / Swift de la spec : toute modification de `TicketDocumentBuilder`, `EscPosTextRenderer`, `PrintDispatcher`, `PrintQueueProcessor` ou de l'entité `PrintJob` côté .NET impose de régénérer `ticket_document_reference.json` et de reporter le changement dans `Local/`) ; fichier de suivi.

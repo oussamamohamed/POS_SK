@@ -19,7 +19,7 @@
 - Signature version 2 : chaque champ `<octets UTF-8>:<valeur>` concaténé ; SHA-256 hexadécimal majuscule ; identifiants minuscules format `D` ; décimaux invariants sans zéros inutiles (`10`, `5.5`) ; booléens `0`/`1` ; dates `O` ; champ absent = `0:`.
 - Messages FR/EN/AR.
 - Fixtures partagées : variables `WRITE_FISCAL_FIXTURE`, `WRITE_PERIOD_FIXTURE`, `WRITE_ARCHIVE_FIXTURE`, `WRITE_FEC_FIXTURE`, `WRITE_TICKET_FIXTURE`, `WRITE_REPORT_PRINT_FIXTURE` (`=1`). Les tests PosKit liés à une fixture régénérée sont rouges entre la tâche serveur et la tâche iPad jumelle (3→4, 7→8, 9→10) ; nulle part ailleurs.
-- Après chaque tâche : `dotnet test RestaurantPos.slnx`, `cd ios/Packages/PosKit && swift test`, mise à jour de `docs/plans/2026-12-05-recus-lignes-signees-progress.md` (statut, compteurs, remarques ouvertes).
+- Après chaque tâche : `dotnet test RestaurantPos.slnx`, `cd ios/Packages/PosKit && swift test`, mise à jour de `docs/plans/archive/2026-12-05-recus-lignes-signees-progress.md` (statut, compteurs, remarques ouvertes).
 - Aucune ligne d'attribution dans les commits. Ne jamais ajouter `.archify/`, `.idea/`, `.openidea/`, `skills/`.
 - Avant la tâche 1 : les modifications en attente sur `main` sont commitées avec l'accord de l'utilisateur, puis branche `feature/recus-signes`.
 
