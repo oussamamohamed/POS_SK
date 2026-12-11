@@ -9,6 +9,7 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 | 1. CI réparée | ✔ | 109 / 609 / 617 | 951 / 41 | non lancé (workflow créé) |
 | 2. Revue selon le risque | ✔ | 109 / 609 / 617 | 951 (1 instable) / 41 | non lancé |
 | 3. Mémoire triée | ✔ | 109 / 609 / 617 | 951 (1 instable) / 41 | non lancé |
+| 4. Règles des agents | ✔ | 109 / 609 / 617 | 951 / 41 (tout vert) | non lancé |
 
 ## Étape 1 : CI
 
@@ -32,6 +33,11 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 - Fusionné : la règle « parité » de l'ancien `CLAUDE.md` (paragraphe mode autonome + « Règles à retenir ») et celle de `docs/parite-dotnet-swift.md` sont résumées en une règle d'or (n° 3), le détail reste dans `architecture-backend.md` § Fixtures ; les deux paragraphes « iPad app » (app canonique, appairage signé) sont fusionnés dans `docs/ios.md` § Architecture et Simulateur et résumés dans `CLAUDE.md` § Git et PR.
 - `docs/lessons.md` : 8 leçons datées, chacune avec un commit ou un test.
 - 23 avancements de plans terminés archivés (`git mv` vers `docs/plans/archive/`) ; restent actifs : `stock` (tâches à faire), `sieges-suite-active` (XCUITest non exécutée), `ipad-orientations` (contrôle sur iPad réel), `app-factory`. Liens mis à jour dans 26 docs et specs.
+
+## Étape 4 : règles des agents
+
+- `docs/agents-workflow.md` : file = issues GitHub via `speckit-taskstoissues` ; 1 agent = 1 worktree = 1 zone (table des zones) ; 2 agents au maximum ; jamais deux sur `app.js` ni sur le fiscal ; 2 tentatives puis issue avec diagnostic ; une PR par tâche. Indexé dans `CLAUDE.md`.
+- Plan de découpage de `app.js` en modules ES natifs, 5 phases, un module par PR (non commencé). Plages de lignes approximatives.
 
 ## Points ouverts
 

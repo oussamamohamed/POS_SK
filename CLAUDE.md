@@ -41,6 +41,7 @@ PIN de démo (Development seulement) : `1234` manager, `2468` serveur, `5678` cu
 | Caisse, alertes / impression / stock / i18n / TPE | `docs/caisse-alertes.md`, `impression.md`, `stock.md`, `i18n.md`, `tpe.md` |
 | Installation et déploiement | `docs/installation.md` |
 | Leçons vérifiées | `docs/lessons.md` |
+| Travail des agents (issues, worktrees, parallélisme, 2 essais) | `docs/agents-workflow.md` |
 | Specs | `specs/NNN-*/` (spec-kit `.specify/`, skills dans `.agents/skills/`), `docs/superpowers/specs/` |
 
 ## Mémoire
