@@ -7,6 +7,8 @@ namespace RestaurantPos.Domain.ValueObjects;
 public sealed record ReceiptContext(
     string TableNumber, int Destination, string OperatorName, string CompanyName, string AddressLines, string Siret, string VatNumber,
     string SoftwareVersion, string CertificateNumber,
+    // Couverts de la table au paiement ; absent quand 0 (vente au comptoir, reçus antérieurs) : leur texte signé ne change pas.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] int Covers = 0,
     // Absent quand faux : le texte signé des reçus ordinaires ne change pas.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool Simulation = false)
 {

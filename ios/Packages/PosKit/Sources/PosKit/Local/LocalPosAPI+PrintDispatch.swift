@@ -16,7 +16,7 @@ enum LocalTicketMapping {
         })
     }
 
-    static func receipt(_ r: FiscalReceiptRecord, lines: [ReceiptLineAmounts]) -> TicketReceipt {
+    static func receipt(_ r: FiscalReceiptRecord, lines: [ReceiptLineAmounts], tenders: [FiscalTenderInput] = []) -> TicketReceipt {
         TicketReceipt(receiptNumber: r.receiptNumber, createdAtUtc: r.createdAtUtc, terminalId: r.terminalId, totalTtcCents: r.ttcCents,
                       totalHtCents: r.htCents, taxBreakdownJson: r.taxBreakdownJson, signatureHash: r.signature,
                       hashVersion: r.hashVersion, contextJson: r.contextJson, lines: lines.map {
@@ -26,7 +26,8 @@ enum LocalTicketMapping {
                                             paidQuantity: $0.paidQuantity, sharedBy: $0.sharedBy,
                                             discountPercent: $0.discountPercent.description,
                                             discountAmountCents: $0.discountAmountCents, isComp: $0.isComp)
-                      })
+                      }, htBreakdownJson: r.htBreakdownJson,
+                      tenders: tenders.map { TicketTender(method: $0.method.rawValue, amountCents: $0.amount, changeCents: $0.change) })
     }
 
     /// Lignes `KitchenTickets` et `KitchenTicketItems` (dans l'ordre d'insertion).
@@ -276,7 +277,7 @@ extension LocalPosAPI {
     // MARK: Utilitaires
 
     private func ticket(_ receipt: FiscalReceiptRecord) throws -> TicketReceipt {
-        LocalTicketMapping.receipt(receipt, lines: try fiscalRepository.lines(receiptId: receipt.id))
+        LocalTicketMapping.receipt(receipt, lines: try fiscalRepository.lines(receiptId: receipt.id), tenders: try fiscalRepository.tenders(receiptId: receipt.id))
     }
 
     /// Imprimante de ticket : première imprimante active du poste `RECEIPT` par nom ordinal (le poste autonome n'a pas d'appareil appairé).

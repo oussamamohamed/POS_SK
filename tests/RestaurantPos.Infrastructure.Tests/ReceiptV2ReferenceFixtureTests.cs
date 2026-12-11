@@ -114,7 +114,7 @@ public class ReceiptV2ReferenceFixtureTests
     {
         var at = new DateTimeOffset(2026, 12, 5, 12, 30, 45, 120, TimeSpan.Zero);
         var context = new ReceiptContext("Terrasse|2", 1, "Zoë <Chef> & \"Co\"", "Chez L'été SARL", "1 rue A:B\n75001 Paris", "123 456 789 00012",
-            "FR12345678900", "1.0.0", "");
+            "FR12345678900", "1.0.0", "", Covers: 4);
         var receipt = new FiscalReceipt
         {
             TerminalId = "T01", ReceiptNumber = "T01-000007", OrderId = Guid.Parse("11111111-2222-3333-4444-55555555abcd"), SequenceNumber = 7,
@@ -154,7 +154,7 @@ public class ReceiptV2ReferenceFixtureTests
                 context = new
                 {
                     context.TableNumber, context.Destination, context.OperatorName, context.CompanyName, context.AddressLines, context.Siret,
-                    context.VatNumber, context.SoftwareVersion, context.CertificateNumber,
+                    context.VatNumber, context.SoftwareVersion, context.CertificateNumber, context.Covers,
                 },
                 contextJson = receipt.ContextJson,
                 tenders = receipt.Tenders.Select(t => new

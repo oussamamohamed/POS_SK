@@ -39,6 +39,10 @@ Spec : `docs/superpowers/specs/2026-09-29-impression-design.md`.
 | Paiement à table, case décochée ou paiement partiel | Rien | Non |
 | Envoi en cuisine (direct, suite, dessert, réclame) | Un bon par poste, une copie par imprimante du poste | Non |
 
+### Contenu du ticket de caisse
+
+En-tête (enseigne, adresse, SIRET, TVA, logiciel, certificat), numéro, date, poste et mode. Viennent ensuite la table (sur place), les couverts et le serveur, figés au paiement dans `ContextJson` (`covers` : couverts de la table, absent quand 0). Chaque ligne d'article porte la lettre de son taux de TVA, de `A` pour le taux le plus bas. Le prix unitaire n'apparaît que si la quantité dépasse 1. Après les totaux TTC et HT viennent les règlements (moyen, montant et monnaie rendue), puis la TVA par lettre au format `A TVA 10 % sur <HT> | <TVA>` (sans base HT pour les reçus antérieurs à `HtBreakdownJson`). Le ticket se termine par les 6 premiers caractères de la signature. La signature complète reste en base et se contrôle par la vérification des chaînes fiscales. Les rapports X, Z et les clôtures de période impriment toujours la signature entière.
+
 ## 4. Dépannage
 
 - **Gestion → Imprimantes** : état de chaque imprimante (en ligne / hors ligne depuis HH:MM / inconnu), jobs en

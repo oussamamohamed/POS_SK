@@ -265,6 +265,11 @@ public sealed class PrintDispatcher
                 receipt.Lines.AddRange(await _db.Set<FiscalReceiptLine>().AsNoTracking().Where(l => l.ReceiptId == receipt.Id).ToListAsync(ct).ConfigureAwait(false));
             }
 
+            if (receipt.Tenders.Count == 0)
+            {
+                receipt.Tenders.AddRange(await _db.Set<PaymentTender>().AsNoTracking().Where(t => t.FiscalReceiptId == receipt.Id).OrderBy(t => t.Id).ToListAsync(ct).ConfigureAwait(false));
+            }
+
             var printer = await ReceiptPrinterAsync(receipt.TerminalId, ct).ConfigureAwait(false);
             var settings = await _settings.GetAsync(ct).ConfigureAwait(false);
             var order = await _db.Orders.AsNoTracking().Include(o => o.Items).FirstOrDefaultAsync(o => o.Id == receipt.OrderId, ct).ConfigureAwait(false);
@@ -364,5 +369,5 @@ public sealed class PrintDispatcher
         _db.Orders.AsNoTracking().Include(o => o.Items).FirstAsync(o => o.Id == orderId, ct);
 
     private Task<FiscalReceipt> LoadReceiptAsync(string terminalId, string receiptNumber, CancellationToken ct) =>
-        _db.FiscalReceipts.AsNoTracking().Include(r => r.Lines).FirstAsync(r => r.TerminalId == terminalId && r.ReceiptNumber == receiptNumber, ct);
+        _db.FiscalReceipts.AsNoTracking().Include(r => r.Lines).Include(r => r.Tenders.OrderBy(t => t.Id)).FirstAsync(r => r.TerminalId == terminalId && r.ReceiptNumber == receiptNumber, ct);
 }

@@ -50,13 +50,7 @@ public static class TicketDocumentBuilder
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.date"), receipt.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture)));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.terminal"), receipt.TerminalId));
         lines.Add(new TicketSeparator());
-        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ttc"), Amount(receipt.TotalTtcAmount.AmountInCents)));
-        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ht"), Amount(receipt.TotalHtAmount.AmountInCents)));
-        lines.Add(new TicketSeparator());
-        lines.Add(new TicketText(Texts.Get(c, "receipt.vat_breakdown"), Bold: true));
-        lines.Add(new TicketText(receipt.TaxBreakdownJson));
-        lines.Add(new TicketText(Texts.Get(c, "receipt.fiscal_signature"), Bold: true));
-        lines.Add(new TicketText(receipt.SignatureHash));
+        AppendReceiptFooter(lines, c, receipt, VatCodes(receipt));
         return new TicketDocument(lang, lang == "ar", lines);
     }
 
@@ -291,7 +285,9 @@ public static class TicketDocumentBuilder
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.date"), receipt.CreatedAtUtc.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture)));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.terminal"), receipt.TerminalId));
         lines.Add(new TicketColumns(Texts.Get(c, "receipt.mode"), context is null ? Mode(c, order!) : Mode(c, (OrderDestination)context.Destination)));
+        if (context is not null) AppendService(lines, c, context);
         lines.Add(new TicketSeparator());
+        var codes = VatCodes(receipt);
         if (context is null)
         {
             foreach (var item in order!.Items)
@@ -299,20 +295,71 @@ public static class TicketDocumentBuilder
         }
         else
         {
-            AppendFrozenLines(lines, c, receipt);
+            AppendFrozenLines(lines, c, receipt, codes);
         }
         lines.Add(new TicketSeparator());
-        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ttc"), Amount(receipt.TotalTtcAmount.AmountInCents)));
-        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ht"), Amount(receipt.TotalHtAmount.AmountInCents)));
-        lines.Add(new TicketSeparator());
-        lines.Add(new TicketText(Texts.Get(c, "receipt.vat_breakdown"), Bold: true));
-        lines.Add(new TicketText(receipt.TaxBreakdownJson));
-        lines.Add(new TicketText(Texts.Get(c, "receipt.fiscal_signature"), Bold: true));
-        lines.Add(new TicketText(receipt.SignatureHash));
+        AppendReceiptFooter(lines, c, receipt, codes);
         return lines;
     }
 
-    private static void AppendFrozenLines(List<TicketLine> lines, CultureInfo c, FiscalReceipt receipt)
+    /// <summary>Table (sur place), couverts et serveur figés au paiement.</summary>
+    private static void AppendService(List<TicketLine> lines, CultureInfo c, ReceiptContext context)
+    {
+        if (context.Destination == (int)OrderDestination.EatIn && !string.IsNullOrWhiteSpace(context.TableNumber))
+            lines.Add(new TicketColumns(Texts.Get(c, "receipt.table"), context.TableNumber));
+        if (context.Covers > 0) lines.Add(new TicketColumns(Texts.Get(c, "receipt.covers"), context.Covers.ToString(CultureInfo.InvariantCulture)));
+        if (!string.IsNullOrWhiteSpace(context.OperatorName)) lines.Add(new TicketColumns(Texts.Get(c, "receipt.server"), context.OperatorName));
+    }
+
+    /// <summary>Totaux, règlements, ventilation TVA et extrait de signature : fin commune du ticket et de son repli.</summary>
+    private static void AppendReceiptFooter(List<TicketLine> lines, CultureInfo c, FiscalReceipt receipt, Dictionary<decimal, string> codes)
+    {
+        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ttc"), Amount(receipt.TotalTtcAmount.AmountInCents)));
+        lines.Add(new TicketColumns(Texts.Get(c, "receipt.total_ht"), Amount(receipt.TotalHtAmount.AmountInCents)));
+        if (receipt.Tenders.Count > 0)
+        {
+            lines.Add(new TicketSeparator());
+            lines.Add(new TicketText(Texts.Get(c, "receipt.payments"), Bold: true));
+            foreach (var tender in receipt.Tenders)
+            {
+                lines.Add(new TicketColumns(PaymentLabel(c, tender.Method), Amount(tender.Amount.AmountInCents)));
+                if (tender.ChangeGiven.AmountInCents > 0) lines.Add(new TicketColumns(Texts.Get(c, "receipt.change"), Amount(tender.ChangeGiven.AmountInCents)));
+            }
+        }
+        lines.Add(new TicketSeparator());
+        lines.Add(new TicketText(Texts.Get(c, "receipt.vat_breakdown"), Bold: true));
+        var ht = RateAmounts(receipt.HtBreakdownJson);
+        foreach (var (rate, vat) in RateAmounts(receipt.TaxBreakdownJson))
+        {
+            var args = new (string Name, object? Value)[] { ("code", codes[rate]), ("rate", Rate(rate)), ("base", ht.TryGetValue(rate, out var b) ? Amount(b) : "") };
+            lines.Add(new TicketColumns(Texts.Get(c, ht.ContainsKey(rate) ? "receipt.vat_line" : "receipt.vat_rate", args), Amount(vat)));
+        }
+        // Extrait de la signature : la signature complète reste dans la base et se vérifie par la chaîne fiscale.
+        lines.Add(new TicketColumns(Texts.Get(c, "receipt.fiscal_signature"), receipt.SignatureHash.Length > 6 ? receipt.SignatureHash[..6] : receipt.SignatureHash));
+    }
+
+    /// <summary>Lettre de TVA par taux (A pour le plus bas), sur les taux de la ventilation et des lignes figées.</summary>
+    private static Dictionary<decimal, string> VatCodes(FiscalReceipt receipt) =>
+        RateAmounts(receipt.TaxBreakdownJson).Keys.Concat(receipt.Lines.Select(l => l.TaxRatePercent)).Distinct().Order()
+            .Select((rate, i) => (rate, code: ((char)('A' + i)).ToString())).ToDictionary(x => x.rate, x => x.code);
+
+    /// <summary><c>{"10":309,"5.5":52}</c> → montant par taux, trié ; JSON vide ou invalide = aucun taux.</summary>
+    private static SortedDictionary<decimal, long> RateAmounts(string? json)
+    {
+        var result = new SortedDictionary<decimal, long>();
+        if (string.IsNullOrWhiteSpace(json)) return result;
+        try
+        {
+            foreach (var (key, cents) in JsonSerializer.Deserialize<Dictionary<string, long>>(json) ?? [])
+                if (decimal.TryParse(key, NumberStyles.Any, CultureInfo.InvariantCulture, out var rate)) result[rate] = cents;
+        }
+        catch (JsonException) { }
+        return result;
+    }
+
+    private static string Rate(decimal rate) => rate.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private static void AppendFrozenLines(List<TicketLine> lines, CultureInfo c, FiscalReceipt receipt, Dictionary<decimal, string> codes)
     {
         // Paiement par article : seules les lignes choisies figurent, avec la part payée (« 1/3 Bordeaux », « 2 x Entrecôte »).
         bool byItem = receipt.Lines.Any(l => l.PaidQuantity != 0);
@@ -322,17 +369,17 @@ public static class TicketDocumentBuilder
             {
                 if (line.CoveredTtcCents == 0) continue;
                 string share = line.SharedBy > 1 ? $"{line.PaidQuantity}/{line.SharedBy} " : $"{line.PaidQuantity} x ";
-                lines.Add(new TicketColumns(share + line.Label, Amount(line.CoveredTtcCents)));
+                lines.Add(new TicketColumns(share + line.Label, $"{Amount(line.CoveredTtcCents)} {codes[line.TaxRatePercent]}"));
                 if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
                 continue;
             }
 
-            lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", Amount(line.LineTtcCents)));
+            lines.Add(new TicketColumns($"{line.Quantity}x {line.Label}", $"{Amount(line.LineTtcCents)} {codes[line.TaxRatePercent]}"));
             if (!string.IsNullOrWhiteSpace(line.Details)) lines.Add(new TicketText(line.Details));
-            lines.Add(new TicketText($"{Amount(line.UnitPriceCents)} x {line.Quantity}, {line.TaxRatePercent.ToString("0.##", CultureInfo.InvariantCulture)} %"));
+            if (Math.Abs(line.Quantity) > 1) lines.Add(new TicketText($"  {Amount(line.UnitPriceCents)} x {Math.Abs(line.Quantity)}"));
             if (!line.IsComp && (line.DiscountPercent > 0 || line.DiscountAmountCents > 0))
             {
-                var pct = line.DiscountPercent > 0 ? $" -{line.DiscountPercent.ToString("0.##", CultureInfo.InvariantCulture)} %" : "";
+                var pct = line.DiscountPercent > 0 ? $" -{Rate(line.DiscountPercent)} %" : "";
                 lines.Add(new TicketColumns("  " + Texts.Get(c, "receipt.line_discount") + pct, Amount(OwnLineDiscountCents(line))));
             }
         }

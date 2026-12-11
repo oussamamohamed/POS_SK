@@ -508,7 +508,8 @@ public class TicketDocumentReferenceFixtureTests
             TotalTtcAmount = Money.FromCents(ttc),
             TotalHtAmount = Money.FromCents(ht),
             TaxBreakdownJson = $"{{\"10\":{ttc - ht}}}",
-            SignatureHash = Signature
+            SignatureHash = Signature,
+            Tenders = [new PaymentTender { Method = PaymentMethod.Cash, Amount = Money.FromCents(ttc), Tendered = Money.FromCents(ttc + 500), ChangeGiven = Money.FromCents(500) }]
         };
     }
 
@@ -541,8 +542,12 @@ public class TicketDocumentReferenceFixtureTests
     {
         var receipt = SampleReceipt(order, number, createdAt);
         receipt.HashVersion = 2;
+        receipt.HtBreakdownJson = $"{{\"10\":{receipt.TotalHtAmount.AmountInCents * sign}}}";
+        receipt.Tenders.Clear();
+        receipt.Tenders.Add(new PaymentTender { Method = PaymentMethod.CreditCard, Amount = Money.FromCents(sign * receipt.TotalTtcAmount.AmountInCents) });
         receipt.ContextJson = new ReceiptContext(order.TableNumber, (int)order.Destination, "Léa", company, company.Length == 0 ? "" : "5 Rue des Lilas\n69002 Lyon",
-            company.Length == 0 ? "" : "12345678900011", company.Length == 0 ? "" : "FR98123456789", "2.0.0", certificate).ToJson();
+            company.Length == 0 ? "" : "12345678900011", company.Length == 0 ? "" : "FR98123456789", "2.0.0", certificate,
+            order.Destination == OrderDestination.EatIn ? 2 : 0).ToJson();
         var position = 0;
         foreach (var item in order.Items)
         {
@@ -574,6 +579,8 @@ public class TicketDocumentReferenceFixtureTests
         totalHtCents = r.TotalHtAmount.AmountInCents,
         taxBreakdownJson = r.TaxBreakdownJson,
         signatureHash = r.SignatureHash,
+        htBreakdownJson = r.HtBreakdownJson,
+        tenders = r.Tenders.Select(t => new { method = (int)t.Method, amountCents = t.Amount.AmountInCents, changeCents = t.ChangeGiven.AmountInCents }).ToArray(),
         hashVersion = r.HashVersion,
         contextJson = r.ContextJson,
         lines = r.Lines.Select(l => new
@@ -630,7 +637,9 @@ public class TicketDocumentReferenceFixtureTests
         totalTtcCents = r.TotalTtcAmount.AmountInCents,
         totalHtCents = r.TotalHtAmount.AmountInCents,
         taxBreakdownJson = r.TaxBreakdownJson,
-        signatureHash = r.SignatureHash
+        signatureHash = r.SignatureHash,
+        htBreakdownJson = r.HtBreakdownJson,
+        tenders = r.Tenders.Select(t => new { method = (int)t.Method, amountCents = t.Amount.AmountInCents, changeCents = t.ChangeGiven.AmountInCents }).ToArray()
     };
 
     private static OrderLineVoid SampleVoid(string product, int quantity, string? modifiers, string? comment, string reason, string operatorName, string server, string table, string voidedAt) =>

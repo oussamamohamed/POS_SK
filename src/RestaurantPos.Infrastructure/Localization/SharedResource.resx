@@ -373,6 +373,27 @@
   <data name="receipt.total_ht" xml:space="preserve">
     <value>TOTAL EXCL. VAT</value>
   </data>
+  <data name="receipt.table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="receipt.covers" xml:space="preserve">
+    <value>Covers</value>
+  </data>
+  <data name="receipt.server" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="receipt.payments" xml:space="preserve">
+    <value>PAYMENT</value>
+  </data>
+  <data name="receipt.change" xml:space="preserve">
+    <value>Change given</value>
+  </data>
+  <data name="receipt.vat_line" xml:space="preserve">
+    <value>{code} VAT {rate} % on {base}</value>
+  </data>
+  <data name="receipt.vat_rate" xml:space="preserve">
+    <value>{code} VAT {rate} %</value>
+  </data>
   <data name="receipt.vat_breakdown" xml:space="preserve">
     <value>VAT BREAKDOWN (NF525)</value>
   </data>
