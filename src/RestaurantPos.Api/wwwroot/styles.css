@@ -2639,6 +2639,10 @@ html[data-design="classic"] .btn-fiscal.btn-fiscal--dark { color: #fff; }
     .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: minmax(110px, 1fr); overflow-y: auto; }
     .product-card-empty { display: none; }
 }
+/* Téléphone : le ticket prend tout l'écran (à 68 % il ne montre qu'un article sous les totaux et les boutons). */
+@media (max-width: 599px), (max-height: 500px) and (max-width: 899px) {
+    .pos-cart-panel { height: 100%; height: 100dvh; padding-top: env(safe-area-inset-top); border-top: 0; }
+}
 
 /* Paramétrage : sous 1340 px les deux colonnes ne tiennent pas à côté des deux barres latérales. */
 @media (orientation: portrait), (max-width: 1339px) {
