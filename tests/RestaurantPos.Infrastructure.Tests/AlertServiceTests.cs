@@ -47,7 +47,7 @@ public sealed class AlertServiceTests
         alert.RuleType.Should().Be("voids_count");
         alert.OperatorId.Should().Be(Waiter);
         alert.PeriodKey.Should().Be("T01:0");
-        var detail = JsonDocument.Parse(alert.DetailJson).RootElement;
+        var detail = JsonElement.Parse(alert.DetailJson);
         detail.GetProperty("count").GetInt32().Should().Be(4);
         detail.GetProperty("totalCents").GetInt64().Should().Be(6_000);
         detail.GetProperty("receiptIds").EnumerateArray().Select(e => e.GetGuid()).Should().BeEquivalentTo(receipts.Select(r => r.Id));
@@ -69,13 +69,13 @@ public sealed class AlertServiceTests
         (await svc.EvaluateAsync()).Should().Be(0); // mise à jour, pas une nouvelle alerte
         svc.TakeChanged().Should().BeTrue();        // mais l'écran doit se rafraîchir
         var open = (await svc.ListAsync("open", null, null)).Single();
-        JsonDocument.Parse(open.DetailJson).RootElement.GetProperty("count").GetInt32().Should().Be(12);
+        JsonElement.Parse(open.DetailJson).GetProperty("count").GetInt32().Should().Be(12);
 
         await svc.ResolveAsync(open.Id, "Vu avec le serveur", Waiter);
         for (var i = 0; i < 3; i++) Sale(db, Waiter, credit: true);
         await svc.EvaluateAsync();
         var resolved = (await svc.ListAsync("resolved", null, null)).Single();
-        JsonDocument.Parse(resolved.DetailJson).RootElement.GetProperty("count").GetInt32().Should().Be(12); // figée
+        JsonElement.Parse(resolved.DetailJson).GetProperty("count").GetInt32().Should().Be(12); // figée
         (await svc.ListAsync("open", null, null)).Should().BeEmpty();
     }
 
@@ -140,10 +140,10 @@ public sealed class AlertServiceTests
         var alerts = await svc.ListAsync("open", null, null);
         var discount = alerts.Single(a => a.RuleType == "discount_percent");
         discount.OperatorId.Should().Be(Waiter);
-        JsonDocument.Parse(discount.DetailJson).RootElement.GetProperty("orderIds").EnumerateArray().Single().GetGuid().Should().Be(big.Id);
+        JsonElement.Parse(discount.DetailJson).GetProperty("orderIds").EnumerateArray().Single().GetGuid().Should().Be(big.Id);
         var comps = alerts.Single(a => a.RuleType == "comps_total");
         comps.OperatorId.Should().Be(Other);
-        JsonDocument.Parse(comps.DetailJson).RootElement.GetProperty("totalCents").GetInt64().Should().Be(6_000);
+        JsonElement.Parse(comps.DetailJson).GetProperty("totalCents").GetInt64().Should().Be(6_000);
     }
 
     [Fact]
@@ -182,7 +182,7 @@ public sealed class AlertServiceTests
         var alert = (await svc.ListAsync("open", null, null)).Single();
         alert.RuleType.Should().Be("cash_variance");
         alert.OperatorId.Should().Be(Waiter);
-        JsonDocument.Parse(alert.DetailJson).RootElement.GetProperty("varianceCents").GetInt64().Should().Be(-1_500);
+        JsonElement.Parse(alert.DetailJson).GetProperty("varianceCents").GetInt64().Should().Be(-1_500);
     }
 
     [Fact]

@@ -165,7 +165,7 @@ public class OrderLineVoidMatrixTests : IClassFixture<PosApiApplicationFactory>
     {
         var entry = (await db.JournalEntries.AsNoTracking().Where(j => j.EventType == JournalEventTypes.OrderLineVoided).ToListAsync())
             .Where(j => j.PayloadJson.Contains(l.OrderId.ToString(), StringComparison.Ordinal)).OrderBy(j => j.LocalSequence).Last();
-        return JsonDocument.Parse(entry.PayloadJson).RootElement.Clone();
+        return JsonElement.Parse(entry.PayloadJson);
     });
 
     private static HttpStatusCode StatusOf(OrderLineVoidOutcome outcome) => outcome switch
@@ -950,7 +950,7 @@ public class OrderLineVoidMatrixTests : IClassFixture<PosApiApplicationFactory>
     {
         var l = await SeedAsync(new LineSpec { Quantity = 1 });
         async Task<string> Msg(HttpClient c, int q, string? r) =>
-            JsonDocument.Parse(await (await PostVoidAsync(c, l, q, r)).Content.ReadAsStringAsync()).RootElement.GetProperty("message").GetString()!;
+            JsonElement.Parse(await (await PostVoidAsync(c, l, q, r)).Content.ReadAsStringAsync()).GetProperty("message").GetString()!;
         (await Msg(Client("manager", language: "fr"), 1, null)).Should().Be("Le motif est obligatoire pour annuler une ligne envoyée en cuisine.");
         (await Msg(Client("manager", language: "fr"), 1, new string('r', 300))).Should().Be("Le motif ne peut pas dépasser 256 caractères.");
         (await Msg(Client("manager", language: "fr"), 2, "x")).Should().Be("La quantité à retirer doit être comprise entre 1 et celle de la ligne.");

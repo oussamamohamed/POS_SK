@@ -154,7 +154,7 @@ public class TableManagementService : ITableManagementService
                         .Include(o => o.Items)
                         .FirstOrDefaultAsync(o => o.Id == table.ActiveOrderId.Value, ct)
                         .ConfigureAwait(false);
-                    if (existingOrder != null && existingOrder.Status == OrderStatus.Open)
+                    if (existingOrder != null && PaymentSettlementRules.IsSettleable(existingOrder.Status))
                     {
                         order = existingOrder;
                     }

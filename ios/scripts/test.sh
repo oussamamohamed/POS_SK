@@ -20,7 +20,8 @@ command -v xcodegen >/dev/null || { echo "xcodegen requis : brew install xcodege
 
 run_unit() {
   echo "▶︎ Tests unitaires PosKit (logique métier, contrats JSON, stores, HTTP, SignalR)"
-  (cd Packages/PosKit && swift test)
+  # Délais réseau à part : sous la charge parallèle, la tâche de test reprend trop tard.
+  (cd Packages/PosKit && swift test --skip LANPrinterTransportTests && swift test --filter LANPrinterTransportTests)
   echo "▶︎ Tests unitaires PosPrinters (adresse, transport par session)"
   (cd Packages/PosPrinters && swift test)
   echo "▶︎ Test du script d'installation du SDK Epson (faux xcframework)"
