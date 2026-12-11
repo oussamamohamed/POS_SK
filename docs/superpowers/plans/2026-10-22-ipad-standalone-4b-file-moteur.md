@@ -21,7 +21,7 @@
 - Délais du transport LAN : connexion 3 s, écriture 10 s.
 - Horloge injectable partout (`LocalPosAPI.clock`) : aucun test ne dort réellement.
 - Aucune chaîne d'interface dans ce lot (messages d'API en français comme le reste de `Local/`, textes de ticket via `TicketTexts`).
-- Tests : à chaque tâche, `dotnet test RestaurantPos.slnx` et `cd ios/Packages/PosKit && swift test` en entier. Mettre à jour `docs/plans/ipad-standalone-4b-progress.md` après chaque tâche (statut, compteurs .NET / PosKit, constats ouverts).
+- Tests : à chaque tâche, `dotnet test RestaurantPos.slnx` et `cd ios/Packages/PosKit && swift test` en entier. Mettre à jour `docs/plans/archive/ipad-standalone-4b-progress.md` après chaque tâche (statut, compteurs .NET / PosKit, constats ouverts).
 - Style de `Local/` : commentaires français, pas de commentaire redondant, fichiers ciblés.
 
 ## Review Focus
@@ -295,7 +295,7 @@ Règles (docs/impression.md §3 et .NET) :
 ### Task 7: Démarrage du worker dans l'app, documentation et vérification finale
 
 **Files:**
-- Modify: le point de création de `LocalPosAPI` dans l'application (`ios/Packages/PosKit/Sources/PosKit/Stores/AppContext.swift` ou l'endroit qui construit le mode autonome : `grep -rn "LocalPosAPI(" ios/`), `CLAUDE.md`, `docs/plans/ipad-standalone-4b-progress.md`
+- Modify: le point de création de `LocalPosAPI` dans l'application (`ios/Packages/PosKit/Sources/PosKit/Stores/AppContext.swift` ou l'endroit qui construit le mode autonome : `grep -rn "LocalPosAPI(" ios/`), `CLAUDE.md`, `docs/plans/archive/ipad-standalone-4b-progress.md`
 
 - [ ] **Step 1 : démarrage.** Après création de `LocalPosAPI` pour l'app (jamais dans les tests unitaires), appeler `await api.startPrintWorker()` ; en `-UITestLocal` utiliser un `FakePrinterTransport` (pas d'accès réseau pendant les tests UI) via le même mécanisme de configuration que les autres options de test (`-UITestLocal`). Vérifier que l'app compile (`xcodebuild … -destination 'generic/platform=iOS Simulator' build`). Un test PosKit vérifie que `startPrintWorker()` est idempotent et que `stopPrintWorker()` arrête la boucle (via compteur de cycles du faux transport + horloge réelle courte, ou un point d'observation `cycleCount`).
 - [ ] **Step 2 : `CLAUDE.md`.** Étendre le paragraphe « Impression, lot 4a » (ou en ajouter un « lot 4b ») : tables et migration V10, colonnes propres à l'iPad, protocole de transport et `FakePrinterTransport`, règles de file (délais, échéance, blocage FIFO, annulation, purge, reprise), `printQueued` et jamais d'échec de vente, imprimante de ticket = première `RECEIPT` active par nom, `ReportPrintData` et `report_print_data_reference.json` (commande de génération), duplicata (JET `printQueued` réel, `documentType`), limite connue (pas de notification temps réel : l'écran du lot 4d rafraîchit par `printerStatuses()`), et la règle de suivi : toute modification de `PrintDispatcher`, `PrintQueueProcessor`, `PrintJob` ou `ReportPrintDataService` côté .NET impose de reporter dans `Local/` / `Printing/` et de régénérer la fixture.

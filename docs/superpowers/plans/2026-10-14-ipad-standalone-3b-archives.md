@@ -23,7 +23,7 @@
 - Dates fiscales écrites par `FiscalHashing.storedText`, jamais `SQLDate.format` ; horodatage de création arrondi à la milliseconde (`FiscalHashing.roundedToMilliseconds`).
 - Toutes les méthodes d'archive sont réservées aux responsables (`requireManager`, comme la politique `RequireManagerOrAdmin` du groupe `/api/fiscal`). Messages d'erreur en français.
 - ZIP écrit d'abord en `{archiveId}.tmp` dans le dossier d'archives, renommé après le COMMIT ; supprimé si la transaction échoue.
-- Après chaque tâche : mettre à jour `docs/plans/ipad-standalone-3b-progress.md` (statut, nombres de tests .NET / PosKit, findings ouverts).
+- Après chaque tâche : mettre à jour `docs/plans/archive/ipad-standalone-3b-progress.md` (statut, nombres de tests .NET / PosKit, findings ouverts).
 - Tests : `cd ios/Packages/PosKit && swift test` ; .NET : `dotnet test tests/RestaurantPos.Infrastructure.Tests`. `Directory.Build.props` traite les avertissements .NET en erreurs (lancer `dotnet format RestaurantPos.slnx` si besoin et annuler les reformatages hors sujet).
 
 ## Review Focus
@@ -49,7 +49,7 @@ Risques relevés en lisant le code, hors périmètre 3b (à consigner dans le su
 **Files:**
 - Create: `tests/RestaurantPos.Infrastructure.Tests/ArchiveReferenceFixtureTests.cs`
 - Create (généré): `ios/Packages/PosKit/Tests/PosKitTests/Fixtures/archive_reference.json`
-- Create: `docs/plans/ipad-standalone-3b-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-3b-progress.md`
 
 **Interfaces:**
 - Produces: le JSON suivant (clés camelCase), relu par Task 3 et Task 5.
@@ -427,7 +427,7 @@ Expected: PASS (fixture stable : identifiants d'archive et horodatages masqués)
 
 - [ ] **Step 5: Créer le suivi**
 
-`docs/plans/ipad-standalone-3b-progress.md` :
+`docs/plans/archive/ipad-standalone-3b-progress.md` :
 
 ```markdown
 # iPad standalone 3b — suivi d'exécution (archives fiscales)
@@ -451,7 +451,7 @@ Remplacer les `?` par les nombres de tests relevés (`dotnet test tests/Restaura
 - [ ] **Step 6: Commit**
 
 ```bash
-git add tests/RestaurantPos.Infrastructure.Tests/ArchiveReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/archive_reference.json docs/plans/ipad-standalone-3b-progress.md
+git add tests/RestaurantPos.Infrastructure.Tests/ArchiveReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/archive_reference.json docs/plans/archive/ipad-standalone-3b-progress.md
 git commit -m "test(fiscal): fixture .NET des archives fiscales pour l'iPad autonome"
 ```
 
@@ -2122,7 +2122,7 @@ git commit -m "feat(ios): API des archives fiscales en mode autonome (création,
 ### Task 8: Vérification globale, suivi et documentation
 
 **Files:**
-- Modify: `docs/plans/ipad-standalone-3b-progress.md`
+- Modify: `docs/plans/archive/ipad-standalone-3b-progress.md`
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift » et paragraphe sur le mode autonome)
 
 - [ ] **Step 1: Suites complètes**
@@ -2137,7 +2137,7 @@ Expected: `** BUILD SUCCEEDED **` (nouveau paramètre d'init avec valeur par dé
 
 - [ ] **Step 3: Compléter le suivi**
 
-Dans `docs/plans/ipad-standalone-3b-progress.md` : statut et nombres de chaque tâche, findings de revue ouverts, puis une section « Risques hors 3b » reprenant les six puces de la Review Focus de ce plan.
+Dans `docs/plans/archive/ipad-standalone-3b-progress.md` : statut et nombres de chaque tâche, findings de revue ouverts, puis une section « Risques hors 3b » reprenant les six puces de la Review Focus de ce plan.
 
 - [ ] **Step 4: Compléter `CLAUDE.md`**
 

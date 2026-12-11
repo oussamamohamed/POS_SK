@@ -60,13 +60,13 @@ Tout est sous `ios/Packages/PosKit/`.
 | `Sources/PosKit/Local/LocalPosAPI+Grid.swift` | `gridLayout`, `saveGridLayout`, `swapGridSlots`, `updateGridDimensions`. |
 | `Sources/PosKit/Local/LocalPosAPI+Unsupported.swift` | Méthodes de `PosAPI` pas encore portées : `501`. |
 | `Tests/PosKitTests/Local/*.swift` | Un fichier de tests par tâche (+ `LocalTestSupport.swift`). |
-| `docs/plans/ipad-standalone-1a-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
+| `docs/plans/archive/ipad-standalone-1a-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
 
 ## Conventions pour toutes les tâches
 
 - Répertoire de travail des commandes `swift` : `ios/Packages/PosKit`. Commande de test ciblée : `swift test --filter <NomDeSuite>` ; suite complète : `swift test`.
 - Base de référence avant ce plan : **154 tests PosKit passent**. Comptes attendus cumulés à la fin de chaque tâche : T1 160 · T2 165 · T3 182 · T4 188 · T5 193 · T6 200 · T7 203.
-- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/ipad-standalone-1a-progress.md`, commit. Le fichier de suivi est modifié dans le même commit que la tâche.
+- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/archive/ipad-standalone-1a-progress.md`, commit. Le fichier de suivi est modifié dans le même commit que la tâche.
 - Les commits suivent le style du dépôt : `feat(ios-local): …`, en français, avec le trailer de co-signature habituel de la session.
 - Un nouveau fichier source est automatiquement pris par SwiftPM (pas de `project.yml` à modifier : le code vit dans le package).
 
@@ -77,7 +77,7 @@ Tout est sous `ios/Packages/PosKit/`.
 **Files:**
 - Create: `ios/Packages/PosKit/Sources/PosKit/Local/SQLiteDatabase.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/SQLiteDatabaseTests.swift`
-- Create: `docs/plans/ipad-standalone-1a-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-1a-progress.md`
 
 **Interfaces:**
 - Consumes: rien.
@@ -97,7 +97,7 @@ cd ../../.. && dotnet test RestaurantPos.slnx 2>&1 | grep -E "Passed!|Failed!|R�
 ```
 Expected: `Test run with 154 tests … passed` ; les lignes `dotnet test` donnent le nombre de tests .NET (à reporter tel quel).
 
-Créer `docs/plans/ipad-standalone-1a-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-1a-progress.md` :
 ```markdown
 # iPad standalone 1a — suivi d'exécution
 
@@ -387,7 +387,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Dans le fichier de suivi, passer la ligne « 1 Enveloppe SQLite » à `fait`, PosKit `160`, .NET/Web `inchangé`.
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/SQLiteDatabase.swift ios/Packages/PosKit/Tests/PosKitTests/Local/SQLiteDatabaseTests.swift docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/SQLiteDatabase.swift ios/Packages/PosKit/Tests/PosKitTests/Local/SQLiteDatabaseTests.swift docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): enveloppe SQLite (SQLiteDatabase) pour le mode autonome"
 ```
 
@@ -633,7 +633,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Mettre à jour le fichier de suivi (tâche 2 `fait`, PosKit `165`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local/PinHasher.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalMigrator.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalMigratorTests.swift docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local/PinHasher.swift ios/Packages/PosKit/Sources/PosKit/Local/LocalMigrator.swift ios/Packages/PosKit/Tests/PosKitTests/Local/LocalMigratorTests.swift docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): schéma SQLite v1 (tables du .NET), migrations par user_version, hachage PIN"
 ```
 
@@ -1173,7 +1173,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Mettre à jour le fichier de suivi (tâche 3 `fait`, PosKit `182`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): LocalPosAPI (auth PIN, verrouillage, personnel) sur SQLite"
 ```
 
@@ -1481,7 +1481,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Mettre à jour le fichier de suivi (tâche 4 `fait`, PosKit `188`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): catalogue local (familles, articles, modificateurs) sur SQLite"
 ```
 
@@ -1703,7 +1703,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Mettre à jour le fichier de suivi (tâche 5 `fait`, PosKit `193`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): tables et réglages du restaurant sur SQLite"
 ```
 
@@ -1973,7 +1973,7 @@ Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected:
 Mettre à jour le fichier de suivi (tâche 6 `fait`, PosKit `200`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): grille tactile locale (génération 4×4, sauvegarde atomique, permutation)"
 ```
 
@@ -2084,7 +2084,7 @@ Expected: `Test run with 203 tests … passed`, aucun avertissement ; `dotnet bu
 Mettre à jour le fichier de suivi : tâche 7 `fait`, PosKit `203`, .NET et web `inchangés (build seul vérifié)`, findings ouverts : `aucun` ou la liste.
 
 ```bash
-git add ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPersistenceTests.swift CLAUDE.md ios/README.md docs/plans/ipad-standalone-1a-progress.md
+git add ios/Packages/PosKit/Tests/PosKitTests/Local/LocalPersistenceTests.swift CLAUDE.md ios/README.md docs/plans/archive/ipad-standalone-1a-progress.md
 git commit -m "feat(ios-local): tests de persistance et de robustesse, documentation du mode autonome"
 ```
 

@@ -30,4 +30,4 @@ Prérequis : API en `Development` sur le port 5080 avec données de test ; PIN 1
 
 ## Critères de sortie
 
-Suites .NET, PosKit, Playwright et UI iPad complètes ; textes FR/EN/AR cohérents ; la chaîne des reçus, des Z et le JET restent valides (`verify-chains`) ; `docs/plans/alerts-cash-progress.md` mis à jour.
+Suites .NET, PosKit, Playwright et UI iPad complètes ; textes FR/EN/AR cohérents ; la chaîne des reçus, des Z et le JET restent valides (`verify-chains`) ; `docs/plans/archive/alerts-cash-progress.md` mis à jour.

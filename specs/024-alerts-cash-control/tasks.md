@@ -26,17 +26,17 @@ description: "Tâches : Alertes de pilotage et contrôle de caisse"
 - Sessions, mouvements et comptages de caisse : ajout seulement (déclencheurs `cash_append_only`).
 - Les routes d'écriture de caisse exigent `X-Device-Token` ; accès aux comptages et alertes réservé aux responsables.
 - L'évaluation des alertes a lieu **après** le `COMMIT` métier et ne bloque ni n'annule jamais une vente, une annulation ou une remise.
-- Après chaque tâche : mettre à jour `docs/plans/alerts-cash-progress.md` (statut, décomptes .NET / PosKit / web, constats ouverts).
+- Après chaque tâche : mettre à jour `docs/plans/archive/alerts-cash-progress.md` (statut, décomptes .NET / PosKit / web, constats ouverts).
 - Avant de marquer une tâche faite : suite complète verte (`dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`, et Playwright quand le web est touché).
 
 ---
 
 ## Phase 1 : Mise en place
 
-- [X] T001 Créer `docs/plans/alerts-cash-progress.md` (tableau des tâches, décomptes de tests, constats ouverts)
+- [X] T001 Créer `docs/plans/archive/alerts-cash-progress.md` (tableau des tâches, décomptes de tests, constats ouverts)
 - [X] T002 Lancer les suites actuelles (`dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`) et noter les décomptes de départ
 - [X] T003 Lever la décision « `PaymentTender.Amount` avec ou sans rendu » : lire `src/RestaurantPos.Infrastructure/Services/CheckoutPaymentService.cs`, `src/RestaurantPos.Domain/Entities/PaymentTender.cs` et `PosKit/Local/LocalFiscalRepository.swift`, consigner dans `research.md` la formule exacte de l'espèce gardée (`Tendered − ChangeGiven` ou `Amount`), y compris pour les avoirs payés en espèces et la facturation chambre. Toutes les tâches de calcul d'attendu en dépendent.
-- [X] T004 Vérifier la numérotation iPad : lire `PosKit/Local/LocalMigrator.swift`, noter la prochaine version libre (V15 si la spec 023 n'a pas encore livré V13 et V14, sinon la suivante) et l'inscrire dans `docs/plans/alerts-cash-progress.md`
+- [X] T004 Vérifier la numérotation iPad : lire `PosKit/Local/LocalMigrator.swift`, noter la prochaine version libre (V15 si la spec 023 n'a pas encore livré V13 et V14, sinon la suivante) et l'inscrire dans `docs/plans/archive/alerts-cash-progress.md`
 
 ---
 
@@ -196,7 +196,7 @@ description: "Tâches : Alertes de pilotage et contrôle de caisse"
 - [X] T068 `dotnet format RestaurantPos.slnx` puis build (avertissements = erreurs) ; ne pas committer les fichiers hors sujet que le formateur modifie d'habitude
 - [X] T069 Listes de contrôle du projet : XSS (noms d'opérateurs, motifs, notes), jetons sur les hubs, durée de vie du `DbContext` dans les services d'évaluation, cohérence des clés i18n FR/EN/AR (chiffres arabes), `LocalizationTests`
 - [X] T070 `verify-chains` valide après la journée simulée (reçus, Z, périodes, archives, JET) ; test dédié si absent
-- [X] T071 Suites complètes : `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit && ./scripts/test.sh ui`, Playwright, contrat contre l'API réelle ; décomptes finaux dans `docs/plans/alerts-cash-progress.md`
+- [X] T071 Suites complètes : `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit && ./scripts/test.sh ui`, Playwright, contrat contre l'API réelle ; décomptes finaux dans `docs/plans/archive/alerts-cash-progress.md`
 - [ ] T072 Dérouler `quickstart.md` à la main (lots A à D) sur le simulateur et le web
 
 ---
@@ -223,7 +223,7 @@ description: "Tâches : Alertes de pilotage et contrôle de caisse"
 2. **Lot B** : alertes et cloche (argument de démonstration fort).
 3. **Lot C** : cartes de tendance.
 4. **Lot D** : résumé quotidien.
-5. Chaque lot se termine par les suites complètes vertes et `docs/plans/alerts-cash-progress.md` à jour.
+5. Chaque lot se termine par les suites complètes vertes et `docs/plans/archive/alerts-cash-progress.md` à jour.
 
 ## Points ouverts à trancher en cours de route
 

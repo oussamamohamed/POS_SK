@@ -26,7 +26,7 @@
   - Star : `<interface>:<identifiant>` avec `interface` ∈ `lan`, `bluetooth`, `bluetoothLE`, `usb` (ex. `bluetooth:00:11:62:AA:BB:CC`, `lan:192.168.1.50`). `nil` ou vide → `lan:<ipAddress>`.
   - Epson : `<série>;<cible>` où `cible` est la chaîne native du SDK (`TCP:192.168.1.60`, `BT:00:01:90:AA:BB:CC`, `USB:000000000000000000`) et `série` un nom de `Epos2PrinterSeries` sans préfixe (`TM_M30`, `TM_T88`…). Série absente → `TM_T88`. `nil` ou vide → `TM_T88;TCP:<ipAddress>`.
 - Messages d'erreur en français (ils vont dans `PrintJobs.LastError`), via `PrinterTransportError.connection(String)` sauf délais (`connectTimeout`, `writeTimeout`).
-- Aucune chaîne d'interface (lot 4d). Mettre à jour `docs/plans/ipad-standalone-4c-progress.md` après chaque tâche (statut, compteurs PosKit / PosPrinters / .NET, constats).
+- Aucune chaîne d'interface (lot 4d). Mettre à jour `docs/plans/archive/ipad-standalone-4c-progress.md` après chaque tâche (statut, compteurs PosKit / PosPrinters / .NET, constats).
 - Tests à chaque tâche : `cd ios/Packages/PosKit && swift test`, `cd ios/Packages/PosPrinters && swift test`, et (dès la tâche 2) la compilation iOS du paquet : `cd ios/Packages/PosPrinters && xcodebuild -scheme PosPrinters-Package -destination 'generic/platform=iOS Simulator' build`. `dotnet test RestaurantPos.slnx` une fois en fin de lot (aucun changement .NET attendu).
 
 ## Review Focus
@@ -180,7 +180,7 @@ Règles :
 
 **Files:**
 - Create: `docs/impression-essai-papier.md`
-- Modify: `CLAUDE.md`, `docs/plans/ipad-standalone-4c-progress.md`
+- Modify: `CLAUDE.md`, `docs/plans/archive/ipad-standalone-4c-progress.md`
 
 - [ ] **Step 1 : guide d'essai papier** (pour l'utilisateur, en français, sur son matériel) : préparation (Star : émulation ESC/POS activée par Star Quick Setup Utility, sinon le ticket sort illisible ; Epson : SDK installé par le script ; Bluetooth appairé dans Réglages iOS, ou BLE), configuration d'une imprimante (en attendant l'écran 4d : la manière la plus simple de poser `transport` et `deviceIdentifier` aux formats de la contrainte globale, à déterminer en lisant le code de l'écran Gestion et du dépôt), puis la liste à cocher par modèle et par liaison, **centrée sur le matériel de l'utilisateur : TM-T88VI (ePOS2 en TCP, et LAN brut 9100) et TM-T88III (LAN brut 9100 seulement, ou USB/série hors iPad), émulation ESC/POS** ; la section Star est conservée mais marquée « non testée, pas de matériel » : page de test, ticket de vente comptoir avec espèces (tiroir), ticket en arabe (raster, RTL), bon cuisine, rapport X, duplicata, imprimante éteinte pendant une vente puis rallumée (le ticket sort à la reprise, dans l'ordre). Pour chaque cas : résultat attendu et où lire l'erreur (`PrintJobs.LastError`).
 - [ ] **Step 2 : `CLAUDE.md`** : paragraphe « Impression, lot 4c » : paquet `PosPrinters` (cœur testable sans SDK, adaptateurs iOS), StarXpand 2.14.1, SDK Epson local non commité et `install_epson_sdk.sh`, formats de `deviceIdentifier`, délais, émulation ESC/POS requise sur Star, clés `Info.plist` et MFi, commande de test du paquet, et la règle : le rendu reste celui de `TicketPayload` (aucune commande propre aux SDK).

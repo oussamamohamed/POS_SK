@@ -8,6 +8,7 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 | 0. Référence (main à jour) | ✔ | vert | 951 / 41 | non lancé |
 | 1. CI réparée | ✔ | 109 / 609 / 617 | 951 / 41 | non lancé (workflow créé) |
 | 2. Revue selon le risque | ✔ | 109 / 609 / 617 | 951 (1 instable) / 41 | non lancé |
+| 3. Mémoire triée | ✔ | 109 / 609 / 617 | 951 (1 instable) / 41 | non lancé |
 
 ## Étape 1 : CI
 
@@ -23,8 +24,18 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 - `.github/pull_request_template.md` : checklist parité, fixtures, migration `Local/` ajoutée, `ApplySchema`, i18n FR/EN/AR, tests.
 - `risk-label.yml` : même périmètre en regex ; pose `revue-humaine` ou `auto-merge-ok` (crée les labels au besoin). Liste paginée avec l'ancien chemin des renommages ; liste incomplète ou erreur d'API → `revue-humaine` (prudent par défaut, suite à la revue de sécurité automatique). Motif testé en local.
 
+## Étape 3 : mémoire triée
+
+- `CLAUDE.md` : 18,3 Ko → ~4,2 Ko (rôle du projet, commandes, 8 règles d'or, index « où lire quoi », règle des leçons, Git/PR, exécution de plan). Le secret JWT de dev n'y figure plus.
+- Détail déplacé dans `docs/architecture-backend.md` (vue d'ensemble, build, tests, couches, schéma, argent, NF525, temps réel, impression, sauvegarde, auth, contrat, idempotence, appairage, fixtures), `docs/ios.md` (architecture PosKit, commandes, arguments `-UITest*`, simulateur, appairage signé) et `docs/historique-migrations.md` (règles du mode autonome, sous-projets 1 à 4, migrations V1 à V22).
+- Contrôle : les 245 identifiants entre accents graves de l'ancien `CLAUDE.md` ont été cherchés dans les nouveaux fichiers ; tous présents, sauf 3 reformulés (commande de restauration traduite, commande `xcodebuild` coupée en lignes).
+- Fusionné : la règle « parité » de l'ancien `CLAUDE.md` (paragraphe mode autonome + « Règles à retenir ») et celle de `docs/parite-dotnet-swift.md` sont résumées en une règle d'or (n° 3), le détail reste dans `architecture-backend.md` § Fixtures ; les deux paragraphes « iPad app » (app canonique, appairage signé) sont fusionnés dans `docs/ios.md` § Architecture et Simulateur et résumés dans `CLAUDE.md` § Git et PR.
+- `docs/lessons.md` : 8 leçons datées, chacune avec un commit ou un test.
+- 23 avancements de plans terminés archivés (`git mv` vers `docs/plans/archive/`) ; restent actifs : `stock` (tâches à faire), `sieges-suite-active` (XCUITest non exécutée), `ipad-orientations` (contrôle sur iPad réel), `app-factory`. Liens mis à jour dans 26 docs et specs.
+
 ## Points ouverts
 
 - **Test instable (déjà présent sur main)** : `LANPrinterTransportTests` « adresse non joignable : connectTimeout rapide » dépasse 30 s dans la suite complète sous charge (machine à charge ~12), passe en 0,3 s seul. Un test API a aussi échoué une fois puis est repassé (617/617). Non corrigé : hors périmètre.
 - **Crash ponctuel de l'hôte de tests .NET** : une exécution de `RestaurantPos.Api.Tests` s'est arrêtée à 307/617 (code 1, sans échec listé) ; trois relances complètes vertes, `--blame-crash` sans dump. À surveiller en CI.
+- `.specify/memory/constitution.md` dit encore que `Testing` utilise EF InMemory (faux depuis `33e89e4`) : à amender (procédure d'amendement de la constitution, hors périmètre).
 - Les workflows n'ont pas encore tourné sur GitHub : le premier passage dira si `macos-15` + Xcode `latest-stable` compile PosKit (développé avec Xcode 26.6).

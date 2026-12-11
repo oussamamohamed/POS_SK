@@ -17,8 +17,8 @@
 - Montants en centimes entiers (`Int`) ; jamais de `Double` pour un montant. `amount(cents)` = `(cents / 100m).ToString("0.00", Invariant)` du .NET (signe `-` pour un négatif).
 - Les longueurs de texte du rendu texte sont des **longueurs UTF-16** (`.Length` du .NET). En Swift : `[UInt16]` (`Array(string.utf16)`), jamais `String.count`.
 - Dates : jamais de `DateFormatter` ni de `Locale` utilisateur (chiffres arabes). Composants du calendrier grégorien à la main, `en_US_POSIX`, fuseau explicite.
-- La fixture `ticket_document_reference.json` est **la référence** : tout écart avec ce plan se tranche en faveur de la fixture (le plan a pu mal lire le .NET) ; consigner dans `docs/plans/ipad-standalone-4a-progress.md`.
-- Les tests du .NET et de PosKit tournent en entier à chaque tâche (`dotnet test RestaurantPos.slnx`, `cd ios/Packages/PosKit && swift test`). Mettre à jour `docs/plans/ipad-standalone-4a-progress.md` après chaque tâche (statut, compteurs .NET / PosKit, constats ouverts).
+- La fixture `ticket_document_reference.json` est **la référence** : tout écart avec ce plan se tranche en faveur de la fixture (le plan a pu mal lire le .NET) ; consigner dans `docs/plans/archive/ipad-standalone-4a-progress.md`.
+- Les tests du .NET et de PosKit tournent en entier à chaque tâche (`dotnet test RestaurantPos.slnx`, `cd ios/Packages/PosKit && swift test`). Mettre à jour `docs/plans/archive/ipad-standalone-4a-progress.md` après chaque tâche (statut, compteurs .NET / PosKit, constats ouverts).
 - Chaînes visibles de l'interface : aucune dans ce lot (les textes de ticket viennent de la table `TicketTexts`, pas de `Localizable.strings`).
 - Types déjà présents à réutiliser : `Printer` (`Models/OperationsModels.swift`), `OrderDestination`, `CourseType`, `PaymentMethod` (`Models/Enums.swift`).
 - Style : celui de `Local/` (commentaires français, `// MARK:`, pas de commentaire redondant). Fichiers petits et ciblés.
@@ -44,7 +44,7 @@ Entrées que la spec laisse implicites et que les tests de ce lot épinglent :
 - Créer `…/Printing/TicketRasterRenderer.swift` + `Resources/Fonts/*.ttf` (copiées du .NET).
 - Créer côté .NET : `tests/RestaurantPos.Infrastructure.Tests/TicketDocumentReferenceFixtureTests.cs`.
 - Créer côté Swift tests : `Tests/PosKitTests/Printing/*Tests.swift` et `Fixtures/ticket_document_reference.json`.
-- Modifier : `CLAUDE.md` (paragraphe de parité), `docs/plans/ipad-standalone-4a-progress.md` (nouveau).
+- Modifier : `CLAUDE.md` (paragraphe de parité), `docs/plans/archive/ipad-standalone-4a-progress.md` (nouveau).
 
 ---
 
@@ -124,7 +124,7 @@ Run : `TZ=Europe/Paris WRITE_TICKET_FIXTURE=1 dotnet test tests/RestaurantPos.In
 Run : `dotnet test RestaurantPos.slnx` (tout vert).
 
 ```bash
-git add tests/RestaurantPos.Infrastructure.Tests/TicketDocumentReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/ticket_document_reference.json docs/plans/ipad-standalone-4a-progress.md
+git add tests/RestaurantPos.Infrastructure.Tests/TicketDocumentReferenceFixtureTests.cs ios/Packages/PosKit/Tests/PosKitTests/Fixtures/ticket_document_reference.json docs/plans/archive/ipad-standalone-4a-progress.md
 git commit -m "test(dotnet): fixture ticket_document_reference.json générée par le .NET (4a)"
 ```
 
@@ -263,7 +263,7 @@ Le chargeur de fixture (`TicketReferenceFixture`) suit le chargeur de `LocalFecR
 - [ ] **Étape 5 : suite PosKit complète, commit**
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Printing ios/Packages/PosKit/Tests/PosKitTests/Printing docs/plans/ipad-standalone-4a-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Printing ios/Packages/PosKit/Tests/PosKitTests/Printing docs/plans/archive/ipad-standalone-4a-progress.md
 git commit -m "feat(ios): modèle TicketDocument et JSON compatible .NET (4a)"
 ```
 
@@ -644,7 +644,7 @@ Implémentation : polices lues depuis `Bundle.module` (`url(forResource:withExte
 
 **Files:**
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift » : ajouter le paragraphe « Impression 4a »)
-- Modify: `docs/plans/ipad-standalone-4a-progress.md`, `docs/plans/ipad-standalone-3-progress.md` (lien vers 4)
+- Modify: `docs/plans/archive/ipad-standalone-4a-progress.md`, `docs/plans/archive/ipad-standalone-3-progress.md` (lien vers 4)
 
 - [ ] **Étape 1 : `CLAUDE.md`** — ajouter, dans le paragraphe de parité, une phrase par point : `ticket_document_reference.json` est **généré par le .NET** (`TZ=Europe/Paris WRITE_TICKET_FIXTURE=1 dotnet test tests/RestaurantPos.Infrastructure.Tests --filter TicketDocumentReferenceFixtureTests`) et rejoué par `TicketBuilderReferenceTests`, `EscPosTextRendererTests`, `EscPosCommandsTests`, `Pc858Tests`, `TicketTextsTests` ; les textes de ticket viennent de `TicketTexts` (généré par `ios/scripts/gen_ticket_texts.py` depuis les `.resx`, à relancer quand un `.resx` change) ; le raster CoreText n'est pas comparable au .NET (Skia/HarfBuzz) : tests structurels et essai papier ; les longueurs du rendu texte sont en UTF-16 ; limite connue : un mot trop long coupé au milieu d'une paire de substituts donne deux `?` comme le .NET, non couvert par la fixture ; le calcul des `ReportPrintData` (tri français des noms) arrive avec le lot 4b ; toute modification de `TicketDocumentBuilder`, `EscPosTextRenderer`, `EscPosCommands` ou des `.resx` côté .NET impose de régénérer la fixture et les textes.
 - [ ] **Étape 2 : vérifications** — `dotnet test RestaurantPos.slnx` ; `cd ios/Packages/PosKit && swift test` ; `cd ios && xcodegen generate && ./scripts/test.sh unit`. Noter les compteurs dans le fichier de suivi.

@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-13-annulation-ligne-envoyee-design.md`
 
-**Branche :** `feat/annulation-ligne` depuis `main`. Suivi : `docs/plans/annulation-ligne-progress.md` (statut, chiffres de tests .NET / PosKit / web, constats ouverts), mis à jour après chaque tâche. Suite complète avant de clore une tâche : `dotnet test RestaurantPos.slnx`, `./scripts/test.sh unit` (dans `ios/`), Playwright pour les tâches web.
+**Branche :** `feat/annulation-ligne` depuis `main`. Suivi : `docs/plans/archive/annulation-ligne-progress.md` (statut, chiffres de tests .NET / PosKit / web, constats ouverts), mis à jour après chaque tâche. Suite complète avant de clore une tâche : `dotnet test RestaurantPos.slnx`, `./scripts/test.sh unit` (dans `ios/`), Playwright pour les tâches web.
 
 ## Global Constraints
 
@@ -145,7 +145,7 @@
 - Create: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+LineVoid.swift` (`voidLine`) ; modifier `LocalKitchenRepository.swift:36` pour renseigner `OrderItemId`
 - Modify: `LocalPosAPI+PrintDispatch.swift` (mise en file du bon après `COMMIT`)
 - Test: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalLineVoidTests.swift` (créer)
-- Modify: `CLAUDE.md` (migrations jusqu'à V17), `docs/parite-dotnet-swift.md`, `docs/plans/annulation-ligne-progress.md`
+- Modify: `CLAUDE.md` (migrations jusqu'à V17), `docs/parite-dotnet-swift.md`, `docs/plans/archive/annulation-ligne-progress.md`
 
 **Interfaces:**
 - Consumes: protocole de la Tâche 5 ; règles de la Tâche 2 ; `TicketBuilder.kitchenCancellation` de la Tâche 3. Mêmes verrous que l'offert local : `requireManager()` pour une ligne envoyée, `isModifiable`, `paidCents == 0` (sinon `APIError.localOrderPartiallyPaid`).

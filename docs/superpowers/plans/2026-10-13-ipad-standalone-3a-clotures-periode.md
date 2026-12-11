@@ -1110,7 +1110,7 @@ git commit -m "feat(ios): API des clôtures de période en mode autonome"
 ### Task 6: Vérification globale, suivi et documentation
 
 **Files:**
-- Create: `docs/plans/ipad-standalone-3a-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-3a-progress.md`
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift »)
 - Modify: `docs/superpowers/specs/2026-10-13-ipad-standalone-3-clotures-archives-design.md` (nom de table)
 
@@ -1125,7 +1125,7 @@ Remplacer `FiscalPeriodClosures` par `PeriodClosures` dans le spec (section Déc
 
 - [ ] **Step 3: Écrire le suivi**
 
-`docs/plans/ipad-standalone-3a-progress.md` : une ligne par tâche (statut, nombre de tests .NET et PosKit, findings ouverts), mise à jour après chaque tâche.
+`docs/plans/archive/ipad-standalone-3a-progress.md` : une ligne par tâche (statut, nombre de tests .NET et PosKit, findings ouverts), mise à jour après chaque tâche.
 
 - [ ] **Step 4: Compléter `CLAUDE.md`**
 

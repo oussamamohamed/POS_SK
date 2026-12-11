@@ -17,7 +17,7 @@
 - Textes d'interface et messages d'erreur : français, accents corrects ; toute clé ajoutée l'est dans les trois `.resx` (fr/en/ar) côté .NET et dans les trois dictionnaires `i18n` côté web, avec les mêmes noms de clé.
 - Le contrat HTTP existant ne change pas pour les clients iPad (`HTTPPosAPI`) : mêmes routes, mêmes corps, mêmes codes pour les cas valides.
 - PIN de démonstration (`1234`, `2468`, `5678`, `9999`) : conservés en Development et en `Testing` seulement.
-- À la fin de chaque tâche : `dotnet build RestaurantPos.slnx`, `dotnet test RestaurantPos.slnx` ; pour les tâches web, aussi `POS_WEB_URL=http://localhost:5080 npm test` dans `tests/RestaurantPos.Web.E2ETests` (API démarrée). Mettre à jour `docs/plans/correctifs-revue-etape1-progress.md` (statut, nombre de tests .NET/web, constats ouverts).
+- À la fin de chaque tâche : `dotnet build RestaurantPos.slnx`, `dotnet test RestaurantPos.slnx` ; pour les tâches web, aussi `POS_WEB_URL=http://localhost:5080 npm test` dans `tests/RestaurantPos.Web.E2ETests` (API démarrée). Mettre à jour `docs/plans/archive/correctifs-revue-etape1-progress.md` (statut, nombre de tests .NET/web, constats ouverts).
 
 ## Review Focus
 

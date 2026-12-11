@@ -69,13 +69,13 @@ Tout est sous `ios/Packages/PosKit/`.
 | `Sources/PosKit/Local/LocalPosAPI+Discounts.swift` | `applyDiscount`, `removeDiscount`, `compItem`. |
 | `Sources/PosKit/Local/LocalPosAPI+Unsupported.swift` | (modifié) retire les stubs portés ; renumérote les plans suivants. |
 | `Tests/PosKitTests/Local/*.swift` | Un fichier de tests par tâche. |
-| `docs/plans/ipad-standalone-1b-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
+| `docs/plans/archive/ipad-standalone-1b-progress.md` | Suivi d'exécution (exigé par `CLAUDE.md`). |
 
 ## Conventions pour toutes les tâches
 
 - Les commandes `swift` se lancent depuis `ios/Packages/PosKit`. **Le filtre `swift test --filter` porte sur les noms de types Swift, pas sur les noms d'affichage des suites** : utiliser par exemple `--filter LocalOrderTests`. La suite complète (`swift test`) fait foi.
 - Base de référence avant ce plan : **203 tests PosKit passent**. Totaux attendus cumulés à la fin de chaque tâche : T1 208 · T2 219 · T3 227 · T4 233 · T5 240.
-- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/ipad-standalone-1b-progress.md`, commit. Le fichier de suivi est commité avec la tâche.
+- Chaque tâche se termine par : suite PosKit complète verte, mise à jour de `docs/plans/archive/ipad-standalone-1b-progress.md`, commit. Le fichier de suivi est commité avec la tâche.
 - Commits au style du dépôt : `feat(ios-local): …`, en français, avec le trailer de co-signature de la session.
 - `swift test` refuse tout avertissement de compilation dans le code ajouté.
 
@@ -93,7 +93,7 @@ Tout est sous `ios/Packages/PosKit/`.
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI.swift`
 - Modify: `ios/Packages/PosKit/Sources/PosKit/Local/LocalPosAPI+Unsupported.swift`
 - Create: `ios/Packages/PosKit/Tests/PosKitTests/Local/LocalOrderStoreTests.swift`
-- Create: `docs/plans/ipad-standalone-1b-progress.md`
+- Create: `docs/plans/archive/ipad-standalone-1b-progress.md`
 
 **Interfaces:**
 - Consumes (plan 1a) : `SQLiteDatabase` (`exec`, `run`, `query`, `transaction`, `userVersion`), `SQLRow`, `SQLValue`, `LocalMigrator.steps`, `LocalFloorRepository` (`tables()`, `insert(_:)`), `LocalCatalogRepository`, `LocalPosAPI` (`db`, accesseurs de dépôts) ; modèles PosKit `ActiveOrder`, `OrderLine`, `KitchenTicket`, `KitchenTicketItem`, `DiningTable`, `TableStatus`, `TicketStatus`, `DiscountType`, `OrderDestination`, `CourseType`, `Money`.
@@ -115,7 +115,7 @@ cd ios/Packages/PosKit && swift test 2>&1 | grep -E "Test run"
 ```
 Expected: `Test run with 203 tests … passed`.
 
-Créer `docs/plans/ipad-standalone-1b-progress.md` :
+Créer `docs/plans/archive/ipad-standalone-1b-progress.md` :
 ```markdown
 # iPad standalone 1b — suivi d'exécution
 
@@ -682,10 +682,10 @@ Expected: `Test run with 5 tests … passed`, aucun avertissement.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `208 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1b-progress.md` (tâche 1 `fait`, PosKit `208`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1b-progress.md` (tâche 1 `fait`, PosKit `208`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1b-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1b-progress.md
 git commit -m "feat(ios-local): migration v2 et dépôts commandes, cuisine et état des tables"
 ```
 
@@ -999,10 +999,10 @@ Expected: `Test run with 11 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `219 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1b-progress.md` (tâche 2 `fait`, PosKit `219`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1b-progress.md` (tâche 2 `fait`, PosKit `219`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1b-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1b-progress.md
 git commit -m "feat(ios-local): commandes de salle (ouverture de table, lignes, destination) sur SQLite"
 ```
 
@@ -1260,10 +1260,10 @@ Expected: `Test run with 8 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `227 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1b-progress.md` (tâche 3 `fait`, PosKit `227`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1b-progress.md` (tâche 3 `fait`, PosKit `227`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1b-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1b-progress.md
 git commit -m "feat(ios-local): envoi cuisine par poste, réclame suite et bons cuisine sur SQLite"
 ```
 
@@ -1430,10 +1430,10 @@ Expected: `Test run with 6 tests … passed`.
 
 Run: `cd ios/Packages/PosKit && swift test 2>&1 | grep "Test run"` → Expected: `233 tests … passed`.
 
-Mettre à jour `docs/plans/ipad-standalone-1b-progress.md` (tâche 4 `fait`, PosKit `233`).
+Mettre à jour `docs/plans/archive/ipad-standalone-1b-progress.md` (tâche 4 `fait`, PosKit `233`).
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/ipad-standalone-1b-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local docs/plans/archive/ipad-standalone-1b-progress.md
 git commit -m "feat(ios-local): transfert et fusion de tables sans perte de commande"
 ```
 
@@ -1688,10 +1688,10 @@ cd ../../.. && dotnet build RestaurantPos.slnx 2>&1 | tail -3
 ```
 Expected: `Test run with 240 tests … passed`, aucun avertissement ; `dotnet build` réussi (aucun fichier .NET modifié).
 
-Mettre à jour `docs/plans/ipad-standalone-1b-progress.md` : tâche 5 `fait`, PosKit `240`, et lister les findings de revue différés connus.
+Mettre à jour `docs/plans/archive/ipad-standalone-1b-progress.md` : tâche 5 `fait`, PosKit `240`, et lister les findings de revue différés connus.
 
 ```bash
-git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md docs/plans/ipad-standalone-1b-progress.md
+git add ios/Packages/PosKit/Sources/PosKit/Local ios/Packages/PosKit/Tests/PosKitTests/Local ios/README.md docs/plans/archive/ipad-standalone-1b-progress.md
 git commit -m "feat(ios-local): remises et gratuités tracées ; plans suivants renumérotés (1c, 1d)"
 ```
 

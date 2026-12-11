@@ -114,4 +114,4 @@ Un reçu verrouille la commande. L'annulation d'une ligne envoyée est refusée 
 - M2 et E14 : annuler un reçu partiel rouvre la commande (.NET et Swift) ; annuler un reçu qui couvrait toute la commande l'annule ; sur l'iPad, règlement partiel, annulation, puis clôture Z qui passe ; annulation de ligne refusée tant que le reçu existe, puis acceptée une fois le reçu annulé.
 - Web (Playwright) : annulation par un manager, refus d'un serveur, correction d'une ligne enregistrée.
 - iPad : XCUITest du parcours manager ; contrat Swift pour le nouvel état de bon.
-- Suite complète avant chaque tâche terminée ; suivi dans `docs/plans/annulation-ligne-progress.md` ; `docs/parite-dotnet-swift.md` mis à jour.
+- Suite complète avant chaque tâche terminée ; suivi dans `docs/plans/archive/annulation-ligne-progress.md` ; `docs/parite-dotnet-swift.md` mis à jour.

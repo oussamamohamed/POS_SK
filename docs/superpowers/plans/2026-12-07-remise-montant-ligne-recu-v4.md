@@ -20,7 +20,7 @@
 - `Directory.Build.props` : warnings = erreurs ; `dotnet format` si doute (revert des ~5 fichiers sans rapport).
 - Toute modification de `FiscalHashing`, `CheckoutPaymentService`, `ReceiptTaxCalculator`, `ArchiveNotice`, `TicketDocumentBuilder` ou des `.resx` impose de régénérer la fixture concernée (`WRITE_*_FIXTURE=1`) et de la rejouer côté Swift.
 - i18n : FR/EN/AR pour toute clé ajoutée (web `i18n/*.json`, `.resx`, `Localizable.xcstrings`) ; échapper toute donnée injectée dans le HTML (`escapeHtml`).
-- Après chaque tâche : suites complètes (.NET, PosKit, web quand le web est touché) et mise à jour de `docs/plans/remise-montant-ligne-recu-v4-progress.md` (statut, nombres de tests .NET / PosKit / web, constats ouverts).
+- Après chaque tâche : suites complètes (.NET, PosKit, web quand le web est touché) et mise à jour de `docs/plans/archive/remise-montant-ligne-recu-v4-progress.md` (statut, nombres de tests .NET / PosKit / web, constats ouverts).
 
 ## Review Focus
 
@@ -204,7 +204,7 @@
 
 **Files:**
 - Modify: `docs/parite-dotnet-swift.md` (reçu v4, V20), `CLAUDE.md` (migrations jusqu'à V20, reçus version 4), `docs/fiscal.md` (format v4)
-- Modify: `docs/plans/remise-montant-ligne-recu-v4-progress.md`
+- Modify: `docs/plans/archive/remise-montant-ligne-recu-v4-progress.md`
 
 - [ ] **Step 1:** `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`, suite Playwright complète sur base neuve, `./scripts/test.sh ui` → tout vert ; nombres notés dans la progression.
 - [ ] **Step 2:** Une phrase par doc, au style existant.

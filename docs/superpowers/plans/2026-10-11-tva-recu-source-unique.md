@@ -25,7 +25,7 @@
 - Swift 6, Swift Testing seulement dans PosKit ; tests UI inchangés (la suite UI n'est lancée qu'à la tâche 7).
 - Les tests existants qui figeaient les anciens montants sont révisés un par un : chaque valeur changée est justifiée par un invariant dans le rapport de la tâche ; il est interdit d'affaiblir ou de supprimer une assertion pour la faire passer.
 - La fixture `fiscal_reference.json` est générée par le .NET (`WRITE_FISCAL_FIXTURE=1 dotnet test tests/RestaurantPos.Infrastructure.Tests --filter FiscalReferenceFixtureTests`) ; en cas d'écart Swift/.NET, le .NET fait foi.
-- Suivi : mettre à jour `docs/plans/tva-recu-source-unique-progress.md` après chaque tâche (statut, totaux .NET / PosKit, findings ouverts) et lancer toute la suite concernée avant de marquer une tâche faite.
+- Suivi : mettre à jour `docs/plans/archive/tva-recu-source-unique-progress.md` après chaque tâche (statut, totaux .NET / PosKit, findings ouverts) et lancer toute la suite concernée avant de marquer une tâche faite.
 - Commits en français, sur la branche `fix/tva-recu-source-unique` (ne pas pousser).
 - Base de référence : .NET 418, PosKit 394, UI 52 (tous verts à la fin du sous-projet 2).
 
@@ -47,7 +47,7 @@
 - Create: `tests/RestaurantPos.Domain.Tests/TaxAllocationTests.cs`
 - Create: `tests/RestaurantPos.Domain.Tests/OrderTaxBreakdownTests.cs`
 - Modify: `docs/superpowers/specs/2026-10-11-tva-recu-source-unique-design.md` (amendements)
-- Create: `docs/plans/tva-recu-source-unique-progress.md`
+- Create: `docs/plans/archive/tva-recu-source-unique-progress.md`
 
 **Interfaces:**
 - Consumes: `Order`, `OrderItem`, `TaxBreakdownItem.Calculate`, `Money`.
@@ -413,9 +413,9 @@ Dans `docs/superpowers/specs/2026-10-11-tva-recu-source-unique-design.md` :
 
 - [ ] **Step 8: Suivi et commit**
 
-Créer `docs/plans/tva-recu-source-unique-progress.md` (modèle du suivi du sous-projet 2 : tableau Tâche / Statut / .NET / PosKit / findings) avec la ligne 1.
+Créer `docs/plans/archive/tva-recu-source-unique-progress.md` (modèle du suivi du sous-projet 2 : tableau Tâche / Statut / .NET / PosKit / findings) avec la ligne 1.
 ```bash
-git add src/RestaurantPos.Domain tests/RestaurantPos.Domain.Tests docs/superpowers/specs/2026-10-11-tva-recu-source-unique-design.md docs/plans/tva-recu-source-unique-progress.md
+git add src/RestaurantPos.Domain tests/RestaurantPos.Domain.Tests docs/superpowers/specs/2026-10-11-tva-recu-source-unique-design.md docs/plans/archive/tva-recu-source-unique-progress.md
 git add -u tests
 git commit -m "feat(domain): ventilation fiscale de la commande au taux effectif avec répartition au plus fort reste"
 ```
@@ -903,9 +903,9 @@ cd /Users/oussama/RiderProjects/POS_SK
 dotnet format RestaurantPos.slnx --include src/RestaurantPos.Domain/ValueObjects/ReceiptTaxCalculator.cs src/RestaurantPos.Infrastructure/Services/CheckoutPaymentService.cs tests/RestaurantPos.Infrastructure.Tests/FiscalScenarios.cs tests/RestaurantPos.Infrastructure.Tests/FiscalReferenceFixtureTests.cs tests/RestaurantPos.Infrastructure.Tests/ReceiptTaxInvariantTests.cs tests/RestaurantPos.Domain.Tests/ReceiptTaxCalculatorTests.cs
 dotnet test RestaurantPos.slnx 2>&1 | tail -20
 ```
-Expected : `ReceiptTaxInvariantTests` verts. Les échecs restants sont des tests existants (`CheckoutPaymentServiceTests`, `ReportAccuracyTests`, `NF525FiscalAuditTests`, `PeriodClosureTests`, `FecExportServiceTests`, …) qui figeaient l'ancien calcul : appliquer la règle des Global Constraints (réviser chacun, justifier par invariant, jamais affaiblir). Regénérer ensuite la fixture : `WRITE_FISCAL_FIXTURE=1 dotnet test tests/RestaurantPos.Infrastructure.Tests --filter FullyQualifiedName~FiscalReferenceFixtureTests` puis relancer sans la variable. Suivi : ligne 2 de `docs/plans/tva-recu-source-unique-progress.md`.
+Expected : `ReceiptTaxInvariantTests` verts. Les échecs restants sont des tests existants (`CheckoutPaymentServiceTests`, `ReportAccuracyTests`, `NF525FiscalAuditTests`, `PeriodClosureTests`, `FecExportServiceTests`, …) qui figeaient l'ancien calcul : appliquer la règle des Global Constraints (réviser chacun, justifier par invariant, jamais affaiblir). Regénérer ensuite la fixture : `WRITE_FISCAL_FIXTURE=1 dotnet test tests/RestaurantPos.Infrastructure.Tests --filter FullyQualifiedName~FiscalReferenceFixtureTests` puis relancer sans la variable. Suivi : ligne 2 de `docs/plans/archive/tva-recu-source-unique-progress.md`.
 ```bash
-git add -A src tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json docs/plans/tva-recu-source-unique-progress.md
+git add -A src tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json docs/plans/archive/tva-recu-source-unique-progress.md
 git commit -m "fix(fiscal): TVA et HT du reçu tirés de la ventilation de la commande (taux effectif, remise, règlements partiels)"
 ```
 Remarque : les tests PosKit `FiscalReceiptMathTests` échouent tant que la tâche 4 n'est pas faite (la fixture a changé) : c'est attendu entre les tâches 2 et 4 ; ne pas les lancer ici.
@@ -977,7 +977,7 @@ Expected : `Passed: 1` deux fois ; la fixture contient `order` et `groups` pour 
 
 Ligne 3 du suivi.
 ```bash
-git add tests/RestaurantPos.Infrastructure.Tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json docs/plans/tva-recu-source-unique-progress.md
+git add tests/RestaurantPos.Infrastructure.Tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/fiscal_reference.json docs/plans/archive/tva-recu-source-unique-progress.md
 git commit -m "test(fiscal): fixture de référence enrichie (totaux de commande, taux et montants de TVA par groupe)"
 ```
 
@@ -1169,7 +1169,7 @@ Expected : `OrderMathAllocationTests`, `FiscalReceiptMathTests` verts. Les éche
 
 Ligne 4 du suivi (PosKit n).
 ```bash
-git add -A ios docs/plans/tva-recu-source-unique-progress.md
+git add -A ios docs/plans/archive/tva-recu-source-unique-progress.md
 git commit -m "fix(ios): répartition au plus fort reste et reçu fiscal Swift identique au .NET"
 ```
 
@@ -1541,7 +1541,7 @@ public class DaySimulationSmokeTests : IClassFixture<PosApiApplicationFactory>
 
 Ligne 5 du suivi.
 ```bash
-git add -A tests docs/plans/tva-recu-source-unique-progress.md
+git add -A tests docs/plans/archive/tva-recu-source-unique-progress.md
 git commit -m "test(fiscal): harnais de journée simulée, grand livre indépendant et journée minimale X/Z"
 ```
 
@@ -1593,7 +1593,7 @@ dotnet test RestaurantPos.slnx 2>&1 | tail -8
 ```
 Expected : tous verts. Ligne 6 du suivi, puis :
 ```bash
-git add -A tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/day_scenario.json docs/plans/tva-recu-source-unique-progress.md
+git add -A tests ios/Packages/PosKit/Tests/PosKitTests/Fixtures/day_scenario.json docs/plans/archive/tva-recu-source-unique-progress.md
 git commit -m "test(fiscal): journée simulée complète, X et Z comparés au grand livre, deux journées et intégrité des chaînes"
 ```
 
@@ -1605,8 +1605,8 @@ git commit -m "test(fiscal): journée simulée complète, X et Z comparés au gr
 - Modify: `CLAUDE.md` (paragraphe « Parité fiscale .NET/Swift »)
 - Modify: `docs/fiscal.md` (si une formule de TVA du reçu y figure)
 - Modify: `docs/superpowers/specs/2026-10-11-tva-recu-source-unique-design.md` (statut)
-- Modify: `docs/plans/ipad-standalone-2-progress.md` (condition 8 : format du scénario)
-- Modify: `docs/plans/tva-recu-source-unique-progress.md`
+- Modify: `docs/plans/archive/ipad-standalone-2-progress.md` (condition 8 : format du scénario)
+- Modify: `docs/plans/archive/tva-recu-source-unique-progress.md`
 
 **Interfaces:**
 - Consumes: tout ce qui précède.
@@ -1623,8 +1623,8 @@ Run : `grep -n "TaxBreakdown\|ventilation\|taxBreakdownJson" docs/fiscal.md | he
 - [ ] **Step 3: Statuts et conditions**
 
 - Spec : `Statut : en attente de relecture` devient `Statut : implémentée (plan 2026-10-11-tva-recu-source-unique)`.
-- `docs/plans/ipad-standalone-2-progress.md`, condition 8 : ajouter la phrase « Le scénario est dans `ios/Packages/PosKit/Tests/PosKitTests/Fixtures/day_scenario.json` (opérations + grand livre attendu par terminal). »
-- `docs/plans/tva-recu-source-unique-progress.md` : ligne 7 et totaux finaux.
+- `docs/plans/archive/ipad-standalone-2-progress.md`, condition 8 : ajouter la phrase « Le scénario est dans `ios/Packages/PosKit/Tests/PosKitTests/Fixtures/day_scenario.json` (opérations + grand livre attendu par terminal). »
+- `docs/plans/archive/tva-recu-source-unique-progress.md` : ligne 7 et totaux finaux.
 
 - [ ] **Step 4: Vérifications finales**
 
