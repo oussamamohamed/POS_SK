@@ -2608,20 +2608,51 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    elements.btnClearCart.addEventListener('click', () => {
-        if (state.cart.length === 0) return;
+    let clearingCart = false;
+    elements.btnClearCart.addEventListener('click', async () => {
+        if (state.cart.length === 0 || clearingCart) return;
 
-        // Seuls les brouillons peuvent être retirés : l'API ne supprime pas de lignes enregistrées.
+        // Brouillons retirés sur place ; lignes enregistrées non envoyées corrigées côté serveur (sans motif, comme « − ») ;
+        // lignes envoyées en cuisine conservées : leur annulation demande un motif.
         const drafts = state.cart.filter(i => !i.lineId);
-        const saved = state.cart.filter(i => i.lineId);
+        const unsent = state.cart.filter(i => i.lineId && !i.isDispatched);
+        const sentCount = state.cart.length - drafts.length - unsent.length;
 
-        if (drafts.length === 0) {
+        if (drafts.length === 0 && unsent.length === 0) {
             showToast(t('order.clear_locked_error'), 'error');
             return;
         }
-        state.cart = saved;
+        state.cart = state.cart.filter(i => i.lineId);
+        let failed = false;
+        if (unsent.length > 0) {
+            clearingCart = true;
+            try {
+                await ensureAuthToken();
+                for (const item of unsent) {
+                    // Quantité entière : un nouvel essai sur une ligne déjà retirée renvoie 404, jamais un second retrait.
+                    const res = await fetch(`/api/orders/${state.activeOrderId}/items/${item.lineId}/void`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': newIdempotencyKey() },
+                        body: JSON.stringify({ quantity: item.quantity, reason: '' })
+                    });
+                    if (!res.ok) {
+                        showToast(await readApiError(res, t('line_void.error')), 'error');
+                        failed = true;
+                        break;
+                    }
+                }
+            } catch {
+                showToast(t('line_void.error'), 'error');
+                failed = true;
+            } finally {
+                clearingCart = false;
+            }
+            await loadActiveTableOrder(state.activeTable);
+        }
         renderCart();
-        showToast(saved.length > 0 ? t('order.items_removed_toast', { count: drafts.length }) : t('order.cart_cleared_toast'), 'info');
+        if (failed) return;
+        if (state.cart.length === 0) setCartDrawer(false);
+        showToast(sentCount > 0 ? t('order.items_removed_toast', { count: drafts.length + unsent.length }) : t('order.cart_cleared_toast'), 'info');
     });
 
     // 1. Send to Kitchen
