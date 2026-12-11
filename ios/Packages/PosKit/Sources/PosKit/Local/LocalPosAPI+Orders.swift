@@ -43,7 +43,7 @@ extension LocalPosAPI {
         try db.transaction {
             if try !floor.tableExists(number) { try floor.insert(DiningTable(tableNumber: number, capacity: covers)) }
             let existing = try floor.table(number)
-            // Écart assumé : une table déjà occupée garde sa commande (le .NET en crée une nouvelle et orpheline l'ancienne).
+            // Une table déjà occupée garde sa commande (comme le .NET : une commande à encaisser ne devient jamais orpheline).
             let orderId: UUID
             if let id = existing?.activeOrderId, try orders.order(id: id) != nil {
                 orderId = id

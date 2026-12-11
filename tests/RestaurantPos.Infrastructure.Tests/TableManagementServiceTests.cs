@@ -39,6 +39,28 @@ public class TableManagementServiceTests
         orderInDb!.TableNumber.Should().Be("T01");
     }
 
+    [Theory]
+    [InlineData(OrderStatus.SentToKitchen)]
+    [InlineData(OrderStatus.BillRequested)]
+    public async Task OpenTableAsyncKeepsAnUnpaidActiveOrder(OrderStatus status)
+    {
+        // Une commande encore à encaisser ne doit jamais perdre sa table : orpheline, elle bloquerait la Z.
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(TestDb.Connection("TableReopenTestDb_" + Guid.NewGuid().ToString("N")))
+            .Options;
+        using var dbContext = new AppDbContext(options);
+        var service = new TableManagementService(dbContext);
+        var item = new OrderItemInputDto(Guid.NewGuid(), "Expresso", 1, 2.50m, 10.0m, "BAR", null);
+        var first = await service.AddOrUpdateTableOrderItemsAsync("Comptoir", [item]);
+        var order = await dbContext.Orders.FindAsync(first.OrderId);
+        order!.Status = status;
+        await dbContext.SaveChangesAsync();
+
+        var reopened = await service.OpenTableAsync("Comptoir", 1, Guid.NewGuid(), "Gérant");
+
+        reopened.ActiveOrderId.Should().Be(first.OrderId);
+    }
+
     [Fact]
     public async Task TableOrdersAreEatInWhileCounterOrdersStayTakeaway()
     {
