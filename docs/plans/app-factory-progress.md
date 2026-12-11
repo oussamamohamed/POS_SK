@@ -7,6 +7,7 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 |---|---|---|---|---|
 | 0. Référence (main à jour) | ✔ | vert | 951 / 41 | non lancé |
 | 1. CI réparée | ✔ | 109 / 609 / 617 | 951 / 41 | non lancé (workflow créé) |
+| 2. Revue selon le risque | ✔ | 109 / 609 / 617 | 951 (1 instable) / 41 | non lancé |
 
 ## Étape 1 : CI
 
@@ -16,7 +17,14 @@ Branche `chore/app-factory`. Un commit par étape. Suite complète lancée avant
 - `web-e2e.yml` : API démarrée comme `live-contract`, attente de `/api/health`, puis Playwright (`iPad Pro 11`, WebKit).
 - `actionlint` : aucun avertissement.
 
+## Étape 2 : revue selon le risque
+
+- `.github/CODEOWNERS` : revue de `@oussamamohamed` sur le fiscal (.NET, fichier par fichier), `Money` et ses miroirs Swift, `Local/`, `Printing/` (.NET et Swift), `Program.cs` et `AppDbContext.cs`, `Security/` (Api et Infrastructure), appairage, idempotence, `BackupCrypto`, fixtures `*_reference.json`, et `.github/`, `CLAUDE.md`, constitution.
+- `.github/pull_request_template.md` : checklist parité, fixtures, migration `Local/` ajoutée, `ApplySchema`, i18n FR/EN/AR, tests.
+- `risk-label.yml` : même périmètre en regex ; pose `revue-humaine` ou `auto-merge-ok` (crée les labels au besoin). Liste paginée avec l'ancien chemin des renommages ; liste incomplète ou erreur d'API → `revue-humaine` (prudent par défaut, suite à la revue de sécurité automatique). Motif testé en local.
+
 ## Points ouverts
 
 - **Test instable (déjà présent sur main)** : `LANPrinterTransportTests` « adresse non joignable : connectTimeout rapide » dépasse 30 s dans la suite complète sous charge (machine à charge ~12), passe en 0,3 s seul. Un test API a aussi échoué une fois puis est repassé (617/617). Non corrigé : hors périmètre.
+- **Crash ponctuel de l'hôte de tests .NET** : une exécution de `RestaurantPos.Api.Tests` s'est arrêtée à 307/617 (code 1, sans échec listé) ; trois relances complètes vertes, `--blame-crash` sans dump. À surveiller en CI.
 - Les workflows n'ont pas encore tourné sur GitHub : le premier passage dira si `macos-15` + Xcode `latest-stable` compile PosKit (développé avec Xcode 26.6).

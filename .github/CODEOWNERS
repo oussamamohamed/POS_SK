@@ -1,0 +1,62 @@
+# Revue humaine obligatoire sur les zones sensibles (NF525, argent, schéma, sécurité, impression).
+# GitHub applique la DERNIÈRE règle qui correspond : les règles larges d'abord, les précises ensuite.
+# Liste partagée avec .github/workflows/risk-label.yml : modifier les deux ensemble.
+
+# Gouvernance de l'usine (CI, règles de revue, mémoire des agents)
+/.github/                                                      @oussamamohamed
+/CLAUDE.md                                                     @oussamamohamed
+/.specify/memory/constitution.md                               @oussamamohamed
+
+# Fiscal NF525 (.NET)
+/src/RestaurantPos.Infrastructure/Services/FiscalHashing.cs                    @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/CheckoutPaymentService.cs           @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/NF525FiscalAuditService.cs          @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/FiscalArchiveService.cs             @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/FiscalChainVerificationService.cs   @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/FiscalCrossCheck.cs                 @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/FiscalJournalService.cs             @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/FecExportService.cs                 @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/ArchiveNotice.cs                    @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/ReceiptContextBuilder.cs            @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/LineSelectionQuoting.cs             @oussamamohamed
+/src/RestaurantPos.Infrastructure/Persistence/FiscalImmutabilityInterceptor.cs @oussamamohamed
+/src/RestaurantPos.Infrastructure/Persistence/FiscalSchema.cs                  @oussamamohamed
+/src/RestaurantPos.Infrastructure/Persistence/FiscalReceiptQueries.cs          @oussamamohamed
+/src/RestaurantPos.Domain/Entities/FiscalReceipt.cs                            @oussamamohamed
+/src/RestaurantPos.Domain/Entities/JournalEventTypes.cs                        @oussamamohamed
+/src/RestaurantPos.Domain/Entities/TransactionJournalEntry.cs                  @oussamamohamed
+/src/RestaurantPos.Domain/ValueObjects/ReceiptTaxCalculator.cs                 @oussamamohamed
+/src/RestaurantPos.Domain/ValueObjects/ReceiptContext.cs                       @oussamamohamed
+/src/RestaurantPos.Domain/ValueObjects/ReceiptLineSelection.cs                 @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/FiscalEndpoints.cs                            @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/CheckoutEndpoints.cs                          @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/SyncEndpoints.cs                              @oussamamohamed
+
+# Argent (centimes, arrondis identiques .NET / Swift)
+/src/RestaurantPos.Domain/ValueObjects/Money.cs                @oussamamohamed
+/ios/Packages/PosKit/Sources/PosKit/Core/Money.swift           @oussamamohamed
+/ios/Packages/PosKit/Sources/PosKit/Core/OrderMath.swift       @oussamamohamed
+/ios/Packages/PosKit/Sources/PosKit/Core/OrderDiscounts.swift  @oussamamohamed
+
+# Mode autonome iPad (miroir Swift du fiscal, migrations publiées)
+/ios/Packages/PosKit/Sources/PosKit/Local/                     @oussamamohamed
+
+# Impression (tickets fiscaux, duplicatas)
+/src/RestaurantPos.Infrastructure/Printing/                    @oussamamohamed
+/ios/Packages/PosKit/Sources/PosKit/Printing/                  @oussamamohamed
+
+# Schéma (EnsureCreated + ApplySchema), DI, démarrage
+/src/RestaurantPos.Api/Program.cs                              @oussamamohamed
+/src/RestaurantPos.Infrastructure/Persistence/AppDbContext.cs  @oussamamohamed
+
+# Sécurité, appairage, idempotence, sauvegardes chiffrées
+/src/RestaurantPos.Infrastructure/Security/                    @oussamamohamed
+/src/RestaurantPos.Api/Security/                               @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/DeviceEndpoints.cs            @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/RequireDeviceFilter.cs        @oussamamohamed
+/src/RestaurantPos.Api/Endpoints/IdempotencyFilter.cs          @oussamamohamed
+/src/RestaurantPos.Infrastructure/Services/DeviceService.cs    @oussamamohamed
+/src/RestaurantPos.Api/Services/BackupCrypto.cs                @oussamamohamed
+
+# Fixtures de référence générées par le .NET
+/ios/Packages/PosKit/Tests/PosKitTests/Fixtures/*_reference.json  @oussamamohamed

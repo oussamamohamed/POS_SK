@@ -1,0 +1,59 @@
+name: Étiquette de risque
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    name: revue-humaine ou auto-merge-ok
+    runs-on: ubuntu-latest
+    steps:
+      - name: Classer la PR selon les fichiers touchés
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          # Même périmètre que .github/CODEOWNERS : modifier les deux ensemble.
+          SENSITIVE: >-
+            ^(\.github/|CLAUDE\.md$|\.specify/memory/constitution\.md$
+            |src/RestaurantPos\.Infrastructure/Services/(Fiscal[A-Za-z]*|CheckoutPaymentService|NF525FiscalAuditService|FecExportService|ArchiveNotice|ReceiptContextBuilder|LineSelectionQuoting|DeviceService)\.cs$
+            |src/RestaurantPos\.Infrastructure/Persistence/(Fiscal[A-Za-z]*|AppDbContext)\.cs$
+            |src/RestaurantPos\.Domain/Entities/(FiscalReceipt|JournalEventTypes|TransactionJournalEntry)\.cs$
+            |src/RestaurantPos\.Domain/ValueObjects/(Money|ReceiptTaxCalculator|ReceiptContext|ReceiptLineSelection)\.cs$
+            |src/RestaurantPos\.Api/Endpoints/(Fiscal|Checkout|Sync|Device)Endpoints\.cs$
+            |src/RestaurantPos\.Api/Endpoints/(RequireDeviceFilter|IdempotencyFilter)\.cs$
+            |src/RestaurantPos\.Api/Program\.cs$
+            |src/RestaurantPos\.Api/Services/BackupCrypto\.cs$
+            |src/RestaurantPos\.(Infrastructure|Api)/Security/
+            |src/RestaurantPos\.Infrastructure/Printing/
+            |ios/Packages/PosKit/Sources/PosKit/(Local|Printing)/
+            |ios/Packages/PosKit/Sources/PosKit/Core/(Money|OrderMath|OrderDiscounts)\.swift$
+            |ios/Packages/PosKit/Tests/PosKitTests/Fixtures/[^/]*_reference\.json$)
+        run: |
+          set -euo pipefail
+          pattern="$(tr -d ' \n' <<<"$SENSITIVE")"
+          gh label create revue-humaine --color D93F0B --description "Zone sensible : revue humaine obligatoire" 2>/dev/null || true
+          gh label create auto-merge-ok --color 0E8A16 --description "Aucune zone sensible touchée" 2>/dev/null || true
+          # Toutes les pages, et l'ancien chemin d'un fichier renommé. En cas de doute (erreur, compte différent) : revue humaine.
+          expected="$(gh pr view "$PR" --json changedFiles --jq .changedFiles || echo -1)"
+          rows="$(gh api --paginate "repos/$GH_REPO/pulls/$PR/files" --jq '.[] | [.filename, (.previous_filename // "")] | @tsv' || echo "__erreur__")"
+          got="$(grep -c . <<<"$rows" || true)"
+          [ "$rows" = "__erreur__" ] && got=-2
+          listing="$(tr '\t' '\n' <<<"$rows")"
+          hits="$(grep -E "$pattern" <<<"$listing" || true)"
+          if [ "$got" != "$expected" ]; then
+            echo "Liste des fichiers incomplète ($got sur $expected) : revue humaine par prudence."
+            gh pr edit "$PR" --add-label revue-humaine --remove-label auto-merge-ok
+          elif [ -n "$hits" ]; then
+            echo "Zones sensibles touchées :"; echo "$hits"
+            gh pr edit "$PR" --add-label revue-humaine --remove-label auto-merge-ok
+          else
+            echo "Aucune zone sensible."
+            gh pr edit "$PR" --add-label auto-merge-ok --remove-label revue-humaine
+          fi
