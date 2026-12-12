@@ -27,3 +27,11 @@
 - Paysage vérifié (sièges, articles, boutons).
 - XCUITest toujours **non exécutée** : même blocage sur iPad Pro 13" et iPad Air 13" (problème de la machine).
 
+
+## Clôture (2026-12-12, sur `main` a8db59e)
+
+- Tâches 6, 7 (iPad), 8 (web) et 9 (doc : `parite-dotnet-swift.md`, V21 dans `historique-migrations.md`) faites ; branche `feature/sieges-suite-active` entièrement contenue dans `main`.
+- .NET 1352 OK (Domain 109, Infrastructure 612, Api 631) ; PosKit 947 OK, PosPrinters 41 + 4 OK.
+- XCUITest `testSeatSplitPayment` OK (38 s, iPad Pro 13" M5).
+- Web 181/182 : `daily-summary` échoue (Z refusée par des commandes comptoir orphelines d'autres tests), sans lien avec les sièges ; corrigé à part sur `fix/e2e-comptoir-orphelin` (`ae138e3`).
+- Plan terminé, archivé.
