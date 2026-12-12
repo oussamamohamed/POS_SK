@@ -27,4 +27,4 @@ Prérequis : API en `Development` sur le port 5080 avec les données de test (`-
 
 ## Critères de sortie (checklist du projet)
 
-.NET, PosKit, Playwright et UI iPad complets ; textes FR/EN/AR cohérents (`LocalizationTests`) ; XSS échappé dans l'affichage des noms d'ingrédients ; `docs/plans/stock-progress.md` à jour avec les décomptes de tests.
+.NET, PosKit, Playwright et UI iPad complets ; textes FR/EN/AR cohérents (`LocalizationTests`) ; XSS échappé dans l'affichage des noms d'ingrédients ; `docs/plans/archive/stock-progress.md` à jour avec les décomptes de tests.

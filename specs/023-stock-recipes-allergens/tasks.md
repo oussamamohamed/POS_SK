@@ -24,15 +24,15 @@ description: "Tâches : Stock, fiches techniques et allergènes"
 - Chaque texte visible est écrit en FR, EN et AR (web `i18n/{fr,en,ar}.json`, iPad `Localizable.xcstrings`).
 - Tout nom d'ingrédient ou de produit affiché côté web est échappé (XSS).
 - Aucune chaîne NF525, aucun JET existant, aucun script de migration iPad publié ne sont modifiés.
-- Après chaque tâche terminée : mettre à jour `docs/plans/stock-progress.md` (statut, décomptes .NET / PosKit / web, constats ouverts).
+- Après chaque tâche terminée : mettre à jour `docs/plans/archive/stock-progress.md` (statut, décomptes .NET / PosKit / web, constats ouverts).
 - Avant de marquer une tâche faite : suite complète verte (`dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`, et Playwright quand le web est touché).
 
 ---
 
 ## Phase 1 : Mise en place
 
-- [x] T001 Créer `docs/plans/stock-progress.md` (tableau des tâches, décomptes de tests, constats ouverts) pour qu'une session interrompue puisse reprendre
-- [x] T002 Lancer les suites actuelles (`dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`) et noter les décomptes de départ dans `docs/plans/stock-progress.md`
+- [x] T001 Créer `docs/plans/archive/stock-progress.md` (tableau des tâches, décomptes de tests, constats ouverts) pour qu'une session interrompue puisse reprendre
+- [x] T002 Lancer les suites actuelles (`dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit`) et noter les décomptes de départ dans `docs/plans/archive/stock-progress.md`
 - [x] T003 Recenser dans `src/` tous les chemins qui ajoutent une ligne de commande (`TableManagementService`, `TakeawayCounterService`, `OrderEndpoints`, `CounterSaleEndpoints`, `/api/sync/*`) et noter la liste dans `specs/023-stock-recipes-allergens/research.md` (section « Chemins d'ajout de ligne »). La rupture (US2) et la consommation (US4) doivent couvrir chacun d'eux.
 
 ---
@@ -228,7 +228,7 @@ description: "Tâches : Stock, fiches techniques et allergènes"
 - [x] T085 [P] Mettre à jour `CLAUDE.md` : section « Stock, fiches techniques, allergènes » (migrations V13 et suivantes, fixtures `recipe_cost_reference.json`, règle de suivi .NET/Swift, événement `OnProductAvailabilityChanged`)
 - [x] T086 `dotnet format RestaurantPos.slnx` puis build (avertissements = erreurs) ; ne pas committer les ~5 fichiers hors sujet que le formateur modifie d'habitude
 - [x] T087 Passer les listes de contrôle du projet : échappement XSS des noms, jetons sur les hubs (`OnProductAvailabilityChanged` sur `/hubs/pos` authentifié), durée de vie du `DbContext`, cohérence des clés i18n FR/EN/AR (chiffres arabes), `LocalizationTests`
-- [x] T088 Suites complètes : `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit && ./scripts/test.sh ui`, Playwright, contrat contre l'API réelle ; noter les décomptes finaux dans `docs/plans/stock-progress.md`
+- [x] T088 Suites complètes : `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit && ./scripts/test.sh ui`, Playwright, contrat contre l'API réelle ; noter les décomptes finaux dans `docs/plans/archive/stock-progress.md`
 - [x] T089 Dérouler `quickstart.md` à la main (lots A, B, C) sur le simulateur et le web — **fait par les tests automatisés, pas à la main** : chaque scénario du quickstart est couvert par Playwright (`allergens-availability`, `recipes`, `stock`), `StockUITests` / `StockMovementsUITests` / `AllergensAvailabilityUITests`, `StockEndpointsTests`, `StockServiceTests`, `StockAppendOnlyTests`, `StockDaySimulationTests` ; commandes du quickstart relancées et vertes. Aucun parcours visuel manuel sur simulateur (accès non accordé)
 
 ---
@@ -254,7 +254,7 @@ description: "Tâches : Stock, fiches techniques et allergènes"
 1. **MVP = lot A** (phases 1, 2, 3, 4) : conformité légale (allergènes) et ruptures partagées, sans recette ni stock. Démontrable seul.
 2. **Lot B** (phase 5) : marge réelle et analyse du menu à jour.
 3. **Lot C** (phase 6) : stock complet.
-4. Chaque lot se termine par la suite complète verte et `docs/plans/stock-progress.md` à jour avant le suivant.
+4. Chaque lot se termine par la suite complète verte et `docs/plans/archive/stock-progress.md` à jour avant le suivant.
 
 ## Points ouverts à trancher en cours de route
 

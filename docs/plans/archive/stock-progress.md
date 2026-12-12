@@ -128,3 +128,10 @@ Annulation de reçu avec case « produit non consommé » (web, iPad) et éditio
 
 - Playwright complet sur base neuve jetable (`ConnectionStrings__DefaultConnection=Data Source=/tmp/….db`, `--seed-test-data` puis lancement normal) : **110 passés, 0 échec**. Les 2 échecs précédents (`hotel-room-charge`, `auth-flow`) venaient de l'état accumulé de la base de dev (plafond de la chambre de test épuisé).
 - UI iPad complète : 83 / 83. PosKit : 768. .NET : 85 / 480 / 330 (+ test du répartiteur : allergènes sur le ticket de cuisine seulement si l'option est active).
+
+## Clôture (2026-12-12, `main` 29f78fa)
+
+- Les 89 tâches de `specs/023-stock-recipes-allergens/tasks.md` sont cochées ; le tableau « État des tâches » en tête est l'état du 2026-11-05, dépassé.
+- Suites du jour sur `main` : .NET 1352 (Domain 109, Infrastructure 612, Api 631), PosKit 947, web 181/182 (échec `daily-summary` sans rapport, corrigé par la PR #14).
+- Constats encore ouverts : une préparation modifiée ne recalcule pas `UnitCostMilliCents` des préparations qui l'utilisent (valorisation du stock seulement, le coût des plats est recalculé à la volée) ; « absent » / « non renseigné » par allergène à valider ; carte client (spec 022).
+- Plan terminé, archivé.
