@@ -97,7 +97,7 @@ final class OrderFlowUITests: PosUITestCase {
         XCTAssertFalse(element("linevoid.confirm").isEnabled, "Le motif est obligatoire")
         let reason = element("linevoid.reason")
         reason.tap()
-        reason.typeText("Erreur de saisie")
+        reason.typeText("Erreur de saisie\n")
         tap("linevoid.confirm")
         waitToast(containing: "annulé")
         assertNotExists("line.Tartare de Saumon")
