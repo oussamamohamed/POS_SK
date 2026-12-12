@@ -27,6 +27,19 @@ public enum RecipeCostCalculator {
         return try unitCost(of: sum, prep)
     }
 
+    /// Préparations qui utilisent `ingredientId`, directement ou par une autre préparation (elle exclue).
+    public static func preparationsUsing(_ ingredientId: UUID, preparationLines: [UUID: [RecipeLine]]) -> Set<UUID> {
+        var found: Set<UUID> = [ingredientId]
+        var queue = [ingredientId]
+        while let current = queue.popLast() {
+            for (owner, lines) in preparationLines where lines.contains(where: { $0.ingredientId == current }) && found.insert(owner).inserted {
+                queue.append(owner)
+            }
+        }
+        found.remove(ingredientId)
+        return found
+    }
+
     private static func unitCost(of sum: U128, _ prep: Ingredient) throws -> Int64 {
         guard let yield = prep.yieldMilli, yield > 0 else { throw RecipeError.ingredientUnknown }
         return Int64(try sum.divided(by: UInt64(yield)))

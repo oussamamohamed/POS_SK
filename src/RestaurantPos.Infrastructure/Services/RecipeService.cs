@@ -115,6 +115,13 @@ public sealed class RecipeService(AppDbContext db, Microsoft.Extensions.Caching.
         db.RecipeLines.RemoveRange(db.RecipeLines.Where(l => l.OwnerKind == RecipeLine.OwnerIngredient && l.OwnerId == ingredientId));
         db.RecipeLines.AddRange(newLines);
         prep.UnitCostMilliCents = unitCost;
+        // Le coût stocké des préparations qui l'utilisent (directement ou non) serait périmé : on le recalcule.
+        var dependents = RecipeCostCalculator.PreparationsUsing(ingredientId, preps);
+        foreach (var dependent in await db.Ingredients.Where(i => dependents.Contains(i.Id)).ToListAsync(ct).ConfigureAwait(false))
+        {
+            try { dependent.UnitCostMilliCents = RecipeCostCalculator.PreparationUnitCost(dependent.Id, ingredients, preps); }
+            catch (RecipeException) { /* fiche devenue invalide (ingrédient désactivé) : coût laissé tel quel */ }
+        }
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return prep;
     }

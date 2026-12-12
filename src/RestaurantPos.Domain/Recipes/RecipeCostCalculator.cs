@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RestaurantPos.Domain.Entities;
 
 namespace RestaurantPos.Domain.Recipes;
@@ -46,6 +47,18 @@ public static class RecipeCostCalculator
         var lines = preparationLines.GetValueOrDefault(preparationId) ?? [];
         var (sum, _) = Sum(lines, ingredients, preparationLines, [], [preparationId], 2);
         return UnitCostOf(sum, prep);
+    }
+
+    /// <summary>Préparations qui utilisent <paramref name="ingredientId"/>, directement ou par une autre préparation (elle exclue).</summary>
+    public static IReadOnlyCollection<Guid> PreparationsUsing(Guid ingredientId, IReadOnlyDictionary<Guid, IReadOnlyCollection<RecipeLine>> preparationLines)
+    {
+        var found = new HashSet<Guid> { ingredientId };
+        var queue = new Queue<Guid>([ingredientId]);
+        while (queue.TryDequeue(out var current))
+            foreach (var (owner, lines) in preparationLines)
+                if (lines.Any(l => l.IngredientId == current) && found.Add(owner)) queue.Enqueue(owner);
+        found.Remove(ingredientId);
+        return found;
     }
 
     private static long UnitCostOf(Int128 sum, Ingredient prep)

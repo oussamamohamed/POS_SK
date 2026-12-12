@@ -63,6 +63,25 @@ struct LocalStockTests {
         }
     }
 
+    @Test func preparationRecipeRecomputesThePreparationsThatUseIt() async throws {
+        let api = try await makeLocalAPI()
+        let tomato = try await api.createIngredient(draft("Tomate", price: 1000))
+        let sauce = try await api.createIngredient(draft("Sauce", prep: true, yield: 1_000_000))
+        let lasagna = try await api.createIngredient(draft("Base lasagne", prep: true, yield: 1_000_000))
+        let other = try await api.createIngredient(draft("Autre", prep: true, yield: 1_000_000))
+        _ = try await api.setPreparationRecipe(id: sauce.id, lines: [RecipeLine(ingredientId: tomato.id, quantityMilli: 1_000_000)])
+        _ = try await api.setPreparationRecipe(id: lasagna.id, lines: [RecipeLine(ingredientId: sauce.id, quantityMilli: 1_000_000)])
+        _ = try await api.setPreparationRecipe(id: other.id, lines: [RecipeLine(ingredientId: tomato.id, quantityMilli: 1_000_000)])
+        _ = try await api.updateIngredient(id: other.id, draft("Autre", price: 4242, prep: true, yield: 1_000_000)) // n'utilise pas la sauce : pas touché
+
+        _ = try await api.setPreparationRecipe(id: sauce.id, lines: [RecipeLine(ingredientId: tomato.id, quantityMilli: 2_000_000)])
+
+        let costs = Dictionary(uniqueKeysWithValues: try await api.ingredients().map { ($0.id, $0.unitCostMilliCents) })
+        #expect(costs[sauce.id] == 2000)
+        #expect(costs[lasagna.id] == 2000)
+        #expect(costs[other.id] == 4242)
+    }
+
     @Test func waiterCannotReadIngredients() async throws {
         let api = try await makeLocalAPI()
         _ = try await api.login(pin: "2468")

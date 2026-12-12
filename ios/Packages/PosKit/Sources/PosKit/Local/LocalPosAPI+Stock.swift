@@ -83,6 +83,14 @@ extension LocalPosAPI {
             prep.unitCostMilliCents = try RecipeCostCalculator.preparationUnitCost(id, ingredients: all, preparationLines: preps)
             try stockRepository.replaceLines(kind: LocalStockRepository.ingredientOwner, owner: id, lines)
             try stockRepository.update(prep)
+            // Le coût stocké des préparations qui l'utilisent (directement ou non) serait périmé : on le recalcule.
+            for dependentId in RecipeCostCalculator.preparationsUsing(id, preparationLines: preps) {
+                guard var dependent = all[dependentId],
+                      let cost = try? RecipeCostCalculator.preparationUnitCost(dependentId, ingredients: all, preparationLines: preps)
+                else { continue } // fiche devenue invalide (ingrédient désactivé) : coût laissé tel quel
+                dependent.unitCostMilliCents = cost
+                try stockRepository.update(dependent)
+            }
             return prep
         }
     }
