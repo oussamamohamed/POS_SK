@@ -134,5 +134,6 @@ Annulation de reçu avec case « produit non consommé » (web, iPad) et éditio
 - Les 89 tâches de `specs/023-stock-recipes-allergens/tasks.md` sont cochées ; le tableau « État des tâches » en tête est l'état du 2026-11-05, dépassé.
 - Suites du jour sur `main` : .NET 1352 (Domain 109, Infrastructure 612, Api 631), PosKit 947, web 181/182 (échec `daily-summary` sans rapport, corrigé par la PR #14).
 - Corrigé : une fiche de préparation enregistrée recalcule `UnitCostMilliCents` des préparations qui l'utilisent, directement ou non (`RecipeCostCalculator.PreparationsUsing`, miroir Swift `preparationsUsing` ; `RecipeServiceTests`, `LocalStockTests`). .NET 1353, PosKit 948.
-- Constats encore ouverts : « absent » / « non renseigné » par allergène à valider ; carte client (spec 022).
+- Décidé (2026-12-12) : allergènes renseignés par plat (masque + `AllergensDeclared` pour tout le plat), pas de « non renseigné » par allergène.
+- Constat encore ouvert : carte client (spec 022).
 - Plan terminé, archivé.
