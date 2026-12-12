@@ -4,22 +4,13 @@
  * Notes techniques :
  * - body.totalPaid / body.changeGiven sont en EUROS (décimaux) dans CounterCheckoutResponse
  * - body.pickupNumber : chaîne format #X-DD
- * - Chaque test est isolé via un reset DB de la table Comptoir (ActiveOrderId = null)
+ * - Chaque test part d'un comptoir soldé : la vente laissée par le test précédent est encaissée par l'API
+ *   (la détacher en SQL la rendait orpheline et bloquait la clôture Z de daily-summary)
  * - ensureLoggedIn garantit un panier propre (0.00 €) au départ de chaque test
  */
 
 import { test, expect, type Page } from '@playwright/test';
-import { execSync } from 'child_process';
-import path from 'path';
-import { pairTill } from './helpers/pairing';
-
-const DB_PATH = path.resolve(__dirname, '../../../src/RestaurantPos.Api/restaurantpos.db');
-
-function resetComptoirDb() {
-  try {
-    execSync(`sqlite3 "${DB_PATH}" "UPDATE DiningTables SET ActiveOrderId = NULL, Status = 0 WHERE TableNumber = 'Comptoir';"`, { stdio: 'ignore', timeout: 5000 });
-  } catch {}
-}
+import { pairTill, managerToken, settleOpenTableOrders } from './helpers/pairing';
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -35,8 +26,9 @@ async function closeOverlay(page: Page) {
 }
 
 async function ensureLoggedIn(page: Page) {
-  await pairTill(page);
-  resetComptoirDb();
+  const device = await pairTill(page);
+  const headers = { Authorization: `Bearer ${await managerToken(page.request)}`, 'X-Device-Token': device.token };
+  await settleOpenTableOrders(page.request, headers);
 
   await page.goto('/?nocache=' + Date.now());
   await page.waitForLoadState('domcontentloaded');
@@ -83,10 +75,6 @@ async function interceptCheckout(page: Page, trigger: () => Promise<void>) {
 // ─── suite ──────────────────────────────────────────────────────────────────
 
 test.describe('Encaissement — Cas de paiement complets', () => {
-
-  test.beforeEach(async () => {
-    resetComptoirDb();
-  });
 
   // 1. Carte Bancaire
   test('CB : paiement exact par carte, modal fermé', async ({ page }) => {
