@@ -29,6 +29,7 @@ export async function pairTill(page: Page) {
     cachedDevice = { token: body.token, terminalId: body.terminalId, name: body.name };
   }
   await page.addInitScript((device) => localStorage.setItem('pos_device', JSON.stringify(device)), cachedDevice);
+  return cachedDevice;
 }
 
 /**
