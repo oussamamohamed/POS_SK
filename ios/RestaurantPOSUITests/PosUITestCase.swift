@@ -25,9 +25,10 @@ class PosUITestCase: XCTestCase {
     ///   - section: écran initial après connexion.
     ///   - paired: démarre avec un poste déjà appairé (sinon écran d'appairage).
     ///   - language: langue de l'app (`-AppleLanguages`/`-AppleLocale`). Les tests existants restent en français.
+    ///   - demoSales: deux semaines clôturées et quatre ventes du jour (`-UITestDemoSales`).
     ///   - server: adresse d'un vrai serveur .NET (`POS_SERVER_URL`) au lieu de la base de démonstration.
     @discardableResult
-    func launch(pin: String? = "1234", section: String? = nil, happyHour: Bool = false, failedPrintJob: Bool = false, paired: Bool = true, language: String = "fr", floorMode: String = "cards", server: String? = nil) -> XCUIApplication {
+    func launch(pin: String? = "1234", section: String? = nil, happyHour: Bool = false, failedPrintJob: Bool = false, paired: Bool = true, language: String = "fr", floorMode: String = "cards", demoSales: Bool = false, server: String? = nil) -> XCUIApplication {
         app = XCUIApplication()
         if let server { app.launchEnvironment["POS_SERVER_URL"] = server }
         // Les tests existants pilotent la grille de cartes ; le plan dessiné est le défaut hors test (`-floorMode plan` pour l'exercer).
@@ -37,6 +38,7 @@ class PosUITestCase: XCTestCase {
         if let section { app.launchArguments += ["-UITestSection", section] }
         if happyHour { app.launchArguments.append("-UITestHappyHour") }
         if failedPrintJob { app.launchArguments.append("-UITestFailedPrintJob") }
+        if demoSales { app.launchArguments.append("-UITestDemoSales") }
         app.launchArguments += ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "ar" ? "ar" : "\(language)_FR"]
         app.launch()
         if pin != nil {

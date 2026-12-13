@@ -60,6 +60,17 @@ extension LocalPosAPI {
         for sale in Self.demoSales.prefix(4) { try await ring(sale, .plain, managerId: managerId) }
     }
 
+    /// Tests UI (`-UITestDemoSales`), après `seedDemoSales` : règle « annulations » active et quatre ventes du jour annulées
+    /// (l'alerte est levée à la quatrième), puis la vente d'un article sans coût ni fiche (bandeau « coût manquant »).
+    public func seedDemoIncidents() async throws {
+        let manager = try await login(pin: "1234")
+        guard let managerId = manager.operatorId else { return }
+        _ = try await setAlertRule(type: AlertRuleType.voidsCount, threshold: 3, enabled: true)
+        for sale in Self.demoSales.prefix(4) { try await ring(sale, .cancelled, managerId: managerId) }
+        _ = try await createProduct(ProductDraft(name: "Plat du jour", categoryId: "CAT_MAINS", price: Money(cents: 1500), stationId: "HOT_KITCHEN"))
+        try await ring(("T1", 1, "Sophie", [("Plat du jour", 1)], .cash, 0), .plain, managerId: managerId)
+    }
+
     private func seedDemoProducts() async throws {
         let families = try await categories()
         for (order, p) in Self.demoProducts.enumerated() {

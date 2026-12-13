@@ -36,7 +36,7 @@ struct RestaurantPOSApp: App {
 /// - `-UITestSection floor` : écran affiché après connexion (mode test uniquement).
 /// - `-UITestPaired` : poste déjà appairé (sinon écran d'appairage, mode test uniquement).
 /// - `-UITestLocal` : mode autonome sur une base SQLite en mémoire avec les données de démonstration (mode test uniquement).
-/// - `-UITestDemoSales` : avec `-UITestLocal`, ajoute deux semaines clôturées et quelques ventes du jour (tableau de bord, Encaissements, clôtures).
+/// - `-UITestDemoSales` : sur la base de démonstration (mode test, autonome ou non), ajoute deux semaines clôturées et quelques ventes du jour (tableau de bord, Encaissements, clôtures).
 /// - `-UITestLocalBlank` : mode autonome sur une base en mémoire vierge, donc première configuration (mode test uniquement).
 /// - `-UITestModeChoice` : aucun mode mémorisé, l'écran « Serveur / Autonome » s'affiche (mode test uniquement).
 struct LaunchConfiguration {
@@ -69,7 +69,7 @@ struct LaunchConfiguration {
             startsPaired: isUITest && args.contains("-UITestPaired"),
             usesLocalBackend: isUITest && (args.contains("-UITestLocal") || args.contains("-UITestLocalBlank")),
             localIsBlank: isUITest && args.contains("-UITestLocalBlank"),
-            seedsDemoSales: isUITest && args.contains("-UITestLocal") && args.contains("-UITestDemoSales"),
+            seedsDemoSales: isUITest && args.contains("-UITestDemoSales"),
             showsModeChoice: isUITest && args.contains("-UITestModeChoice"),
             backupFolder: isUITest ? defaults.string(forKey: "UITestBackupFolder").map { URL(fileURLWithPath: $0, isDirectory: true) } : nil
         )
@@ -150,7 +150,7 @@ final class AppEnvironment {
         self.settings = settings
         self.localAPI = api
         self.startupError = startupError
-        let demoSeeding = launch.seedsDemoSales ? api.map { api in Task { _ = try? await api.seedDemoSales() } } : nil
+        let demoSeeding = launch.seedsDemoSales ? api.map { api in Task { _ = try? await api.seedDemoSales(); _ = try? await api.seedDemoIncidents() } } : nil
         self.demoSeeding = demoSeeding
         self.setupState = mode == .standalone && startupError == nil ? .checking : .done
         model = Self.makeModel(settings: settings, launch: launch, localAPI: api)

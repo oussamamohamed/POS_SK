@@ -3,7 +3,7 @@ import XCTest
 /// Spec 024, lot B : seuils d'alerte et clôture d'une alerte avec note (`-UITestMode`, alerte de démonstration).
 final class AlertsUITests: PosUITestCase {
     func testThresholdsAndResolvingAnAlertWithANote() {
-        launch()
+        launch(demoSales: true)
         tap("nav.admin")
         tap("admin.alerts")
         assertExists("alerts.toggle.voids_count")
@@ -22,7 +22,7 @@ final class AlertsUITests: PosUITestCase {
     }
 
     func testTheBellListsTheOpenAlert() {
-        launch()
+        launch(demoSales: true)
         tap("needs.bell")
         XCTAssertTrue(app.staticTexts["Annulations"].firstMatch.waitForExistence(timeout: 5), "l'alerte d'annulations doit figurer dans la cloche")
     }

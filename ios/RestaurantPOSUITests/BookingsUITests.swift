@@ -42,7 +42,7 @@ final class BookingsUITests: PosUITestCase {
     }
 
     func testMenuAnalysisShowsClassesAndFiltersByClass() {
-        launch(section: "menu")
+        launch(section: "menu", demoSales: true)
         assertExists("menu.chart")
         assertExists("menu.missingCost")
         tap("menu.class.0")
@@ -76,7 +76,7 @@ final class BookingsUITests: PosUITestCase {
     }
 
     func testMenuAnalysisFamilyChipSortAndPick() {
-        launch(section: "menu")
+        launch(section: "menu", demoSales: true)
         assertExists("menu.chart")
         tap("menu.sort.name")
         tap("menu.cat.all")
@@ -97,7 +97,7 @@ final class BookingsUITests: PosUITestCase {
     }
 
     func testTakingsPeriodsDetailsReceiptsAndJournal() {
-        launch(section: "takings")
+        launch(section: "takings", demoSales: true)
         assertExists("takings.extraTiles")
         tap("takings.period.week")
         assertExists("takings.tiles")
@@ -107,7 +107,7 @@ final class BookingsUITests: PosUITestCase {
         app.buttons["Période précédente"].firstMatch.tap()
         tap("takings.period.today")
         // Le duplicata d'un ticket envoie un toast « Duplicata n°1 ».
-        let reprint = element("takings.reprint.T01-000003")
+        let reprint = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'takings.reprint.'")).firstMatch
         for _ in 0..<6 where !reprint.isHittable { app.swipeUp() }
         reprint.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Duplicata'")).firstMatch.waitForExistence(timeout: 5))

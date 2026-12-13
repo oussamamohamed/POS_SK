@@ -54,14 +54,19 @@ final class StockUITests: PosUITestCase {
     }
 
     func testVoidReceiptWithTheRestockCheckbox() {
-        launch()
+        launch(demoSales: true)
         tap("nav.takings")
-        tap("takings.void.T01-000003")
+        // Premier reçu du jour annulable (numéro selon l'historique de démonstration).
+        let first = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'takings.void.'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "aucun reçu annulable")
+        let voidId = first.identifier
+        let number = String(voidId.dropFirst("takings.void.".count))
+        tap(voidId)
         tap("void.restock")
         tap("void.confirm")
-        waitToast(containing: "T01-000003")
+        waitToast(containing: number)
         // Le reçu est annulé : plus de bouton « Annuler » sur sa ligne, et un avoir apparaît.
-        assertNotExists("takings.void.T01-000003")
+        assertNotExists(voidId)
         assertNotExists("void.confirm")
     }
 

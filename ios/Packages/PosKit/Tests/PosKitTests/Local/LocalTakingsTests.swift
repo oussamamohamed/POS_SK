@@ -93,6 +93,16 @@ struct LocalTakingsTests {
         #expect(try await api.latestClosure(terminalId: "T01")?.closureSequence == 14)
     }
 
+    @Test func demoIncidentsRaiseTheVoidsAlertAndAMissingCost() async throws {
+        let api = try LocalPosAPI(path: ":memory:", seed: .demoWithRecipes)
+        try await api.seedDemoSales()
+        try await api.seedDemoIncidents()
+        let day = today()
+        #expect(try await api.alerts(state: "open").contains { $0.ruleType == AlertRuleType.voidsCount })
+        #expect(try await api.menuAnalysis(from: day.from, to: day.to, categoryId: nil).missingCostCount > 0)
+        #expect(try await api.verifyChains().chains.allSatisfy(\.isValid))
+    }
+
     @Test func aWeekIsReportedByDayAgainstThePreviousWeek() async throws {
         let api = try await makeLocalAPI()
         let day = today()
