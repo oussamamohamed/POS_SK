@@ -14,7 +14,7 @@ struct AllergenGrid: View {
                     Haptics.tap()
                     mask ^= 1 << bit
                 } label: {
-                    Text(LocalizedStringKey("allergen.\(name)"))
+                    Text(LocalizedStringKey("allergen." + name))
                         .font(.posLabel)
                         .foregroundStyle(isOn ? Theme.onPrimary : Theme.ink)
                         .frame(maxWidth: .infinity, minHeight: Theme.touchMin)

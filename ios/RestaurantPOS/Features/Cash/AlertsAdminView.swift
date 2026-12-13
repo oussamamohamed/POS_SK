@@ -31,7 +31,7 @@ struct AlertsAdminView: View {
                 if store.alerts.isEmpty { Text("alerts.none").foregroundStyle(Theme.inkSubtle) }
                 ForEach(store.alerts) { alert in
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(LocalizedStringKey("alerts.rule_\(alert.ruleType)")).font(.headline)
+                        Text(LocalizedStringKey("alerts.rule_" + alert.ruleType)).font(.headline)
                         Text(AlertStore.summary(of: alert)).font(.subheadline)
                         Text("\(alert.createdAtUtc.formatted(date: .abbreviated, time: .shortened)) · \(alert.terminalId)").font(.caption).foregroundStyle(Theme.inkMuted)
                         if alert.isOpen {
@@ -60,7 +60,7 @@ private struct RuleRow: View {
 
     var body: some View {
         HStack {
-            Toggle(LocalizedStringKey("alerts.rule_\(rule.type)"), isOn: Binding(get: { rule.enabled }, set: { var r = rule; r.enabled = $0; onChange(r) }))
+            Toggle(LocalizedStringKey("alerts.rule_" + rule.type), isOn: Binding(get: { rule.enabled }, set: { var r = rule; r.enabled = $0; onChange(r) }))
                 .accessibilityIdentifier("alerts.toggle.\(rule.type)")
             TextField("alerts.threshold", text: $thresholdText)
                 .keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 90)

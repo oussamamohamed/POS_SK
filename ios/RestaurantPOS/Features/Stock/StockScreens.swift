@@ -5,7 +5,7 @@ private func parseDecimal(_ text: String) -> Decimal? {
     Decimal(string: text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."), locale: nil)
 }
 
-private func unitLabel(_ unit: String) -> LocalizedStringKey { LocalizedStringKey("stock.unit_short_\(unit)") }
+private func unitLabel(_ unit: String) -> LocalizedStringKey { LocalizedStringKey("stock.unit_short_" + unit) }
 
 /// Back-office : ingrédients et préparations.
 struct StockAdminView: View {
@@ -102,7 +102,7 @@ struct IngredientEditorSheet: View {
                 Section {
                     TextField("common.field_name", text: $name).accessibilityIdentifier("ingredient.name")
                     Picker("stock.unit", selection: $unit) {
-                        ForEach(Ingredient.units, id: \.self) { Text(LocalizedStringKey("stock.unit_\($0)")).tag($0) }
+                        ForEach(Ingredient.units, id: \.self) { Text(LocalizedStringKey("stock.unit_" + $0)).tag($0) }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("ingredient.unit")
@@ -260,7 +260,7 @@ struct StockOpSheet: View {
     private var form: some View {
         Form {
             Section {
-                LabeledContent(ingredient.name) { Text(LocalizedStringKey("stock.unit_short_\(ingredient.unit)")) }
+                LabeledContent(ingredient.name) { Text(LocalizedStringKey("stock.unit_short_" + ingredient.unit)) }
                 valueRow(kind == .count ? "stock.counted" : "stock.qty", text: quantity, field: .quantity, id: "stockop.qty")
                 if kind == .receipt { valueRow("stock.price_placeholder", text: price, field: .price, id: "stockop.price") }
                 TextField("stock.note", text: $note)
@@ -303,7 +303,7 @@ struct StockOpSheet: View {
             ForEach(movements) { m in
                 HStack {
                     VStack(alignment: .leading) {
-                        Text(LocalizedStringKey("stock.kind_\(m.kind)"))
+                        Text(LocalizedStringKey("stock.kind_" + m.kind))
                         Text(m.createdAtUtc.formatted(date: .abbreviated, time: .shortened) + (m.note.map { " · \($0)" } ?? "")).font(.caption).foregroundStyle(Theme.inkMuted)
                     }
                     Spacer()
@@ -349,7 +349,7 @@ struct OptionConsumptionSection: View {
                             Text(ingredient?.name ?? "?")
                             Spacer()
                             Text("\(item.deltaQuantityMilli > 0 ? "+" : "")\(Ingredient.quantity(fromMilli: item.deltaQuantityMilli).formatted())").monospacedDigit()
-                            if let unit = ingredient?.unit { Text(LocalizedStringKey("stock.unit_short_\(unit)")).foregroundStyle(Theme.inkMuted) }
+                            if let unit = ingredient?.unit { Text(LocalizedStringKey("stock.unit_short_" + unit)).foregroundStyle(Theme.inkMuted) }
                             Button { remove(item, from: entry.option.id) } label: { Image(systemName: "xmark.circle") }
                                 .buttonStyle(.borderless)
                         }
