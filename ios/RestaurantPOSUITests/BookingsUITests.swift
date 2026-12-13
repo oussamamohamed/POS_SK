@@ -25,6 +25,8 @@ final class BookingsUITests: PosUITestCase {
         let entry = app.staticTexts["Nguyen · 2"]
         XCTAssertTrue(entry.waitForExistence(timeout: 5))
         entry.tap()
+        // « Annuler la réservation » est au bas du formulaire, créé au défilement.
+        for _ in 0..<4 where !element("booking.cancel").exists { app.swipeUp() }
         tap("booking.cancel")
         assertNotExists("booking.cancel", timeout: 5)
         XCTAssertFalse(app.staticTexts["Nguyen · 2"].waitForExistence(timeout: 2))

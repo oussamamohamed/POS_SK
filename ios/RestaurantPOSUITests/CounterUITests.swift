@@ -23,7 +23,7 @@ final class CounterUITests: PosUITestCase {
         let buzzer = element("payment.buzzer")
         buzzer.tap()
         buzzer.typeText("7")
-        tap("payment.validate")
+        tapSave("payment.validate") // buzzer numérique : le premier tap ferme le pavé
         waitLabel("change.pickup", contains: "#A-01")
         tap("change.done")
     }

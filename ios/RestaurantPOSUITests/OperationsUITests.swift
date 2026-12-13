@@ -111,7 +111,7 @@ final class OperationsUITests: PosUITestCase {
         launch(section: "admin")
         tap("admin.printers")
         tap("printer.test.Imprimante Cuisine Chaude")
-        waitToast(containing: "Ticket de test envoyé")
+        waitToast(containing: "Test d'impression réussi")
     }
 
     func testAdminSetsReceiptLanguage() {

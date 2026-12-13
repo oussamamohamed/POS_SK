@@ -7,7 +7,7 @@ final class AllergensAvailabilityUITests: PosUITestCase {
         launch()
         tap("nav.order")
         assertExists("product.Burger Gourmet Rossini")
-        assertExists("product.Pizza Margherita AOP")
+        assertExists("product.Tartare de Saumon")
 
         tap("allergen.filter.open")
         tap("product.allergens.gluten")
@@ -16,7 +16,7 @@ final class AllergensAvailabilityUITests: PosUITestCase {
         // Le burger contient du gluten ; le tiramisu n'est pas renseigné : tous deux sont masqués par prudence.
         XCTAssertFalse(element("product.Burger Gourmet Rossini").waitForExistence(timeout: 2))
         XCTAssertFalse(element("product.Tiramisu Maison").exists)
-        assertExists("product.Pizza Margherita AOP")
+        assertExists("product.Tartare de Saumon")
     }
 
     func testStockOutModeTogglesAvailabilityWithToast() {
