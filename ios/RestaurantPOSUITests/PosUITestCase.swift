@@ -79,7 +79,23 @@ class PosUITestCase: XCTestCase {
     func tap(_ id: String, timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
         let e = element(id)
         XCTAssertTrue(e.waitForExistence(timeout: timeout), "« \(id) » introuvable", file: file, line: line)
+        waitClearOfKeyboard(e)
         e.tap()
+    }
+
+    /// Clavier ouvert : la feuille remonte avec une animation ; un tap juste après la saisie part sur l'ancien cadre
+    /// (souvent sur le clavier). On attend un cadre stable et hors du clavier.
+    private func waitClearOfKeyboard(_ e: XCUIElement) {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return }
+        let deadline = Date().addingTimeInterval(3)
+        var previous = CGRect.null
+        while Date() < deadline {
+            let frame = e.frame
+            if frame == previous, !frame.intersects(keyboard.frame) { return }
+            previous = frame
+            RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+        }
     }
 
     func typePin(_ pin: String, prefix: String = "pin") {
