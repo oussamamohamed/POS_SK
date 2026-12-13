@@ -16,7 +16,8 @@ final class StockUITests: PosUITestCase {
         tap("stock.add")
         fill("ingredient.name", name)
         fill("ingredient.price", price)
-        tap("ingredient.save")
+        tapSave("ingredient.save")
+        reveal("stock.\(name)")
         assertExists("stock.\(name)")
     }
 
@@ -25,24 +26,23 @@ final class StockUITests: PosUITestCase {
         tap("nav.admin")
         tap("admin.stock")
         addIngredient("Farine", price: "12.5")   // 1,25 c/g
-        addIngredient("Tomate", price: "3")      // 0,30 c/g
+        addIngredient("Ail", price: "3")         // 0,30 c/g
 
         tap("admin.catalog")
         tap("catalog.product.Burger Gourmet Rossini")
-        for (name, qty) in [("Farine", "150"), ("Tomate", "100")] {
+        for (name, qty) in [("Farine", "150"), ("Ail", "100")] {
             reveal("recipe.pick")
             tap("recipe.pick")
             app.buttons[name].firstMatch.tap()
             reveal("recipe.qty")
-            fill("recipe.qty", qty)
+            fill("recipe.qty", qty + "\n")   // valide la saisie : sinon le clavier couvre « Ajouter à la fiche »
             reveal("recipe.add")
             tap("recipe.add")
         }
-        // 187,5 + 30 = 217,5 centimes : 2,18 € (demi supérieur).
-        reveal("recipe.cost")
+        // Fiche de démo 510 c (pain 45, bœuf 252, foie gras 180, romaine 12, oignons 21) + 187,5 + 30 = 727,5 c : 7,28 € (demi supérieur).
         let cost = element("recipe.cost")
         XCTAssertTrue(cost.waitForExistence(timeout: 5))
-        XCTAssertTrue(cost.label.contains("2,18"), "coût affiché : \(cost.label)")
+        XCTAssertTrue(cost.label.contains("7,28"), "coût affiché : \(cost.label)")
         tap("product.save")
     }
 
@@ -72,7 +72,7 @@ final class StockUITests: PosUITestCase {
         tap("stock.add")
         fill("ingredient.name", "Cheddar")
         fill("ingredient.price", "20")
-        tap("ingredient.save")
+        tapSave("ingredient.save")
         assertExists("stock.Cheddar")
 
         tap("admin.catalog")

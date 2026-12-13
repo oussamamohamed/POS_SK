@@ -83,6 +83,13 @@ class PosUITestCase: XCTestCase {
         e.tap()
     }
 
+    /// Bouton qui ferme une feuille après un champ numérique : sur iPad, le premier tap ne fait que fermer
+    /// le pavé flottant (`.decimalPad`), comportement gardé tel quel. On retape si la feuille est encore là.
+    func tapSave(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
+        tap(id, file: file, line: line)
+        if !element(id).waitForNonExistence(timeout: 1.5) { element(id).tap() }
+    }
+
     /// Clavier ouvert : la feuille remonte avec une animation ; un tap juste après la saisie part sur l'ancien cadre
     /// (souvent sur le clavier). On attend un cadre stable et hors du clavier.
     private func waitClearOfKeyboard(_ e: XCUIElement) {

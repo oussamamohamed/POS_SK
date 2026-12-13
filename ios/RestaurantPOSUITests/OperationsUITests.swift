@@ -70,7 +70,7 @@ final class OperationsUITests: PosUITestCase {
         let price = element("product.price")
         price.tap()
         price.typeText("9,50")
-        tap("product.save")
+        tapSave("product.save")
         assertExists("catalog.product.Mojito Maison")
         tap("nav.order")
         tap("category.CAT_STARTERS")

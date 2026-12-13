@@ -13,7 +13,7 @@ final class StockMovementsUITests: PosUITestCase {
         tap("stock.add")
         fill("ingredient.name", name)
         fill("ingredient.price", "10")
-        tap("ingredient.save")
+        tapSave("ingredient.save")
         assertExists("stock.\(name)")
     }
 
