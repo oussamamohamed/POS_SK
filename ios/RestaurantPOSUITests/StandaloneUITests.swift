@@ -35,7 +35,7 @@ final class StandaloneUITests: PosUITestCase {
         assertNotExists("pin.1")
 
         fillFirstRun()
-        tap("setup.submit")
+        tapSave("setup.submit")
         assertExists("pin.1", timeout: 10)
         assertExists("lock.standalone")
         typePin("4321")
@@ -49,7 +49,7 @@ final class StandaloneUITests: PosUITestCase {
         tap("mode.standalone", timeout: 10)
         assertExists("setup.name", timeout: 10)
         fillFirstRun()
-        tap("setup.submit")
+        tapSave("setup.submit")
         assertExists("pin.1", timeout: 10)
         typePin("4321")
         assertExists("nav.order", timeout: 10)
@@ -76,7 +76,7 @@ final class StandaloneUITests: PosUITestCase {
     func testFirstRunRejectsMismatchedPins() {
         launchStandalone(blank: true, pin: nil)
         fillFirstRun(pin: "4321", confirmation: "1234")
-        tap("setup.submit")
+        tapSave("setup.submit")
         waitLabel("setup.error", contains: "ne correspondent pas")
         assertNotExists("pin.1")
     }

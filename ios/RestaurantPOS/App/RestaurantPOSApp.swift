@@ -38,7 +38,7 @@ struct RestaurantPOSApp: App {
 /// - `-UITestLocal` : mode autonome sur une base SQLite en mémoire avec les données de démonstration (mode test uniquement).
 /// - `-UITestDemoSales` : sur la base de démonstration (mode test, autonome ou non), ajoute deux semaines clôturées et quelques ventes du jour (tableau de bord, Encaissements, clôtures).
 /// - `-UITestLocalBlank` : mode autonome sur une base en mémoire vierge, donc première configuration (mode test uniquement).
-/// - `-UITestModeChoice` : aucun mode mémorisé, l'écran « Serveur / Autonome » s'affiche (mode test uniquement).
+/// - `-UITestModeChoice` : aucun mode mémorisé, l'écran « Serveur / Autonome » s'affiche, base de test vierge (mode test uniquement).
 struct LaunchConfiguration {
     let isUITest: Bool
     let forceHappyHour: Bool
@@ -68,7 +68,8 @@ struct LaunchConfiguration {
             initialSection: isUITest ? defaults.string(forKey: "UITestSection").flatMap(Router.Section.init(rawValue:)) : nil,
             startsPaired: isUITest && args.contains("-UITestPaired"),
             usesLocalBackend: isUITest && (args.contains("-UITestLocal") || args.contains("-UITestLocalBlank")),
-            localIsBlank: isUITest && args.contains("-UITestLocalBlank"),
+            // Choix du mode = installation neuve : la base de test (déjà ouverte comme faux serveur) doit être vierge.
+            localIsBlank: isUITest && (args.contains("-UITestLocalBlank") || args.contains("-UITestModeChoice")),
             seedsDemoSales: isUITest && args.contains("-UITestDemoSales"),
             showsModeChoice: isUITest && args.contains("-UITestModeChoice"),
             backupFolder: isUITest ? defaults.string(forKey: "UITestBackupFolder").map { URL(fileURLWithPath: $0, isDirectory: true) } : nil
