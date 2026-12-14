@@ -52,6 +52,6 @@ API isolée (port 5081, base neuve), poste web appairé.
 - Lot C : un seul jour de données → `{"cards":[],"insufficientData":true}` ; −20 % couvert par `AverageTicketDown` (Insights .NET 12/12).
 - Lot D : Z n°1 (50,00 € TTC, 9 tickets) ; `daily-summary` = `latest-closure` (TTC, HT, tickets, espèces, fond, compté, écart) ; `POST /api/fiscal/verify` valide (reçus 9, Z 1).
 - Tests : .NET `CashSession|AlertService|DaySimulation` 68, PosKit `LocalCash|LocalAlert|LocalDaySimulation` 44, UI iPad complète 97 (0 échec, 2 ignorés).
-- Non joué : Playwright (navigateurs Playwright absents de la machine).
+- Playwright : suite complète 364 réussis (iPad Pro 11 WebKit et Chromium, base neuve), 0 échec.
 - Corrigé : le quickstart et `contracts/api.md` citaient des routes inexistantes (`z-report/last`, `verify-chains`).
 - Constats mineurs (web) : le fond de caisse s'affiche « 0100 » au pavé (zéro initial gardé) ; le dialogue de clôture d'alerte montre un pavé numérique pour une note texte ; une alerte sans opérateur s'affiche « — : ».
