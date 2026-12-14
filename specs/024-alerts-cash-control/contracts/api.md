@@ -21,7 +21,7 @@ Montants en centimes. Les routes d'écriture de caisse exigent `X-Device-Token`.
 
 - `GET /api/dashboard/insights?tzOffsetMinutes=` (responsable) : `{ "cards": [{ "metric": "avgTicket", "currentCents": 3120, "referenceCents": 3900, "deltaPercent": -20.0 }], "insufficientData": false }`. Les métriques valent `cumulativeTtc`, `avgTicket`, `perCover` ou `takeawayShare`.
 - `GET /api/dashboard/daily-summary?terminalId=&date=` (responsable) : `{ totals (identiques au Z), tipsByServer, cash {floatCents, countedCents, varianceCents}, openAlerts }`.
-- `GET /api/fiscal/z-report/last` : gagne les champs facultatifs `cashFloat`, `cashCounted`, `cashVariance` (lecture seule, non signés).
+- `GET /api/fiscal/latest-closure` : gagne les champs facultatifs `cashFloat`, `cashCounted`, `cashVariance` (lecture seule, non signés).
 
 ## Réglages
 

@@ -197,7 +197,7 @@ description: "Tâches : Alertes de pilotage et contrôle de caisse"
 - [X] T069 Listes de contrôle du projet : XSS (noms d'opérateurs, motifs, notes), jetons sur les hubs, durée de vie du `DbContext` dans les services d'évaluation, cohérence des clés i18n FR/EN/AR (chiffres arabes), `LocalizationTests`
 - [X] T070 `verify-chains` valide après la journée simulée (reçus, Z, périodes, archives, JET) ; test dédié si absent
 - [X] T071 Suites complètes : `dotnet test RestaurantPos.slnx`, `cd ios && ./scripts/test.sh unit && ./scripts/test.sh ui`, Playwright, contrat contre l'API réelle ; décomptes finaux dans `docs/plans/archive/alerts-cash-progress.md`
-- [ ] T072 Dérouler `quickstart.md` à la main (lots A à D) sur le simulateur et le web
+- [X] T072 Dérouler `quickstart.md` à la main (lots A à D) sur le simulateur et le web
 
 ---
 
